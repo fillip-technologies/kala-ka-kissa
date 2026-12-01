@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  /* MASTER BRAND PALETTE (Terracotta from logo.png) */
+  --color-master-primary: #904528;
+  --color-master-primary-hover: #7b381e;
+  --color-master-primary-light: #ab5635;
+  --color-master-primary-muted: rgba(144, 69, 40, 0.12);
+
+  --color-master-secondary: #c97b2b;
+  --color-master-secondary-hover: #b36b22;
+
+  /* CANVASES & SURFACES */
+  --color-master-bg: #FAFAF7;
+  --color-master-surface: #FFFFFF;
+  --color-master-surface-hover: #F5F4EF;
+  --color-master-border: #E8E5DD;
+  --color-master-border-light: #D9D4C7;
+
+  /* TYPOGRAPHY */
+  --color-master-text-main: #221C19;
+  --color-master-text-muted: #6B615B;
+  --color-master-text-dim: #9E948D;
+
+  /* MASTER FONTS */
+  --font-master-heading: 'Playfair Display', Georgia, serif;
+  --font-master-serif: 'Playfair Display', Georgia, serif;
+  --font-master-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-master-devanagari: 'Noto Serif Devanagari', Georgia, serif;
+  --font-master-mono: 'Space Mono', monospace;
+  --font-master-hand: 'Caveat', 'Segoe Script', cursive;
+}
+
+/* Global resets and master typography defaults */
+html {
+  background-color: #FAFAF7;
+  color: #221C19;
+  font-family: var(--font-master-body);
+  scroll-behavior: smooth;
+  /* clip (not hidden) — hidden turns body into a scroll container and breaks position: sticky.
+     `hidden` first = fallback for older browsers (e.g. iOS < 16) that don't support clip. */
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #FAFAF7;
+  color: #221C19;
+  font-family: var(--font-master-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-master-heading);
+}
+
+/* Authentic Devanagari Typography with connected shirorekha */
+.font-devanagari {
+  font-family: 'Noto Serif Devanagari', Georgia, serif;
+  letter-spacing: 0 !important;
+  word-spacing: 0.1em;
+}
+
+/* Responsive background positioning for Hero Section:
+   Presents the dancer's expressive face, gajra, and terracotta sun on mobile screens */
+.hero-bg-responsive {
+  background-position: 72% top;
+}
+@media (min-width: 640px) {
+  .hero-bg-responsive {
+    background-position: 68% top;
+  }
+}
+@media (min-width: 768px) {
+  .hero-bg-responsive {
+    background-position: center top;
+  }
+}
+
+::selection {
+  background: #904528;
+  color: #FFFFFF;
+}
+
+/* About › Our Story — chapter number swap */
+@keyframes osNum {
+  from { opacity: 0; transform: translateY(40%); }
+  to { opacity: 1; transform: translateY(0); }
+}

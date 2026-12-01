@@ -1,0 +1,6 @@
+export { default as AboutHero } from './AboutHero'
+export { default as OurStory } from './OurStory'
+export { default as OurValues } from './OurValues'
+export { default as MissionVision } from './MissionVision'
+export { default as JoinKissa } from './JoinKissa'
+export { default as FounderNote } from './FounderNote'
