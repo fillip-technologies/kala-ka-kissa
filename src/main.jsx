@@ -1,6 +1,19 @@
-// Load only the application needed for this URL. AdminLTE CSS never loads on the public website.
-if (window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/")) {
-  import("./components/admin/react/main.jsx");
-} else {
-  import("./publicEntry.jsx");
-}
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import './index.css'
+import App from './App.jsx'
+import CartProvider from './context/CartProvider.jsx'
+import AuthProvider from './context/AuthProvider.jsx'
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+      <AuthProvider>
+        <CartProvider>
+          <App />
+        </CartProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  </StrictMode>,
+)

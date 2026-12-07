@@ -1,18 +1,13 @@
-import { usePublicData } from '../../context/usePublicData.js'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { OpportunityOverview, ApplyForm, OpportunityMore } from '../../components/opportunities/artist-opportunities/detail'
-import { daysLeft } from '../../data/opportunities'
+import { daysLeft, getOpportunityBySlug, getRelatedOpportunities } from '../../data/opportunities'
 
 /**
  * Opportunity detail page (/opportunities/:slug) — overview, apply form (#apply), more opportunities.
  * Sections are keyed by opportunity so the form and animations reset when another one is opened.
  */
 export default function OpportunityDetailPage() {
-  // Live API records; the visual markup below is unchanged.
-  const { getOpportunityBySlug, getRelatedOpportunities } = usePublicData()
-
-
   const { slug } = useParams()
   const [now] = useState(() => Date.now())
   const base = getOpportunityBySlug(slug)

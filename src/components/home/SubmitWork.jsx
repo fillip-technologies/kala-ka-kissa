@@ -1,4 +1,3 @@
-import { useSection } from '../../context/usePublicData.js'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
@@ -19,7 +18,32 @@ const CheckIcon = () => (
   </svg>
 )
 
-
+const PANELS = [
+  {
+    key: 'artist',
+    eyebrow: 'For artists',
+    title: ['Submit your', 'work'],
+    text: 'Paintings, crafts, performances, films, poems — share what you make and let it find its people.',
+    points: ['Artwork', 'Your story', 'Portfolio'],
+    image: paintingImg,
+    cta: 'Submit your work',
+    to: '/submit?type=artist',
+    tint: '#FFFDF9',
+    button: 'bg-[#221C19] hover:bg-[#904528]',
+  },
+  {
+    key: 'organiser',
+    eyebrow: 'For organisers',
+    title: ['Post an', 'opportunity'],
+    text: 'Exhibitions, workshops, auditions and open calls — put them in front of artists across every discipline.',
+    points: ['Events', 'Open calls', 'Auditions', 'Competitions'],
+    image: danceImg,
+    cta: 'Post a listing',
+    to: '/opportunities/submit',
+    tint: '#F7ECE0',
+    button: 'bg-[#904528] hover:bg-[#7b381e]',
+  },
+]
 
 const STEPS = [
   {
@@ -52,36 +76,6 @@ const STEPS = [
  * "how it works" timeline (submit → review → go live).
  */
 export default function SubmitWork() {
-  const { content, copy } = useSection('home-submit-work')
-
-  const PANELS = content.PANELS || [
-  {
-    key: 'artist',
-    eyebrow: 'For artists',
-    title: ['Submit your', 'work'],
-    text: 'Paintings, crafts, performances, films, poems — share what you make and let it find its people.',
-    points: ['Artwork', 'Your story', 'Portfolio'],
-    image: paintingImg,
-    cta: 'Submit your work',
-    to: '/submit?type=artist',
-    tint: '#FFFDF9',
-    button: 'bg-[#221C19] hover:bg-[#904528]',
-  },
-  {
-    key: 'organiser',
-    eyebrow: 'For organisers',
-    title: ['Post an', 'opportunity'],
-    text: 'Exhibitions, workshops, auditions and open calls — put them in front of artists across every discipline.',
-    points: ['Events', 'Open calls', 'Auditions', 'Competitions'],
-    image: danceImg,
-    cta: 'Post a listing',
-    to: '/opportunities/submit',
-    tint: '#F7ECE0',
-    button: 'bg-[#904528] hover:bg-[#7b381e]',
-  },
-]
-  const steps = STEPS.map((step,i)=>({...step,...content.STEPS?.[i]}))
-
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -145,23 +139,28 @@ export default function SubmitWork() {
           <div className="max-w-3xl">
             <div className="sw-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{copy('text01', "Submit Your Work")}</span>
-              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">{copy('text02', "— join the kissa")}</span>
+              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
+                Submit Your Work
+              </span>
+              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">— join the kissa</span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[3rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="sw-line block">{copy('text03', "Have a kissa")}</span>
+                <span className="sw-line block">Have a kissa</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
-                <span className="sw-line block">{copy('text04', "worth ")}<span className="italic font-medium text-[#904528]">{copy('text05', "sharing")}</span>
+                <span className="sw-line block">
+                  worth <span className="italic font-medium text-[#904528]">sharing</span>
                   <span className="text-[#D48D3B]">?</span>
                 </span>
               </span>
             </h2>
           </div>
 
-          <p className="sw-fade max-w-sm lg:text-right lg:pb-3 font-master-body text-sm sm:text-[15px] leading-relaxed text-[#5C534D]">{copy('text06', "Whether you make the art or make space for it — this is where your work begins its journey.")}</p>
+          <p className="sw-fade max-w-sm lg:text-right lg:pb-3 font-master-body text-sm sm:text-[15px] leading-relaxed text-[#5C534D]">
+            Whether you make the art or make space for it — this is where your work begins its journey.
+          </p>
         </div>
 
         {/* ================= Expanding panels ================= */}
@@ -229,7 +228,8 @@ export default function SubmitWork() {
         {/* ================= How it works ================= */}
         <div className="mt-20 sm:mt-24">
           <div className="sw-fade flex items-center gap-6 mb-10 sm:mb-14">
-            <h3 className="font-master-heading text-3xl sm:text-4xl text-[#1C1613] shrink-0">{copy('text07', "How it ")}<span className="italic text-[#904528]">{copy('text08', "works")}</span>
+            <h3 className="font-master-heading text-3xl sm:text-4xl text-[#1C1613] shrink-0">
+              How it <span className="italic text-[#904528]">works</span>
             </h3>
             <span className="h-px flex-1 bg-[#221C19]/15" />
           </div>
@@ -241,7 +241,7 @@ export default function SubmitWork() {
             <span aria-hidden="true" className="absolute hidden md:block top-7 left-[calc(100%/6)] right-[calc(100%/6)] h-px bg-[#221C19]/12" />
             <span aria-hidden="true" className="sw-track absolute hidden md:block top-7 left-[calc(100%/6)] right-[calc(100%/6)] h-[2px] -mt-px bg-[#904528] origin-left" />
 
-            {steps.map((s, i) => (
+            {STEPS.map((s, i) => (
               <li key={s.title} className="sw-step relative flex md:flex-col items-start md:items-center gap-5 md:gap-6 md:text-center">
                 <span className="sw-dot relative z-10 shrink-0 grid place-items-center w-14 h-14 rounded-full bg-[#904528] text-white shadow-[0_12px_28px_-10px_rgba(144,69,40,0.7)] ring-8 ring-[#F4EFE6]">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -249,7 +249,8 @@ export default function SubmitWork() {
                   </svg>
                 </span>
                 <div className="sw-step-text pt-1 md:pt-0">
-                  <p className="font-master-body text-[10px] font-bold tracking-[0.26em] uppercase text-[#904528]">{copy('text09', "Step ")}{String(i + 1).padStart(2, '0')}
+                  <p className="font-master-body text-[10px] font-bold tracking-[0.26em] uppercase text-[#904528]">
+                    Step {String(i + 1).padStart(2, '0')}
                   </p>
                   <p className="mt-1.5 font-master-heading text-2xl sm:text-[1.75rem] text-[#1C1613]">{s.title}</p>
                   <p className="mt-2 max-w-xs md:mx-auto font-master-body text-sm leading-relaxed text-[#5C534D]">{s.text}</p>

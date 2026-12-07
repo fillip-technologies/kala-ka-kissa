@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
-  { ignores: ['dist', 'outputs'] },
+  { ignores: ['dist'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
@@ -29,12 +29,6 @@ export default [
         { allowConstantExport: true },
       ],
     },
-  },
-  // Express/Prisma files run in Node; the admin React entry still uses browser globals.
-  {
-    files: ['src/components/admin/**/*.js'],
-    ignores: ['src/components/admin/react/**', 'src/components/admin/public/**'],
-    languageOptions: { globals: globals.node },
   },
 ]
 

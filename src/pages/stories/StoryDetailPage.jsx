@@ -1,17 +1,12 @@
-import { usePublicData } from '../../context/usePublicData.js'
 import { Link, useParams } from 'react-router-dom'
 import { StoryHeader, StoryArticle, StoryArtistBand, StoryMore } from '../../components/discover/stories/detail'
-
+import { getStoryBySlug, getRelatedStories, getNextStory } from '../../data/stories'
 
 /**
  * Story article page (/stories/:slug) — header + cover/film, article body, meet the artist, next story + more stories.
  * Sections are keyed by story so animations reset when another story is opened.
  */
 export default function StoryDetailPage() {
-  // Live API records; the visual markup below is unchanged.
-  const { getStoryBySlug, getRelatedStories, getNextStory } = usePublicData()
-
-
   const { slug } = useParams()
   const story = getStoryBySlug(slug)
 
@@ -36,7 +31,7 @@ export default function StoryDetailPage() {
       <StoryHeader key={`h-${story.id}`} story={story} />
       <StoryArticle key={`a-${story.id}`} story={story} />
       <StoryArtistBand key={`b-${story.id}`} story={story} />
-      {next && <StoryMore key={`m-${story.id}`} next={next} related={getRelatedStories(story, 3, [next.id])} />}
+      <StoryMore key={`m-${story.id}`} next={next} related={getRelatedStories(story, 3, [next.id])} />
     </main>
   )
 }

@@ -1,11 +1,10 @@
-import { useSection } from '../../../../context/usePublicData.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import { useCart } from '../../../../context/useCart'
 import { formatPrice } from '../../../../data/artworks'
-
+import { CRAFT_SHIPPING } from '../../../../data/crafts'
 
 const STAGE_BG = '#F3EEE6'
 
@@ -50,11 +49,6 @@ function Accordion({ items }) {
  * quantity + Buy now / Add to cart → made-by → details → description → shipping/care.
  */
 export default function CraftDetail({ product }) {
-  // Editable page content; markup, classes and animation stay below.
-  const { copy: pageCopy } = useSection('page-crafts-craft-detail')
-  const { CRAFT_SHIPPING } = useSection('crafts-content').content
-
-
   const sectionRef = useRef(null)
   const imgRef = useRef(null)
   const navigate = useNavigate()
@@ -133,7 +127,7 @@ export default function CraftDetail({ product }) {
             <div key={viewIdx} className="cd-view absolute inset-0 overflow-hidden">
               <img
                 ref={imgRef}
-                src={view.src || product.image}
+                src={product.image}
                 alt={`${product.title} — ${view.label}`}
                 className={`w-full h-full object-cover transition-transform duration-300 ease-out ${soldOut ? 'grayscale-[50%]' : ''}`}
                 style={{ objectPosition: view.position, transform: `scale(${view.zoom})`, transformOrigin: view.origin }}
@@ -150,7 +144,7 @@ export default function CraftDetail({ product }) {
                   style={{ background: STAGE_BG }}
                 >
                   <img
-                    src={v.src || product.image}
+                    src={product.image}
                     alt=""
                     className="absolute inset-0 w-full h-full object-cover"
                     style={{ objectPosition: v.position, transform: `scale(${v.zoom})`, transformOrigin: v.origin }}
@@ -166,15 +160,16 @@ export default function CraftDetail({ product }) {
         {/* ================= Info ================= */}
         <div className="lg:col-span-5">
           <nav aria-label="Breadcrumb" className="cd-in text-[12px] text-[#8C7F76]">
-            <Link to="/" className="hover:text-[#904528]">{pageCopy('text01', "Home")}</Link>
+            <Link to="/" className="hover:text-[#904528]">Home</Link>
             <span className="mx-2">/</span>
-            <Link to="/crafts" className="hover:text-[#904528]">{pageCopy('text02', "Crafts")}</Link>
+            <Link to="/crafts" className="hover:text-[#904528]">Crafts</Link>
             <span className="mx-2">/</span>
             <Link to={`/crafts?category=${product.category}#products`} className="hover:text-[#904528]">{product.categoryLabel}</Link>
           </nav>
 
           <h1 className="cd-in mt-5 font-master-heading font-semibold text-[2.4rem] sm:text-5xl leading-[1.05] tracking-tight text-[#1C1613]">{product.title}</h1>
-          <p className="cd-in mt-3 text-[15px] text-[#5C534D]">{pageCopy('text03', "by")}{' '}
+          <p className="cd-in mt-3 text-[15px] text-[#5C534D]">
+            by{' '}
             <Link to={`/artists/${product.maker.slug}`} className="font-semibold text-[#221C19] hover:text-[#904528]">
               {product.maker.name}
             </Link>
@@ -183,7 +178,7 @@ export default function CraftDetail({ product }) {
 
           <div className="cd-in mt-8">
             <p className={`text-3xl font-semibold tracking-tight ${soldOut ? 'text-[#9E948D] line-through' : 'text-[#1C1613]'}`}>{formatPrice(product.price)}</p>
-            <p className="mt-1 text-[13px] text-[#8C7F76]">{pageCopy('text04', "Inclusive of taxes · Free shipping above ₹999")}</p>
+            <p className="mt-1 text-[13px] text-[#8C7F76]">Inclusive of taxes · Free shipping above ₹999</p>
           </div>
 
           <p className="cd-in mt-5 flex items-center gap-2 text-[14px] text-[#221C19]">
@@ -197,11 +192,13 @@ export default function CraftDetail({ product }) {
               <Link
                 to="/enquire?topic=Buying%20artwork#enquiry-form"
                 className="flex items-center justify-center py-4 rounded-full bg-[#904528] text-white text-[14px] font-semibold hover:bg-[#7b381e] transition-colors"
-              >{pageCopy('text05', "Tell me when it's back")}</Link>
+              >
+                Tell me when it&apos;s back
+              </Link>
             ) : (
               <>
                 <div className="flex items-center gap-4">
-                  <span className="text-[13px] font-semibold text-[#221C19]">{pageCopy('text06', "Quantity")}</span>
+                  <span className="text-[13px] font-semibold text-[#221C19]">Quantity</span>
                   <div className="inline-flex items-center h-11 rounded-full border border-[#221C19]/15">
                     <button
                       type="button"
@@ -227,7 +224,9 @@ export default function CraftDetail({ product }) {
                   </div>
                 </div>
                 <div className="mt-5 flex flex-col sm:flex-row gap-3">
-                  <button type="button" onClick={handleBuy} className="flex-1 py-4 rounded-full bg-[#904528] text-white text-[14px] font-semibold hover:bg-[#7b381e] transition-colors cursor-pointer">{pageCopy('text07', "Buy now")}</button>
+                  <button type="button" onClick={handleBuy} className="flex-1 py-4 rounded-full bg-[#904528] text-white text-[14px] font-semibold hover:bg-[#7b381e] transition-colors cursor-pointer">
+                    Buy now
+                  </button>
                   <button
                     type="button"
                     onClick={handleAdd}
@@ -257,15 +256,15 @@ export default function CraftDetail({ product }) {
             className="cd-in group mt-8 flex items-center justify-between gap-4 py-4 border-y border-[#E6DED2]"
           >
             <span>
-              <span className="block text-[11px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">{pageCopy('text08', "Made by")}</span>
+              <span className="block text-[11px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">Made by</span>
               <span className="block mt-0.5 font-master-heading text-xl text-[#1C1613] group-hover:text-[#904528] transition-colors">{product.maker.name}</span>
             </span>
-            <span className="text-[13px] font-semibold text-[#221C19] group-hover:text-[#904528]">{pageCopy('text09', "View profile →")}</span>
+            <span className="text-[13px] font-semibold text-[#221C19] group-hover:text-[#904528]">View profile →</span>
           </Link>
 
           {/* Details */}
           <div className="cd-in mt-10">
-            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">{pageCopy('text10', "Details")}</h2>
+            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">Details</h2>
             <dl className="mt-3 divide-y divide-[#E6DED2] border-y border-[#E6DED2]">
               {details.map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-6 py-3 text-[14px]">
@@ -277,7 +276,7 @@ export default function CraftDetail({ product }) {
           </div>
 
           <div className="cd-in mt-10">
-            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">{pageCopy('text11', "About this piece")}</h2>
+            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">About this piece</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[#4F4640]">{product.description}</p>
           </div>
 
@@ -290,7 +289,7 @@ export default function CraftDetail({ product }) {
             />
           </div>
 
-          <p className="cd-in mt-6 text-[13px] text-[#8C7F76]">{pageCopy('text12', "Handmade in India · Secure payments · 7-day returns")}</p>
+          <p className="cd-in mt-6 text-[13px] text-[#8C7F76]">Handmade in India · Secure payments · 7-day returns</p>
         </div>
       </div>
     </section>

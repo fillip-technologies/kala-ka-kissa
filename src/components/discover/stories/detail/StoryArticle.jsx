@@ -1,4 +1,3 @@
-import { useSection } from '../../../../context/usePublicData.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
@@ -91,10 +90,6 @@ function Block({ block, first, n }) {
  * three-photo "studio" strip. A thin terracotta bar along the top shows reading progress.
  */
 export default function StoryArticle({ story }) {
-  // Editable page content; markup, classes and animation stay below.
-  const { copy: pageCopy } = useSection('page-stories-story-article')
-
-
   const sectionRef = useRef(null)
   const bodyRef = useRef(null)
   const [progress, setProgress] = useState(0)
@@ -174,7 +169,7 @@ export default function StoryArticle({ story }) {
         <aside className="hidden lg:block lg:col-span-3">
           <div className="sa-side sticky top-32 space-y-10">
             <nav aria-label="In this story">
-              <p className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#8C7F76]">{pageCopy('text01', "In this story")}</p>
+              <p className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#8C7F76]">In this story</p>
               <ol className="mt-4 relative border-l border-[#221C19]/12">
                 {chapters.map((c, i) => {
                   const on = c.id === activeId
@@ -194,7 +189,7 @@ export default function StoryArticle({ story }) {
                   )
                 })}
               </ol>
-              <p className="mt-4 pl-5 text-[12px] text-[#ADA29A]">{Math.round(progress * 100)}{pageCopy('text02', "% read")}</p>
+              <p className="mt-4 pl-5 text-[12px] text-[#ADA29A]">{Math.round(progress * 100)}% read</p>
             </nav>
 
             {artist && (
@@ -204,7 +199,8 @@ export default function StoryArticle({ story }) {
                 </span>
                 <span className="leading-tight min-w-0">
                   <span className="block font-master-heading text-[1.1rem] text-[#1C1613] group-hover:text-[#904528] transition-colors truncate">{artist.name}</span>
-                  <span className="mt-1 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#904528]">{pageCopy('text03', "View profile ")}<Arrow />
+                  <span className="mt-1 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#904528]">
+                    View profile <Arrow />
                   </span>
                 </span>
               </Link>

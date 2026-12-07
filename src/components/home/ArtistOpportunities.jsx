@@ -1,11 +1,16 @@
-import { useSection } from '../../context/usePublicData.js'
-import { usePublicData } from '../../context/usePublicData.js'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap, ScrollTrigger } from '../../animations'
 import DisciplineIcon from '../opportunities/DisciplineIcon'
-import { DISCIPLINES, OPPORTUNITY_TYPES, daysLeft, formatDeadline, coverFor } from '../../data/opportunities'
+import {
+  opportunities,
+  DISCIPLINES,
+  OPPORTUNITY_TYPES,
+  daysLeft,
+  formatDeadline,
+  coverFor,
+} from '../../data/opportunities'
 
 const MAX_ON_HOME = 5
 // Warm tints so each card in the stack reads as its own layer
@@ -33,12 +38,6 @@ const ArrowIcon = ({ size = 15 }) => (
  * panel tracks progress (01 / 05) and highlights the card in view.
  */
 export default function ArtistOpportunities() {
-  const { copy } = useSection('home-artist-opportunities')
-
-  // Live API records; the visual markup below is unchanged.
-  const { opportunities } = usePublicData()
-
-
   const sectionRef = useRef(null)
   const carouselRef = useRef(null)
   const [now] = useState(() => Date.now())
@@ -148,7 +147,9 @@ export default function ArtistOpportunities() {
       <span
         aria-hidden="true"
         className="pointer-events-none select-none absolute -top-6 sm:-top-10 right-[-2vw] font-master-heading italic text-[22vw] md:text-[16vw] leading-none text-[#904528]/[0.04]"
-      >{copy('text01', "Open call")}</span>
+      >
+        Open call
+      </span>
 
       <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
         {/* ================= Sticky side panel ================= */}
@@ -156,25 +157,29 @@ export default function ArtistOpportunities() {
           <div className="lg:sticky lg:top-28">
             <div className="op-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{copy('text02', "Artist Opportunities")}</span>
+              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
+                Artist Opportunities
+              </span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[3rem] sm:text-6xl lg:text-[4.25rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="op-line block">{copy('text03', "Your next")}</span>
+                <span className="op-line block">Your next</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="op-line block">{copy('text04', "stage is")}</span>
+                <span className="op-line block">stage is</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="op-line block">
-                  <span className="italic font-medium text-[#904528]">{copy('text05', "waiting")}</span>
+                  <span className="italic font-medium text-[#904528]">waiting</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h2>
 
-            <p className="op-fade mt-6 max-w-sm font-master-body text-sm sm:text-[15px] leading-relaxed text-[#6B615B]">{copy('text06', "Open calls, auditions, competitions and collaborations — for every kind of artist.")}</p>
+            <p className="op-fade mt-6 max-w-sm font-master-body text-sm sm:text-[15px] leading-relaxed text-[#6B615B]">
+              Open calls, auditions, competitions and collaborations — for every kind of artist.
+            </p>
 
             {/* Progress (desktop) */}
             <div className="op-fade hidden lg:block mt-10">
@@ -214,7 +219,9 @@ export default function ArtistOpportunities() {
             <Link
               to="/opportunities"
               className="op-fade group/link mt-10 inline-flex items-center gap-3 font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#221C19]"
-            >{copy('text07', "View all opportunities")}<span className="flex items-center text-[#904528] transition-transform duration-300 group-hover/link:translate-x-1.5">
+            >
+              View all opportunities
+              <span className="flex items-center text-[#904528] transition-transform duration-300 group-hover/link:translate-x-1.5">
                 <span className="w-8 h-px bg-current" />
                 <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true">
                   <path d="M0 0l8 5-8 5z" />
@@ -231,7 +238,7 @@ export default function ArtistOpportunities() {
               {pad(mobileActive + 1)}
               <span className="ml-1 font-master-body text-xs font-semibold tracking-[0.2em] text-[#9E948D]">/ {pad(items.length)}</span>
             </span>
-            <span className="font-master-body text-[10px] font-semibold tracking-[0.24em] uppercase text-[#9E948D]">{copy('text08', "Swipe →")}</span>
+            <span className="font-master-body text-[10px] font-semibold tracking-[0.24em] uppercase text-[#9E948D]">Swipe →</span>
           </div>
           <div className="mb-5 h-[3px] w-full rounded-full bg-[#221C19]/10 overflow-hidden">
             <div
@@ -281,15 +288,15 @@ export default function ArtistOpportunities() {
                       {OPPORTUNITY_TYPES[o.type] ?? o.type}
                     </span>
                     <h3 className="mt-1.5 font-master-heading text-[1.45rem] leading-[1.12] text-[#1C1613]">{o.title}</h3>
-                    <p className="mt-1 font-master-body text-xs text-[#8C7F76] truncate">{copy('text09', "by ")}{o.organiser}</p>
+                    <p className="mt-1 font-master-body text-xs text-[#8C7F76] truncate">by {o.organiser}</p>
 
                     <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 pt-3.5 border-t border-[#221C19]/10">
                       <div>
-                        <dt className="font-master-body text-[9px] font-semibold tracking-[0.18em] uppercase text-[#9E948D]">{copy('text10', "Reward")}</dt>
+                        <dt className="font-master-body text-[9px] font-semibold tracking-[0.18em] uppercase text-[#9E948D]">Reward</dt>
                         <dd className="mt-0.5 font-master-body text-[12px] font-medium leading-snug text-[#221C19]">{o.reward}</dd>
                       </div>
                       <div>
-                        <dt className="font-master-body text-[9px] font-semibold tracking-[0.18em] uppercase text-[#9E948D]">{copy('text11', "Deadline")}</dt>
+                        <dt className="font-master-body text-[9px] font-semibold tracking-[0.18em] uppercase text-[#9E948D]">Deadline</dt>
                         <dd className="mt-0.5 font-master-body text-[12px] font-medium leading-snug text-[#221C19]">{formatDeadline(o.deadline)}</dd>
                       </div>
                     </dl>
@@ -298,7 +305,8 @@ export default function ArtistOpportunities() {
                       to={`/opportunities/${o.slug}`}
                       className="mt-auto pt-0 self-start"
                     >
-                      <span className="mt-5 inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[#221C19] text-white font-master-body text-xs font-semibold tracking-wide">{copy('text12', "Apply now ")}<ArrowIcon size={13} />
+                      <span className="mt-5 inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[#221C19] text-white font-master-body text-xs font-semibold tracking-wide">
+                        Apply now <ArrowIcon size={13} />
                       </span>
                     </Link>
                   </div>
@@ -358,7 +366,8 @@ export default function ArtistOpportunities() {
                     <h3 className="mt-5 font-master-heading text-[1.9rem] sm:text-[2.3rem] leading-[1.08] text-[#1C1613]">
                       {o.title}
                     </h3>
-                    <p className="mt-2 font-master-body text-[13px] text-[#8C7F76]">{copy('text13', "by ")}<span className="font-semibold text-[#4F4640]">{o.organiser}</span>
+                    <p className="mt-2 font-master-body text-[13px] text-[#8C7F76]">
+                      by <span className="font-semibold text-[#4F4640]">{o.organiser}</span>
                     </p>
                     <p className="mt-4 font-master-body text-sm sm:text-[15px] leading-relaxed text-[#5C534D]">{o.description}</p>
 
@@ -380,7 +389,8 @@ export default function ArtistOpportunities() {
                       <Link
                         to={`/opportunities/${o.slug}`}
                         className="inline-flex items-center gap-2.5 h-12 px-7 rounded-full bg-[#221C19] text-white font-master-body text-[13px] font-semibold tracking-wide hover:bg-[#904528] transition-colors duration-300"
-                      >{copy('text14', "Apply now ")}<ArrowIcon />
+                      >
+                        Apply now <ArrowIcon />
                       </Link>
                     </div>
                   </div>

@@ -1,10 +1,8 @@
-import { useSection } from '../../../context/usePublicData.js'
-import { usePublicData } from '../../../context/usePublicData.js'
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
-import { PAINTING_SORTS } from '../../../data/paintings'
+import { PAINTINGS, PAINTING_SORTS, PAINTING_STYLES } from '../../../data/paintings'
 import PaintingCard from './PaintingCard'
 
 const ALL = 'All'
@@ -49,14 +47,6 @@ function sortPaintings(list, sort) {
  * preselects a style. Anchor: #collection.
  */
 export default function PaintingsCollection() {
-  // Editable page content; markup, classes and animation stay below.
-  const { copy: pageCopy } = useSection('page-paintings-paintings-collection')
-
-
-  // Live API records; the visual markup below is unchanged.
-  const { PAINTINGS, PAINTING_STYLES } = usePublicData()
-
-
   const sectionRef = useRef(null)
   const cols = useColumnCount()
   const [searchParams] = useSearchParams()
@@ -79,7 +69,7 @@ export default function PaintingsCollection() {
     const c = { [ALL]: PAINTINGS.length }
     PAINTING_STYLES.forEach((s) => (c[s] = PAINTINGS.filter((p) => p.category === s).length))
     return c
-  }, [PAINTINGS, PAINTING_STYLES])
+  }, [])
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -90,7 +80,7 @@ export default function PaintingsCollection() {
       return [p.title, p.artist.name, p.artist.location, p.category, p.medium].some((f) => f.toLowerCase().includes(q))
     })
     return sortPaintings(list, sort)
-  }, [query, PAINTINGS, sort, style, availableOnly])
+  }, [style, query, sort, availableOnly])
 
   // Deal results round-robin into columns so reading order stays left → right
   const columns = useMemo(() => Array.from({ length: cols }, (_, c) => results.filter((_, i) => i % cols === c)), [results, cols])
@@ -133,22 +123,29 @@ export default function PaintingsCollection() {
           <div className="lg:col-span-7">
             <div className="gc-fade flex items-center gap-4 mb-6">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{pageCopy('text01', "All paintings")}<span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">
-                  — {PAINTINGS.length}{pageCopy('text02', " originals")}</span>
+              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
+                All paintings
+                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">
+                  — {PAINTINGS.length} originals
+                </span>
               </span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="gc-line block">{pageCopy('text03', "Find the one")}</span>
+                <span className="gc-line block">Find the one</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
-                <span className="gc-line block">{pageCopy('text04', "that ")}<span className="italic font-medium text-[#904528]">{pageCopy('text05', "speaks")}</span>
+                <span className="gc-line block">
+                  that <span className="italic font-medium text-[#904528]">speaks</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h2>
           </div>
-          <p className="gc-fade lg:col-span-5 lg:pb-3 max-w-md text-[15px] leading-relaxed text-[#5C534D]">{pageCopy('text06', "Filter by style, search an artist or a place, and sort by price. Every painting ships framed-ready with a certificate signed by the artist.")}</p>
+          <p className="gc-fade lg:col-span-5 lg:pb-3 max-w-md text-[15px] leading-relaxed text-[#5C534D]">
+            Filter by style, search an artist or a place, and sort by price. Every painting ships framed-ready with a
+            certificate signed by the artist.
+          </p>
         </div>
 
         {/* ============ Sticky filter bar ============ */}
@@ -189,7 +186,7 @@ export default function PaintingsCollection() {
             <div className="flex items-center gap-2">
               {/* Search */}
               <label className="relative flex-1 lg:flex-none">
-                <span className="sr-only">{pageCopy('text07', "Search paintings")}</span>
+                <span className="sr-only">Search paintings</span>
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C7F76]">
                   <SearchIcon />
                 </span>
@@ -204,7 +201,7 @@ export default function PaintingsCollection() {
 
               {/* Sort */}
               <label className="relative shrink-0">
-                <span className="sr-only">{pageCopy('text08', "Sort paintings")}</span>
+                <span className="sr-only">Sort paintings</span>
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
@@ -226,18 +223,24 @@ export default function PaintingsCollection() {
 
         {/* Result line */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[13px] text-[#6B615B]" aria-live="polite">{pageCopy('text09', "Showing ")}<span className="font-semibold text-[#221C19]">{results.length}</span>{pageCopy('text10', " of ")}{PAINTINGS.length}{pageCopy('text11', " paintings")}{style !== ALL && (
+          <p className="text-[13px] text-[#6B615B]" aria-live="polite">
+            Showing <span className="font-semibold text-[#221C19]">{results.length}</span> of {PAINTINGS.length} paintings
+            {style !== ALL && (
               <>
-                {' '}{pageCopy('text12', "in ")}<span className="font-semibold text-[#904528]">{style}</span>
+                {' '}in <span className="font-semibold text-[#904528]">{style}</span>
               </>
             )}
           </p>
           <div className="flex items-center gap-5">
             <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-[13px] text-[#4F4640]">
               <input type="checkbox" checked={availableOnly} onChange={(e) => setAvailableOnly(e.target.checked)} className="peer sr-only" />
-              <span className="relative w-9 h-5 rounded-full bg-[#E3D9CB] transition-colors peer-checked:bg-[#904528] peer-focus-visible:ring-4 peer-focus-visible:ring-[#904528]/15 after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4" />{pageCopy('text13', "Available only")}</label>
+              <span className="relative w-9 h-5 rounded-full bg-[#E3D9CB] transition-colors peer-checked:bg-[#904528] peer-focus-visible:ring-4 peer-focus-visible:ring-[#904528]/15 after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4" />
+              Available only
+            </label>
             {isFiltered && (
-              <button type="button" onClick={clearAll} className="text-[13px] font-semibold text-[#904528] underline underline-offset-4 cursor-pointer">{pageCopy('text14', "Clear filters")}</button>
+              <button type="button" onClick={clearAll} className="text-[13px] font-semibold text-[#904528] underline underline-offset-4 cursor-pointer">
+                Clear filters
+              </button>
             )}
           </div>
         </div>
@@ -258,13 +261,17 @@ export default function PaintingsCollection() {
             <span className="grid place-items-center w-28 h-32 border-[6px] border-[#D9CBB8] bg-[#FBF8F2] outline outline-1 outline-offset-4 outline-dashed outline-[#D9CBB8]">
               <span className="font-master-heading italic text-3xl text-[#D9CBB8]">?</span>
             </span>
-            <h3 className="mt-8 font-master-heading text-3xl text-[#1C1613]">{pageCopy('text15', "An empty frame.")}</h3>
-            <p className="mt-2 max-w-sm text-[14px] text-[#6B615B]">{pageCopy('text16', "Nothing matches yet. Try another style or a different search — or ask us to find it for you.")}</p>
+            <h3 className="mt-8 font-master-heading text-3xl text-[#1C1613]">An empty frame.</h3>
+            <p className="mt-2 max-w-sm text-[14px] text-[#6B615B]">
+              Nothing matches yet. Try another style or a different search — or ask us to find it for you.
+            </p>
             <button
               type="button"
               onClick={clearAll}
               className="mt-6 inline-flex items-center h-11 px-6 rounded-full bg-[#221C19] text-white text-[13px] font-semibold hover:bg-[#904528] transition-colors cursor-pointer"
-            >{pageCopy('text17', "Clear filters")}</button>
+            >
+              Clear filters
+            </button>
           </div>
         )}
       </div>

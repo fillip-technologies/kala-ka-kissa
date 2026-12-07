@@ -1,10 +1,8 @@
-import { useSection } from '../../../context/usePublicData.js'
-import { usePublicData } from '../../../context/usePublicData.js'
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
-import { OPPORTUNITY_TYPES, daysLeft } from '../../../data/opportunities'
+import { OPPORTUNITY_TYPES, daysLeft, opportunities } from '../../../data/opportunities'
 
 const STAGE = '#FFF9F0'
 
@@ -49,14 +47,6 @@ function Curtain({ side }) {
  * Curtains sway gently with the mouse.
  */
 export default function OpportunitiesHero({ isReady = true }) {
-  // Editable page content; markup, classes and animation stay below.
-  const { copy: pageCopy } = useSection('page-opportunities-opportunities-hero')
-
-
-  // Live API records; the visual markup below is unchanged.
-  const { opportunities } = usePublicData()
-
-
   const sectionRef = useRef(null)
   const [now] = useState(() => Date.now())
 
@@ -66,7 +56,7 @@ export default function OpportunitiesHero({ isReady = true }) {
         .map((o) => ({ ...o, left: daysLeft(o.deadline, now) }))
         .filter((o) => o.left >= 0)
         .sort((a, b) => a.left - b.left),
-    [now, opportunities]
+    [now]
   )
 
   useGSAP(
@@ -140,34 +130,43 @@ export default function OpportunitiesHero({ isReady = true }) {
       <div className="relative z-10 flex-1 flex items-center justify-center px-[18%] md:px-[16%] pt-20 sm:pt-24 pb-8">
         <div className="text-center max-w-3xl">
           <p className="oh-eyebrow inline-flex items-center gap-3 text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
-            <span className="w-6 sm:w-10 h-px bg-[#904528]" />{pageCopy('text01', "Now casting")}<span className="w-6 sm:w-10 h-px bg-[#904528]" />
+            <span className="w-6 sm:w-10 h-px bg-[#904528]" />
+            Now casting
+            <span className="w-6 sm:w-10 h-px bg-[#904528]" />
           </p>
 
           <h1 className="mt-5 sm:mt-6 font-master-heading font-semibold tracking-tight text-[#1C1613] leading-[1.02] text-[2.4rem] sm:text-6xl md:text-[4.2rem] xl:text-[5.4rem]">
             <span className="block overflow-hidden pb-2">
-              <span className="oh-line inline-block">{pageCopy('text02', "Your next stage")}</span>
+              <span className="oh-line inline-block">Your next stage</span>
             </span>
             <span className="block overflow-hidden pb-2">
-              <span className="oh-line inline-block">{pageCopy('text03', "is ")}<em className="italic font-bold text-[#904528]">{pageCopy('text04', "calling")}</em>
+              <span className="oh-line inline-block">
+                is <em className="italic font-bold text-[#904528]">calling</em>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h1>
 
-          <p className="oh-copy mt-5 max-w-lg mx-auto text-[14.5px] sm:text-base leading-relaxed text-[#5C534D]">{pageCopy('text05', "Auditions, open calls, residencies and competitions for every kind of artist — ")}{open.length}{pageCopy('text06', " open right now, all free to apply.")}</p>
+          <p className="oh-copy mt-5 max-w-lg mx-auto text-[14.5px] sm:text-base leading-relaxed text-[#5C534D]">
+            Auditions, open calls, residencies and competitions for every kind of artist — {open.length} open right now, all free to apply.
+          </p>
 
           <div className="oh-copy mt-8 flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-4">
             <a
               href="#listings"
               className="group inline-flex items-center gap-3 h-12 sm:h-14 px-7 sm:px-8 rounded-full bg-[#904528] text-white text-[13px] sm:text-sm font-semibold tracking-wide shadow-[0_16px_32px_-14px_rgba(144,69,40,0.85)] hover:bg-[#7b381e] transition-colors"
-            >{pageCopy('text07', "Take the stage")}<span className="transition-transform duration-300 group-hover:translate-x-1">
+            >
+              Take the stage
+              <span className="transition-transform duration-300 group-hover:translate-x-1">
                 <Arrow />
               </span>
             </a>
             <Link
               to="/opportunities/submit"
               className="text-[13px] sm:text-sm font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors"
-            >{pageCopy('text08', "Post an opportunity")}</Link>
+            >
+              Post an opportunity
+            </Link>
           </div>
         </div>
       </div>

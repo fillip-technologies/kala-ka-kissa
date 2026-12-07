@@ -11,7 +11,6 @@ import {
   SubmitWork,
   ArtNews,
 } from '../../components/home'
-import DataSection from '../../components/common/DataSection.jsx'
 
 /**
  * Home page — composes every homepage section in order.
@@ -26,9 +25,9 @@ export default function HomePage({ isHeroReady }) {
       <StoryStatement />
       <FourKisse />
       <Bazaar />
-      <DataSection resource="artists"><ArtistSpotlight /></DataSection>
-      <DataSection resource="podcasts"><StreetPodcasts /></DataSection>
-      <DataSection resource="events"><ExhibitionsEvents /></DataSection>
+      <ArtistSpotlight />
+      <StreetPodcasts />
+      <ExhibitionsEvents />
       <ArtistOpportunities />
       <SubmitWork />
       <ArtNews />

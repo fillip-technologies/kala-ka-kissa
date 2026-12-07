@@ -1,11 +1,9 @@
-import { useSection } from '../../context/usePublicData.js'
-import { usePublicData } from '../../context/usePublicData.js'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
-
-
+import { artists } from '../../data/artists'
+import { stories } from '../../data/stories'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
 
 const ArrowIcon = ({ size = 18 }) => (
@@ -31,12 +29,6 @@ const LineArrow = () => (
  * Each row = one artist profile + their latest story.
  */
 export default function ArtistSpotlight() {
-  const { copy } = useSection('home-artist-spotlight')
-
-  // Live API records; the visual markup below is unchanged.
-  const { artists, stories } = usePublicData()
-
-
   const sectionRef = useRef(null)
 
   // Pair each artist with their latest story. Featured artist first.
@@ -87,18 +79,21 @@ export default function ArtistSpotlight() {
           <div className="max-w-2xl">
             <div className="sp-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{copy('text01', "Stories of Artists")}</span>
+              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
+                Stories of Artists
+              </span>
               <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">
-                — {String(entries.length).padStart(2, '0')}{copy('text02', " voices")}</span>
+                — {String(entries.length).padStart(2, '0')} voices
+              </span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[3rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="sp-line block">{copy('text03', "Behind every work,")}</span>
+                <span className="sp-line block">Behind every work,</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="sp-line block">
-                  a <span className="italic font-medium text-[#904528]">{copy('text04', "life")}</span>
+                  a <span className="italic font-medium text-[#904528]">life</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -106,11 +101,15 @@ export default function ArtistSpotlight() {
           </div>
 
           <div className="sp-fade flex flex-col items-start lg:items-end gap-5 lg:pb-3">
-            <p className="max-w-xs lg:text-right font-master-body text-sm sm:text-[15px] leading-relaxed text-[#5C534D]">{copy('text05', "Interviews, journeys and the quiet struggles behind the art — told by the artists themselves.")}</p>
+            <p className="max-w-xs lg:text-right font-master-body text-sm sm:text-[15px] leading-relaxed text-[#5C534D]">
+              Interviews, journeys and the quiet struggles behind the art — told by the artists themselves.
+            </p>
             <Link
               to="/stories"
               className="group/link inline-flex items-center gap-3 font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#221C19]"
-            >{copy('text06', "All stories")}<LineArrow />
+            >
+              All stories
+              <LineArrow />
             </Link>
           </div>
         </div>
@@ -173,7 +172,9 @@ export default function ArtistSpotlight() {
                       </span>
 
                       {artist.featured && (
-                        <span className="hidden sm:inline-flex shrink-0 items-center px-3 py-1 rounded-full bg-[#904528] text-white font-master-body text-[9px] font-bold tracking-[0.2em] uppercase">{copy('text07', "Artist of the month")}</span>
+                        <span className="hidden sm:inline-flex shrink-0 items-center px-3 py-1 rounded-full bg-[#904528] text-white font-master-body text-[9px] font-bold tracking-[0.2em] uppercase">
+                          Artist of the month
+                        </span>
                       )}
 
                       <span
@@ -234,7 +235,9 @@ export default function ArtistSpotlight() {
                             <Link
                               to={`/artists/${artist.slug}`}
                               className="group/link inline-flex items-center gap-3 font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#221C19]"
-                            >{copy('text08', "View profile")}<LineArrow />
+                            >
+                              View profile
+                              <LineArrow />
                             </Link>
                           </div>
                         </div>
@@ -305,7 +308,7 @@ export default function ArtistSpotlight() {
                     <path id="sp-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
                   </defs>
                   <text fill="currentColor" fontSize="9.5" letterSpacing="3.2" fontWeight="600" fontFamily="'Plus Jakarta Sans', sans-serif">
-                    <textPath href="#sp-circle">{copy('text09', "ARTIST OF THE MONTH · KALA KA KISSA ·")}</textPath>
+                    <textPath href="#sp-circle">ARTIST OF THE MONTH · KALA KA KISSA ·</textPath>
                   </text>
                 </svg>
                 <span className="font-master-heading italic text-3xl">

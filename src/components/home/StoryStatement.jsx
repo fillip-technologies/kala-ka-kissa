@@ -1,17 +1,14 @@
-import { useSection } from '../../context/usePublicData.js'
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
 
 export default function StoryStatement() {
-  const { content } = useSection('home-story-statement')
-
   const sectionRef = useRef(null)
   const textContainerRef = useRef(null)
 
   // Pure statement tokens for scroll-driven darkening reveal
-  const statementWords = content.statementWords || [
+  const statementWords = [
     { text: 'Kala', space: true },
     { text: 'is', space: true },
     { text: 'not', space: true },

@@ -1,14 +1,13 @@
-import { useSection } from '../../context/usePublicData.js'
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { AuthField, AuthLayout } from '../../components/auth'
 import { useAuth } from '../../context/useAuth'
-
-
-
+import potteryImg from '../../assets/home/pottery.jpg'
+import musicImg from '../../assets/home/music.jpg'
+import singingImg from '../../assets/home/singhing.jpg'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-
+const IMAGES = [{ src: musicImg }, { src: potteryImg }, { src: singingImg }]
 
 const ROLES = [
   { key: 'buyer', label: 'Art lover' },
@@ -42,13 +41,6 @@ function validate(v) {
  * so the right tools can be shown later. Returns to location.state.from afterwards.
  */
 export default function SignupPage() {
-  // Editable page content; markup, classes and animation stay below.
-  const { content: pageContent, copy: pageCopy } = useSection('page-signup-signup-page')
-  const potteryImg = pageContent.images.potteryImg
-  const musicImg = pageContent.images.musicImg
-  const singingImg = pageContent.images.singingImg
-  const IMAGES = [{ src: musicImg }, { src: potteryImg }, { src: singingImg }]
-
   const { isLoggedIn, signUp } = useAuth()
   const location = useLocation()
   const from = location.state?.from || '/'
@@ -58,7 +50,6 @@ export default function SignupPage() {
   const [submitted, setSubmitted] = useState(false)
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [success, setSuccess] = useState('')
 
   if (isLoggedIn) return <Navigate to={from} replace />
 
@@ -77,9 +68,7 @@ export default function SignupPage() {
     if (Object.keys(errs).length) return
     setBusy(true)
     try {
-      const result = await signUp(v)
-      setSuccess(result.message)
-      setBusy(false)
+      await signUp(v)
     } catch (err) {
       setFormError(err.message || 'Something went wrong. Please try again.')
       setBusy(false)
@@ -100,10 +89,10 @@ export default function SignupPage() {
       points={['Save paintings', 'Faster checkout', 'Sell your work']}
       images={IMAGES}
     >
-      {success ? <div role="status" className="text-green-800">{success} <Link to="/login" className="underline">{pageCopy('text01', "Go to login")}</Link></div> : <form onSubmit={submit} noValidate className="space-y-8">
+      <form onSubmit={submit} noValidate className="space-y-8">
         {/* Role */}
         <fieldset className="au-in">
-          <legend className="mb-3 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#6B615B]">{pageCopy('text02', "I'm joining as")}</legend>
+          <legend className="mb-3 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#6B615B]">I&apos;m joining as</legend>
           <div className="flex flex-wrap gap-2">
             {ROLES.map((r) => {
               const active = v.role === r.key
@@ -171,8 +160,9 @@ export default function SignupPage() {
         <div className="au-in">
           <label className="flex items-start gap-2.5 text-[13.5px] leading-relaxed text-[#4F4640] cursor-pointer select-none">
             <input type="checkbox" checked={v.agree} onChange={(e) => set('agree', e.target.checked)} className="mt-1 w-4 h-4 accent-[#904528]" aria-invalid={!!errors.agree} />
-            <span>{pageCopy('text03', "I agree to the ")}<span className="font-semibold text-[#221C19] underline underline-offset-4">{pageCopy('text04', "Terms")}</span>{pageCopy('text05', " and")}{' '}
-              <span className="font-semibold text-[#221C19] underline underline-offset-4">{pageCopy('text06', "Privacy Policy")}</span>.
+            <span>
+              I agree to the <span className="font-semibold text-[#221C19] underline underline-offset-4">Terms</span> and{' '}
+              <span className="font-semibold text-[#221C19] underline underline-offset-4">Privacy Policy</span>.
             </span>
           </label>
           {errors.agree && (
@@ -185,7 +175,9 @@ export default function SignupPage() {
         {formError && (
           <p role="alert" className="text-[13.5px] text-[#B4362F]">
             {formError}{' '}
-            <Link to="/login" state={{ from }} className="font-semibold underline underline-offset-4">{pageCopy('text07', "Log in")}</Link>
+            <Link to="/login" state={{ from }} className="font-semibold underline underline-offset-4">
+              Log in
+            </Link>
           </p>
         )}
 
@@ -202,11 +194,14 @@ export default function SignupPage() {
               </svg>
             )}
           </button>
-          <p className="mt-6 text-center text-[14px] text-[#6B615B]">{pageCopy('text08', "Already have an account?")}{' '}
-            <Link to="/login" state={{ from }} className="font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528]">{pageCopy('text09', "Log in")}</Link>
+          <p className="mt-6 text-center text-[14px] text-[#6B615B]">
+            Already have an account?{' '}
+            <Link to="/login" state={{ from }} className="font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528]">
+              Log in
+            </Link>
           </p>
         </div>
-      </form>}
+      </form>
     </AuthLayout>
   )
 }

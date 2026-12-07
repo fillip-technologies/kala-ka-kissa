@@ -1,8 +1,7 @@
-import { useSection } from '../../context/usePublicData.js'
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
-
+import { founder, team } from '../../data/about'
 
 const BG = '#F8ECE3' // soft blush paper — light, sits between the canvas and warm-white sections
 const ABOUT_HERO_RATIO = 809 / 1945 // height / width of the demo artwork
@@ -61,11 +60,6 @@ const Tape = ({ className = '' }) => (
  * Below: the team strip.
  */
 export default function FounderNote() {
-  // Editable page content; markup, classes and animation stay below.
-  const { copy: pageCopy } = useSection('page-about-founder-note')
-  const { founder, team } = useSection('about-content').content
-
-
   const sectionRef = useRef(null)
   const stackRef = useRef(null)
 
@@ -155,7 +149,9 @@ export default function FounderNote() {
       <span
         aria-hidden="true"
         className="pointer-events-none select-none absolute -top-6 sm:-top-10 right-[-2vw] font-master-heading italic text-[22vw] md:text-[16vw] leading-none text-[#904528]/[0.05]"
-      >{pageCopy('text01', "Chitthi")}</span>
+      >
+        Chitthi
+      </span>
 
       <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-start">
@@ -201,16 +197,19 @@ export default function FounderNote() {
           <div className="lg:col-span-7 fn-letter">
             <div className="fn-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{pageCopy('text02', "From our founder")}</span>
-              <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">{pageCopy('text03', "— a letter")}</span>
+              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
+                From our founder
+              </span>
+              <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">— a letter</span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.55rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5rem)]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="fn-line block">{pageCopy('text04', "Why I started")}</span>
+                <span className="fn-line block">Why I started</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
-                <span className="fn-line block">{pageCopy('text05', "this ")}<span className="italic font-medium text-[#904528]">{pageCopy('text06', "kissa")}</span>
+                <span className="fn-line block">
+                  this <span className="italic font-medium text-[#904528]">kissa</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -269,8 +268,10 @@ export default function FounderNote() {
         {/* ================= The people behind ================= */}
         <div className="fn-team mt-20 sm:mt-28">
           <div className="fn-fade flex items-center gap-4 mb-10 sm:mb-12">
-            <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528] shrink-0">{pageCopy('text07', "The people behind")}</span>
-            <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86] shrink-0">{pageCopy('text08', "— the hands that help")}</span>
+            <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528] shrink-0">
+              The people behind
+            </span>
+            <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86] shrink-0">— the hands that help</span>
             <span className="flex-1 h-px bg-[#904528]/20" />
           </div>
 

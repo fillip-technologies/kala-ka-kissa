@@ -1,4 +1,3 @@
-import { useSection } from '../../../../context/usePublicData.js'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
@@ -20,10 +19,6 @@ const Play = ({ size = 12 }) => (
  * (plays `youtubeId` in place, otherwise says the film is coming soon). Facts row below.
  */
 export default function StoryHeader({ story }) {
-  // Editable page content; markup, classes and animation stay below.
-  const { copy: pageCopy } = useSection('page-stories-story-header')
-
-
   const sectionRef = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [notice, setNotice] = useState(false)
@@ -81,12 +76,14 @@ export default function StoryHeader({ story }) {
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M19 12H5M11 18l-6-6 6-6" />
             </svg>
-          </span>{pageCopy('text01', "All stories")}</Link>
+          </span>
+          All stories
+        </Link>
         <p className="sth-top flex items-center gap-3 text-[10.5px] sm:text-[11px] font-semibold tracking-[0.26em] uppercase text-[#904528]">
           <span className="hidden sm:block w-10 h-px bg-[#904528]" />
           {story.kind}
           <span className="text-[#ADA29A]">·</span>
-          <span className="normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{pageCopy('text02', "No. ")}{story.number}</span>
+          <span className="normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">No. {story.number}</span>
         </p>
       </div>
 
@@ -152,7 +149,7 @@ export default function StoryHeader({ story }) {
               <path id="sth-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
             </defs>
             <text fill="currentColor" fontSize="9.5" letterSpacing="3" fontWeight="600" fontFamily="'Plus Jakarta Sans', sans-serif">
-              <textPath href="#sth-circle">{pageCopy('text03', "A KALA KA KISSA STORY · NO. ")}{story.number} ·</textPath>
+              <textPath href="#sth-circle">A KALA KA KISSA STORY · NO. {story.number} ·</textPath>
             </text>
           </svg>
           <span className="font-master-heading italic text-3xl sm:text-5xl">{story.number}</span>

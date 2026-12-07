@@ -1,9 +1,8 @@
-import { useSection } from '../../context/usePublicData.js'
 import { useEffect, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap, ScrollTrigger } from '../../animations'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
-
+import { storyChapters } from '../../data/about'
 
 /**
  * About Section 2 — Our Story
@@ -12,11 +11,6 @@ import { canvasTextureStyle } from '../../constants/canvasTexture'
  * Mobile: each chapter shows its own image above the text.
  */
 export default function OurStory() {
-  // Editable page content; markup, classes and animation stay below.
-  const { copy: pageCopy } = useSection('page-about-our-story')
-  const { storyChapters } = useSection('about-content').content
-
-
   const sectionRef = useRef(null)
   const imageRefs = useRef([])
   const prevActive = useRef(0)
@@ -104,7 +98,9 @@ export default function OurStory() {
       <span
         aria-hidden="true"
         className="pointer-events-none select-none absolute top-0 sm:-top-4 left-[-2vw] font-master-heading italic text-[24vw] md:text-[16vw] leading-none text-[#904528]/[0.05]"
-      >{pageCopy('text01', "Kissa")}</span>
+      >
+        Kissa
+      </span>
 
       <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
         {/* ================= Header ================= */}
@@ -112,23 +108,28 @@ export default function OurStory() {
           <div className="max-w-2xl">
             <div className="os-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{pageCopy('text02', "Our Story")}</span>
-              <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">{pageCopy('text03', "— how it began")}</span>
+              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
+                Our Story
+              </span>
+              <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">— how it began</span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.55rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="os-line block">{pageCopy('text04', "Born from stories")}</span>
+                <span className="os-line block">Born from stories</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
-                <span className="os-line block">{pageCopy('text05', "left ")}<span className="italic font-medium text-[#904528]">{pageCopy('text06', "untold")}</span>
+                <span className="os-line block">
+                  left <span className="italic font-medium text-[#904528]">untold</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h2>
           </div>
 
-          <p className="os-fade max-w-sm text-[#6B615B] text-sm sm:text-base md:text-[1.05rem] leading-relaxed font-master-body">{pageCopy('text07', "Every artwork has two lives — the one you see, and the one it took to make it. We exist for the second one.")}</p>
+          <p className="os-fade max-w-sm text-[#6B615B] text-sm sm:text-base md:text-[1.05rem] leading-relaxed font-master-body">
+            Every artwork has two lives — the one you see, and the one it took to make it. We exist for the second one.
+          </p>
         </div>
 
         {/* ================= Body ================= */}
@@ -152,7 +153,9 @@ export default function OurStory() {
                 <div className="absolute inset-x-0 bottom-0 z-10 p-6 xl:p-8 bg-gradient-to-t from-[#1C1613]/70 via-[#1C1613]/25 to-transparent">
                   <div className="flex items-end justify-between gap-6 text-white">
                     <div>
-                      <span className="block font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-white/75">{pageCopy('text08', "Chapter")}</span>
+                      <span className="block font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-white/75">
+                        Chapter
+                      </span>
                       <span key={active} className="block font-master-heading italic text-6xl xl:text-7xl leading-none animate-[osNum_0.7s_ease-out]">
                         {storyChapters[active].number}
                       </span>

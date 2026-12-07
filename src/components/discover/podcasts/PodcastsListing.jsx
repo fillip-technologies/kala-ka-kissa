@@ -1,10 +1,8 @@
-import { useSection } from '../../../context/usePublicData.js'
-import { usePublicData } from '../../../context/usePublicData.js'
 import { useMemo, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
 import { canvasTextureStyle } from '../../../constants/canvasTexture'
-import { PODCAST_CATEGORIES } from '../../../data/podcasts'
+import { podcasts, PODCAST_CATEGORIES } from '../../../data/podcasts'
 import EpisodeCard from './EpisodeCard'
 
 const ALL = 'all'
@@ -27,14 +25,6 @@ const SearchIcon = () => (
  * simple episode cards, 3 per row on desktop.
  */
 export default function PodcastsListing() {
-  // Editable page content; markup, classes and animation stay below.
-  const { copy: pageCopy } = useSection('page-podcasts-podcasts-listing')
-
-
-  // Live API records; the visual markup below is unchanged.
-  const { podcasts } = usePublicData()
-
-
   const sectionRef = useRef(null)
   const [series, setSeries] = useState(ALL)
   const [sort, setSort] = useState('new')
@@ -44,7 +34,7 @@ export default function PodcastsListing() {
     const c = { [ALL]: podcasts.length }
     PODCAST_CATEGORIES.forEach((s) => s.key !== ALL && (c[s.key] = podcasts.filter((p) => p.category === s.key).length))
     return c
-  }, [podcasts])
+  }, [])
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -55,7 +45,7 @@ export default function PodcastsListing() {
         return [p.title, p.description, p.guest.name, p.guest.discipline].some((f) => f.toLowerCase().includes(q))
       })
       .sort(SORTS.find((s) => s.key === sort).fn)
-  }, [query, podcasts, series, sort])
+  }, [series, sort, query])
 
   const reset = () => {
     setSeries(ALL)
@@ -92,22 +82,26 @@ export default function PodcastsListing() {
           <div>
             <div className="pl-fade flex items-center gap-4 mb-6">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{pageCopy('text01', "All episodes")}<span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {podcasts.length}{pageCopy('text02', " so far")}</span>
+              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
+                All episodes
+                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {podcasts.length} so far</span>
               </span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="pl-line block">{pageCopy('text03', "Pull up a")}</span>
+                <span className="pl-line block">Pull up a</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
                 <span className="pl-line block">
-                  <span className="italic font-medium text-[#904528]">{pageCopy('text04', "chair")}</span>
+                  <span className="italic font-medium text-[#904528]">chair</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h2>
           </div>
-          <p className="pl-fade max-w-xs lg:text-right text-sm sm:text-[15px] leading-relaxed text-[#5C534D] lg:pb-3">{pageCopy('text05', "Pick a series, or search for an artist or an art form.")}</p>
+          <p className="pl-fade max-w-xs lg:text-right text-sm sm:text-[15px] leading-relaxed text-[#5C534D] lg:pb-3">
+            Pick a series, or search for an artist or an art form.
+          </p>
         </div>
 
         {/* ============ Filters ============ */}
@@ -127,7 +121,7 @@ export default function PodcastsListing() {
 
           <div className="flex flex-col sm:flex-row gap-3">
             <label className="relative sm:w-44">
-              <span className="sr-only">{pageCopy('text06', "Sort episodes")}</span>
+              <span className="sr-only">Sort episodes</span>
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
@@ -144,7 +138,7 @@ export default function PodcastsListing() {
               </svg>
             </label>
             <label className="relative sm:w-60">
-              <span className="sr-only">{pageCopy('text07', "Search episodes")}</span>
+              <span className="sr-only">Search episodes</span>
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8C7F76]">
                 <SearchIcon />
               </span>
@@ -168,12 +162,14 @@ export default function PodcastsListing() {
           </div>
         ) : (
           <div className="mt-16 py-16 text-center border-y border-[#221C19]/10">
-            <p className="font-master-heading text-2xl text-[#1C1613]">{pageCopy('text08', "No episodes match that.")}</p>
+            <p className="font-master-heading text-2xl text-[#1C1613]">No episodes match that.</p>
             <button
               type="button"
               onClick={reset}
               className="mt-4 text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] cursor-pointer"
-            >{pageCopy('text09', "Show all episodes")}</button>
+            >
+              Show all episodes
+            </button>
           </div>
         )}
       </div>

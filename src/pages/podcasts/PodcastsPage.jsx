@@ -1,5 +1,4 @@
 import { PodcastsHero, PodcastsListing } from '../../components/discover/podcasts'
-import DataSection from '../../components/common/DataSection.jsx'
 
 /**
  * Street Podcasts page (/podcasts).
@@ -8,7 +7,7 @@ import DataSection from '../../components/common/DataSection.jsx'
 export default function PodcastsPage({ isHeroReady }) {
   return (
     <main className="w-full">
-      <DataSection resource="podcasts"><PodcastsHero isReady={isHeroReady} /></DataSection>
+      <PodcastsHero isReady={isHeroReady} />
       <PodcastsListing />
     </main>
   )

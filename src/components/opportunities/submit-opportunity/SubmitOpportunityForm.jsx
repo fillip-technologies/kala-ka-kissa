@@ -1,6 +1,4 @@
-import { useSection } from '../../../context/usePublicData.js'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { postForm } from '../../../services/api.js'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap, ScrollTrigger } from '../../../animations'
@@ -16,6 +14,8 @@ const PHONE_RE = /^[+\d][\d\s-]{7,15}$/
 const URL_RE = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i
 const MAX_DESC = 220
 
+// Placeholder reference number until the API returns a real submission id
+const makeReference = () => `KKK-OPP-${Math.floor(10000 + Math.random() * 90000)}`
 
 const isoDate = (d) => {
   const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
@@ -213,13 +213,9 @@ function FormPart({ index, id, title, hint, done, children }) {
  * sits above four part cards (Basics → Details → Date & place → About you) whose questions are rows:
  * question on the left, answer on the right —
  * then a "Review & send" card with the real OpportunityCard exactly as artists will see it.
- * Submissions are validated by the API and stored for admin review.
+ * ⚠️ No backend yet: submit is simulated and returns a reference number (status: pending review).
  */
 export default function SubmitOpportunityForm() {
-  // Editable page content; markup, classes and animation stay below.
-  const { copy: pageCopy } = useSection('page-submit-opportunity-submit-opportunity-form')
-
-
   const sectionRef = useRef(null)
   const formRef = useRef(null)
   const { user } = useAuth()
@@ -254,8 +250,6 @@ export default function SubmitOpportunityForm() {
   const [tried, setTried] = useState(false)
   const [status, setStatus] = useState('idle') // idle | sending | sent
   const [reference, setReference] = useState('')
-  const [sendError, setSendError] = useState('')
-  const [coverFile, setCoverFile] = useState(null)
 
   const partErrors = FORM_STEPS.map((_, i) => validateStep(i, v, now))
   const errors = Object.assign({}, ...partErrors)
@@ -284,24 +278,15 @@ export default function SubmitOpportunityForm() {
       return
     }
     setStatus('sending')
-    setSendError('')
-    const form = new FormData()
-    for (const [key, value] of Object.entries(v)) {
-      if (key !== 'cover' && key !== 'coverName') form.set(key, Array.isArray(value) ? JSON.stringify(value) : String(value))
-    }
-    if (coverFile) form.set('cover', coverFile)
-    try {
-      const result = await postForm('/opportunity-submissions', form)
-      setReference(result.reference)
-      setStatus('sent')
-      requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-    } catch (error) { setSendError(error.message); setStatus('idle') }
+    // TODO: send to the API (Submission { kind: 'opportunity', status: 'pending' }) once the backend exists.
+    await new Promise((r) => setTimeout(r, 1200))
+    setReference(makeReference())
+    setStatus('sent')
+    requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
 
   const reset = () => {
     setV(blank())
-    setCoverFile(null)
-    setSendError('')
     setTried(false)
     setStatus('idle')
     setActive(0)
@@ -384,15 +369,16 @@ export default function SubmitOpportunityForm() {
           <div>
             <div className="sf-fade flex items-center gap-4 mb-6">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{pageCopy('text01', "Your listing")}</span>
-              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">{pageCopy('text02', "— about five minutes")}</span>
+              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">Your listing</span>
+              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">— about five minutes</span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="sf-line block">{pageCopy('text03', "Tell us about")}</span>
+                <span className="sf-line block">Tell us about</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
-                <span className="sf-line block">{pageCopy('text04', "your ")}<span className="italic font-medium text-[#904528]">{pageCopy('text05', "call")}</span>
+                <span className="sf-line block">
+                  your <span className="italic font-medium text-[#904528]">call</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -465,7 +451,7 @@ export default function SubmitOpportunityForm() {
                 <div className="hidden lg:flex items-center gap-3 pl-5 border-l border-[#EDE6DA] w-[250px] xl:w-[290px] shrink-0 min-w-0">
                   <img src={coverFor(preview)} alt="" className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-white" />
                   <div className="min-w-0">
-                    <p className="text-[9.5px] font-bold tracking-[0.18em] uppercase text-[#904528] truncate">{pageCopy('text06', "Preview · ")}{OPPORTUNITY_TYPES[v.type]}</p>
+                    <p className="text-[9.5px] font-bold tracking-[0.18em] uppercase text-[#904528] truncate">Preview · {OPPORTUNITY_TYPES[v.type]}</p>
                     <p className="font-master-heading text-[14.5px] leading-tight text-[#1C1613] truncate">{preview.title}</p>
                   </div>
                 </div>
@@ -501,10 +487,13 @@ export default function SubmitOpportunityForm() {
                 <span className="grid place-items-center w-20 h-20 rounded-full bg-[#904528] text-white shadow-[0_18px_40px_-14px_rgba(144,69,40,0.7)]">
                   <Tick size={34} />
                 </span>
-                <h3 className="mt-7 font-master-heading text-[2.2rem] sm:text-5xl leading-tight text-[#1C1613]">{pageCopy('text07', "Sent for review")}<span className="text-[#D48D3B]">.</span>
+                <h3 className="mt-7 font-master-heading text-[2.2rem] sm:text-5xl leading-tight text-[#1C1613]">
+                  Sent for review<span className="text-[#D48D3B]">.</span>
                 </h3>
-                <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#5C534D]">{pageCopy('text08', "Thank you! Our team will check ")}<span className="font-semibold text-[#221C19]">{v.title.trim()}</span>{pageCopy('text09', " within 48 hours and write to")}{' '}
-                  <span className="font-semibold text-[#221C19]">{v.email.trim()}</span>{pageCopy('text10', " once it's live.")}</p>
+                <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#5C534D]">
+                  Thank you! Our team will check <span className="font-semibold text-[#221C19]">{v.title.trim()}</span> within 48 hours and write to{' '}
+                  <span className="font-semibold text-[#221C19]">{v.email.trim()}</span> once it&apos;s live.
+                </p>
                 <p className="mt-5 px-4 py-2 rounded-xl bg-[#F5EFE6] font-master-heading text-xl tracking-wide text-[#904528]">{reference}</p>
 
                 <ol className="mt-9 w-full max-w-md grid grid-cols-3 gap-2 text-left">
@@ -517,12 +506,16 @@ export default function SubmitOpportunityForm() {
                 </ol>
 
                 <div className="mt-10 flex flex-col sm:flex-row items-center gap-x-7 gap-y-4">
-                  <Link to="/opportunities" className="inline-flex items-center h-12 px-7 rounded-full bg-[#221C19] text-white text-[13px] font-semibold hover:bg-[#904528] transition-colors">{pageCopy('text11', "See live opportunities")}</Link>
+                  <Link to="/opportunities" className="inline-flex items-center h-12 px-7 rounded-full bg-[#221C19] text-white text-[13px] font-semibold hover:bg-[#904528] transition-colors">
+                    See live opportunities
+                  </Link>
                   <button
                     type="button"
                     onClick={reset}
                     className="text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] cursor-pointer"
-                  >{pageCopy('text12', "List another opportunity")}</button>
+                  >
+                    List another opportunity
+                  </button>
                 </div>
               </div>
             ) : (
@@ -632,7 +625,9 @@ export default function SubmitOpportunityForm() {
                     </div>
                     {v.applyVia === 'external' && (
                       <div className="mt-4">
-                        <label htmlFor="so-link" className="sr-only">{pageCopy('text13', "Application link")}</label>
+                        <label htmlFor="so-link" className="sr-only">
+                          Application link
+                        </label>
                         <input
                           id="so-link"
                           type="url"
@@ -663,7 +658,7 @@ export default function SubmitOpportunityForm() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14.5px] font-semibold text-[#221C19] truncate">{v.coverName || 'Upload a poster or photo'}</span>
-                        <span className="block text-[12px] text-[#8C7F76]">{pageCopy('text14', "JPG or PNG · landscape works best")}</span>
+                        <span className="block text-[12px] text-[#8C7F76]">JPG or PNG · landscape works best</span>
                       </span>
                       <span className="shrink-0 text-[12.5px] font-semibold text-[#904528]">{v.cover ? 'Change' : 'Browse'}</span>
                     </label>
@@ -675,7 +670,6 @@ export default function SubmitOpportunityForm() {
                       onChange={(e) => {
                         const f = e.target.files?.[0]
                         if (!f) return
-                        setCoverFile(f)
                         setV((p) => ({ ...p, cover: URL.createObjectURL(f), coverName: f.name }))
                       }}
                     />
@@ -717,7 +711,9 @@ export default function SubmitOpportunityForm() {
                       </div>
                       {v.mode !== 'Online' && (
                         <div className="flex-1 min-w-0">
-                          <label htmlFor="so-location" className="sr-only">{pageCopy('text15', "City")}</label>
+                          <label htmlFor="so-location" className="sr-only">
+                            City
+                          </label>
                           <input
                             id="so-location"
                             autoComplete="address-level2"
@@ -783,7 +779,7 @@ export default function SubmitOpportunityForm() {
                       style={{ backgroundImage: 'radial-gradient(rgba(144,69,40,0.35) 1px, transparent 1px)', backgroundSize: '22px 22px' }}
                       aria-hidden="true"
                     />
-                    <p className="relative text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#904528]">{pageCopy('text16', "How artists will see it")}</p>
+                    <p className="relative text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#904528]">How artists will see it</p>
                     <div className="relative mt-6 max-w-[330px] mx-auto">
                       <div className="sf-bob animate-[sf-bob_7s_ease-in-out_infinite] pointer-events-none select-none drop-shadow-[0_26px_34px_rgba(60,30,15,0.25)]" inert>
                         <OpportunityCard opp={preview} />
@@ -796,10 +792,13 @@ export default function SubmitOpportunityForm() {
                       <span className="font-master-heading italic text-[3rem] sm:text-[3.6rem] leading-[0.85] text-[#904528]" aria-hidden="true">
                         05
                       </span>
-                      <h3 className="pb-1 font-master-heading text-[1.6rem] sm:text-[1.9rem] leading-none text-[#1C1613]">{pageCopy('text17', "Review & send")}<span className="text-[#D48D3B]">.</span>
+                      <h3 className="pb-1 font-master-heading text-[1.6rem] sm:text-[1.9rem] leading-none text-[#1C1613]">
+                        Review &amp; send<span className="text-[#D48D3B]">.</span>
                       </h3>
                     </div>
-                    <p className="mt-4 text-[14px] leading-relaxed text-[#5C534D]">{pageCopy('text18', "Check the preview — this is exactly what artists will see. Our team reviews every listing within 48 hours before it goes live.")}</p>
+                    <p className="mt-4 text-[14px] leading-relaxed text-[#5C534D]">
+                      Check the preview — this is exactly what artists will see. Our team reviews every listing within 48 hours before it goes live.
+                    </p>
 
                     <ul className="mt-6 space-y-2.5">
                       {FORM_STEPS.map((s, i) => (
@@ -823,12 +822,15 @@ export default function SubmitOpportunityForm() {
                         aria-invalid={!!err('consent')}
                         className="mt-1 w-4 h-4 accent-[#904528] shrink-0"
                       />
-                      <span className={`text-[13px] leading-relaxed ${err('consent') ? 'text-[#B4362F]' : 'text-[#5C534D]'}`}>{pageCopy('text19', "The details are correct, it's free for artists to apply, and Kala Ka Kissa may review and edit the listing before publishing.")}</span>
+                      <span className={`text-[13px] leading-relaxed ${err('consent') ? 'text-[#B4362F]' : 'text-[#5C534D]'}`}>
+                        The details are correct, it&apos;s free for artists to apply, and Kala Ka Kissa may review and edit the listing before publishing.
+                      </span>
                     </label>
 
                     {tried && errorCount > 0 && (
                       <p role="alert" className="mt-4 rounded-xl bg-[#FDF3F1] px-4 py-3 text-[13px] text-[#B4362F]">
-                        {errorCount === 1 ? 'One thing still needs your attention' : `${errorCount} things still need your attention`}{pageCopy('text20', " — they're marked in red above.")}</p>
+                        {errorCount === 1 ? 'One thing still needs your attention' : `${errorCount} things still need your attention`} — they&apos;re marked in red above.
+                      </p>
                     )}
 
                     <div className="mt-auto pt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -844,12 +846,15 @@ export default function SubmitOpportunityForm() {
                       </button>
                       {!user && (
                         <p className="text-[12.5px] text-[#8C7F76]">
-                          <Link to="/login" state={{ from: '/opportunities/submit' }} className="font-semibold text-[#904528] underline underline-offset-4">{pageCopy('text21', "Log in")}</Link>{' '}{pageCopy('text22', "to track its status.")}</p>
+                          <Link to="/login" state={{ from: '/opportunities/submit' }} className="font-semibold text-[#904528] underline underline-offset-4">
+                            Log in
+                          </Link>{' '}
+                          to track its status.
+                        </p>
                       )}
                     </div>
                   </div>
                 </div>
-                {sendError && <p role="alert" className="mt-4 text-sm text-[#B4362F]">{sendError}</p>}
               </form>
             )}
           </div>

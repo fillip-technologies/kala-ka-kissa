@@ -1,10 +1,8 @@
-import { useSection } from '../../../context/usePublicData.js'
-import { usePublicData } from '../../../context/usePublicData.js'
 import { useMemo, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
 import { canvasTextureStyle } from '../../../constants/canvasTexture'
-import { STORY_KINDS } from '../../../data/stories'
+import { STORIES_LIST, STORY_KINDS } from '../../../data/stories'
 import StoryCard from './StoryCard'
 
 const ALL = 'All'
@@ -22,14 +20,6 @@ const SearchIcon = () => (
  * and a search line over title, excerpt and artist. Simple cards, 3 per row on desktop.
  */
 export default function StoriesListing() {
-  // Editable page content; markup, classes and animation stay below.
-  const { copy: pageCopy } = useSection('page-stories-stories-listing')
-
-
-  // Live API records; the visual markup below is unchanged.
-  const { STORIES_LIST } = usePublicData()
-
-
   const sectionRef = useRef(null)
   const [kind, setKind] = useState(ALL)
   const [filmsOnly, setFilmsOnly] = useState(false)
@@ -39,7 +29,7 @@ export default function StoriesListing() {
     const c = { [ALL]: STORIES_LIST.length }
     STORY_KINDS.forEach((k) => (c[k] = STORIES_LIST.filter((s) => s.kind === k).length))
     return c
-  }, [STORIES_LIST])
+  }, [])
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -49,7 +39,7 @@ export default function StoriesListing() {
       if (!q) return true
       return [s.title, s.excerpt, s.artist?.name ?? '', s.artist?.discipline ?? ''].some((f) => f.toLowerCase().includes(q))
     })
-  }, [query, STORIES_LIST, kind, filmsOnly])
+  }, [kind, filmsOnly, query])
 
   const reset = () => {
     setKind(ALL)
@@ -87,22 +77,26 @@ export default function StoriesListing() {
           <div>
             <div className="sl-fade flex items-center gap-4 mb-6">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{pageCopy('text01', "All stories")}<span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {STORIES_LIST.length}{pageCopy('text02', " kisse")}</span>
+              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
+                All stories
+                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {STORIES_LIST.length} kisse</span>
               </span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="sl-line block">{pageCopy('text03', "Read, watch,")}</span>
+                <span className="sl-line block">Read, watch,</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
                 <span className="sl-line block">
-                  <span className="italic font-medium text-[#904528]">{pageCopy('text04', "listen")}</span>
+                  <span className="italic font-medium text-[#904528]">listen</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h2>
           </div>
-          <p className="sl-fade max-w-xs lg:text-right text-sm sm:text-[15px] leading-relaxed text-[#5C534D] lg:pb-3">{pageCopy('text05', "Pick a kind of story, or search for an artist or art form.")}</p>
+          <p className="sl-fade max-w-xs lg:text-right text-sm sm:text-[15px] leading-relaxed text-[#5C534D] lg:pb-3">
+            Pick a kind of story, or search for an artist or art form.
+          </p>
         </div>
 
         {/* ============ Filters ============ */}
@@ -122,11 +116,13 @@ export default function StoriesListing() {
               <button type="button" onClick={() => setFilmsOnly((v) => !v)} aria-pressed={filmsOnly} className={`${pill(filmsOnly)} inline-flex items-center gap-2`}>
                 <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true">
                   <path d="M0 0l8 5-8 5z" />
-                </svg>{pageCopy('text06', "Films only")}</button>
+                </svg>
+                Films only
+              </button>
             </li>
           </ul>
           <label className="relative lg:w-64">
-            <span className="sr-only">{pageCopy('text07', "Search stories")}</span>
+            <span className="sr-only">Search stories</span>
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8C7F76]">
               <SearchIcon />
             </span>
@@ -149,12 +145,14 @@ export default function StoriesListing() {
           </div>
         ) : (
           <div className="mt-16 py-16 text-center border-y border-[#221C19]/10">
-            <p className="font-master-heading text-2xl text-[#1C1613]">{pageCopy('text08', "No stories match that.")}</p>
+            <p className="font-master-heading text-2xl text-[#1C1613]">No stories match that.</p>
             <button
               type="button"
               onClick={reset}
               className="mt-4 text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] cursor-pointer"
-            >{pageCopy('text09', "Show all stories")}</button>
+            >
+              Show all stories
+            </button>
           </div>
         )}
       </div>

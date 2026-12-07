@@ -1,17 +1,14 @@
-import { useSection } from '../../context/usePublicData.js'
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import logoImg from '../../assets/logo.png'
 
 export default function MarqueeStrips() {
-  const { content } = useSection('home-marquee-strips')
-
   const containerRef = useRef(null)
   const track1Ref = useRef(null)
   const track2Ref = useRef(null)
 
-  const englishCrafts = content.englishCrafts || [
+  const englishCrafts = [
     { text: 'Photography', italic: true },
     { text: 'Craft', italic: false },
     { text: 'Painting', italic: true },
@@ -24,7 +21,7 @@ export default function MarqueeStrips() {
     { text: 'Literature', italic: false },
   ]
 
-  const hindiCrafts = content.hindiCrafts || [
+  const hindiCrafts = [
     { text: 'संगीत', italic: false },
     { text: 'मृद्भांड', italic: false },
     { text: 'रंगमंच', italic: false },

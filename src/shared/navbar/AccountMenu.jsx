@@ -83,7 +83,6 @@ export default function AccountMenu() {
           >
             Shop paintings
           </Link>
-          <Link role="menuitem" to="/orders" className="block px-3 py-2.5 rounded-xl text-sm" onClick={() => setOpen(false)}>My orders</Link>
           <button
             role="menuitem"
             type="button"

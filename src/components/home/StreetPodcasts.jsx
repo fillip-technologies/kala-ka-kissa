@@ -1,10 +1,8 @@
-import { useSection } from '../../context/usePublicData.js'
-import { usePublicData } from '../../context/usePublicData.js'
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
-import { PODCAST_CATEGORIES, categoryLabel } from '../../data/podcasts'
+import { podcasts, PODCAST_CATEGORIES, categoryLabel } from '../../data/podcasts'
 import { formatDate } from '../../data/stories'
 
 const PlayIcon = ({ size = 14 }) => (
@@ -21,12 +19,6 @@ const epNo = (n) => `EP ${String(n).padStart(2, '0')}`
  * click) + "Up next" list, filterable by category.
  */
 export default function StreetPodcasts() {
-  const { content, copy } = useSection('home-street-podcasts')
-
-  // Live API records; the visual markup below is unchanged.
-  const { podcasts } = usePublicData()
-
-
   const sectionRef = useRef(null)
   const [category, setCategory] = useState('all')
   const [activeId, setActiveId] = useState(podcasts[0].id)
@@ -34,9 +26,9 @@ export default function StreetPodcasts() {
 
   const filtered = useMemo(
     () => (category === 'all' ? podcasts : podcasts.filter((p) => p.category === category)),
-    [category, podcasts]
+    [category]
   )
-  const active = filtered.find((p) => p.id === activeId) ?? filtered[0] ?? podcasts[0]
+  const active = filtered.find((p) => p.id === activeId) ?? filtered[0]
   const upNext = filtered.filter((p) => p.id !== active.id).slice(0, 4)
 
   const selectEpisode = (id) => {
@@ -99,7 +91,9 @@ export default function StreetPodcasts() {
       <span
         aria-hidden="true"
         className="pointer-events-none select-none absolute -top-6 sm:-top-10 right-[-2vw] font-master-heading italic text-[22vw] md:text-[16vw] leading-none text-[#904528]/[0.04]"
-      >{copy('text01', "On air")}</span>
+      >
+        On air
+      </span>
 
       <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
         {/* ================= Header ================= */}
@@ -107,7 +101,9 @@ export default function StreetPodcasts() {
           <div className="max-w-2xl">
             <div className="pc-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{copy('text02', "Street Podcasts")}</span>
+              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
+                Street Podcasts
+              </span>
               {/* Equaliser */}
               <span className="flex items-end gap-[3px] h-4" aria-hidden="true">
                 {[0, 1, 2, 3, 4].map((i) => (
@@ -118,10 +114,11 @@ export default function StreetPodcasts() {
 
             <h2 className="font-master-heading font-normal tracking-[-0.02em] leading-[0.98] text-[3rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)] text-[#1C1613]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="pc-line block">{copy('text03', "Stories, straight")}</span>
+                <span className="pc-line block">Stories, straight</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
-                <span className="pc-line block">{copy('text04', "from the ")}<span className="italic font-medium text-[#904528]">{copy('text05', "street")}</span>
+                <span className="pc-line block">
+                  from the <span className="italic font-medium text-[#904528]">street</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -129,11 +126,15 @@ export default function StreetPodcasts() {
           </div>
 
           <div className="pc-fade flex flex-col items-start lg:items-end gap-5 lg:pb-3">
-            <p className="max-w-xs lg:text-right font-master-body text-sm sm:text-[15px] leading-relaxed text-[#6B615B]">{copy('text06', "Unscripted conversations with artists — on stages, in studios and on the pavement.")}</p>
+            <p className="max-w-xs lg:text-right font-master-body text-sm sm:text-[15px] leading-relaxed text-[#6B615B]">
+              Unscripted conversations with artists — on stages, in studios and on the pavement.
+            </p>
             <Link
               to="/podcasts"
               className="group/link inline-flex items-center gap-3 font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#221C19]"
-            >{copy('text07', "All episodes")}<span className="flex items-center text-[#904528] transition-transform duration-300 group-hover/link:translate-x-1.5">
+            >
+              All episodes
+              <span className="flex items-center text-[#904528] transition-transform duration-300 group-hover/link:translate-x-1.5">
                 <span className="w-8 h-px bg-current" />
                 <PlayIcon size={8} />
               </span>
@@ -253,10 +254,11 @@ export default function StreetPodcasts() {
           {/* ---------- Up next ---------- */}
           <div className="pc-list-wrap lg:col-span-4 flex flex-col">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-master-heading text-2xl text-[#1C1613]">{copy('text08', "Up ")}<span className="italic text-[#904528]">{copy('text09', "next")}</span>
+              <h3 className="font-master-heading text-2xl text-[#1C1613]">
+                Up <span className="italic text-[#904528]">next</span>
               </h3>
               <span className="font-master-body text-[11px] font-semibold tracking-[0.2em] uppercase text-[#9E948D]">
-                {filtered.length}{copy('text10', " episode")}{filtered.length === 1 ? '' : 's'}
+                {filtered.length} episode{filtered.length === 1 ? '' : 's'}
               </span>
             </div>
 
@@ -302,18 +304,22 @@ export default function StreetPodcasts() {
                 ))}
               </ul>
             ) : (
-              <p className="py-8 border-y border-[#221C19]/10 font-master-body text-sm text-[#8C7F76]">{copy('text11', "More episodes in this category are on their way.")}</p>
+              <p className="py-8 border-y border-[#221C19]/10 font-master-body text-sm text-[#8C7F76]">
+                More episodes in this category are on their way.
+              </p>
             )}
 
             {/* Subscribe */}
             <div className="mt-6 lg:mt-auto lg:pt-8">
               <a
-                href={content.subscribeUrl || 'https://www.youtube.com/'}
+                href="#"
                 className="group flex items-center justify-between gap-4 p-4 pl-5 rounded-2xl bg-[#F7F2EA] border border-[#E8E1D5] hover:border-[#904528]/40 transition-colors"
               >
                 <span>
-                  <span className="block font-master-body text-[10px] font-semibold tracking-[0.24em] uppercase text-[#9E948D]">{copy('text12', "New episode every fortnight")}</span>
-                  <span className="mt-0.5 block font-master-heading text-lg text-[#1C1613]">{copy('text13', "Subscribe on YouTube")}</span>
+                  <span className="block font-master-body text-[10px] font-semibold tracking-[0.24em] uppercase text-[#9E948D]">
+                    New episode every fortnight
+                  </span>
+                  <span className="mt-0.5 block font-master-heading text-lg text-[#1C1613]">Subscribe on YouTube</span>
                 </span>
                 <span className="shrink-0 grid place-items-center w-11 h-11 rounded-full bg-[#904528] text-white transition-transform duration-300 group-hover:scale-110">
                   <PlayIcon size={10} />
