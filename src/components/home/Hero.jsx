@@ -1,15 +1,18 @@
+import { usePublicData } from '../../context/usePublicData.js'
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import heroImg from '../../assets/hero.png'
 
 export default function Hero({ isReady = true }) {
+  const { banners } = usePublicData()
+  const banner = banners?.[0]
   const containerRef = useRef(null)
   const bgImageRef = useRef(null)
 
   useGSAP(
     () => {
-      if (!isReady) return
+      if (!isReady || banners?.length === 0) return
 
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
 
@@ -64,9 +67,10 @@ export default function Hero({ isReady = true }) {
           '-=0.7'
         )
     },
-    { dependencies: [isReady], scope: containerRef }
+    { dependencies: [isReady, banners?.length], revertOnUpdate: true, scope: containerRef }
   )
 
+  if (banners?.length === 0) return null
   return (
     <section
       ref={containerRef}
@@ -77,7 +81,7 @@ export default function Hero({ isReady = true }) {
         ref={bgImageRef}
         className="absolute inset-0 w-full h-full bg-cover bg-no-repeat hero-bg-responsive pointer-events-none"
         style={{
-          backgroundImage: `url(${heroImg})`,
+          backgroundImage: `url(${banner?.image || heroImg})`,
           willChange: 'transform',
         }}
       />
@@ -89,26 +93,26 @@ export default function Hero({ isReady = true }) {
       <div className="relative z-10 flex flex-col items-start text-left max-w-xl lg:max-w-2xl pt-20 sm:pt-28 md:pt-24">
         {/* Top Tagline with authentic connected Devanagari */}
         <span className="hero-tagline font-devanagari text-xs sm:text-sm md:text-base font-semibold text-[#904528] mb-1.5 sm:mb-3">
-          — हर कलाकार का हिस्सा —
+          {banner?.tagline || "— हर कलाकार का हिस्सा —"}
         </span>
 
         {/* Master Heading with Overflow Hidden Masking for smooth rise */}
         <h1 className="hero-title flex flex-col font-master-heading leading-[0.9] tracking-tight">
           <div className="overflow-hidden py-1">
             <span className="hero-line-1 inline-block text-[3.25rem] sm:text-7xl md:text-8xl lg:text-9xl font-extrabold text-[#1C1613] lowercase">
-              kala ka
+              {banner?.title || "kala ka"}
             </span>
           </div>
           <div className="overflow-hidden py-1 -mt-1 sm:-mt-2 md:-mt-3">
             <span className="hero-line-2 inline-block text-[3.25rem] sm:text-7xl md:text-8xl lg:text-9xl font-bold italic text-[#904528] lowercase">
-              kissa
+              {banner?.accent || "kissa"}
             </span>
           </div>
         </h1>
 
         {/* Bottom Subtitle */}
         <p className="hero-subtitle mt-4 sm:mt-6 md:mt-8 font-master-body text-[10px] sm:text-xs md:text-sm font-semibold tracking-[0.22em] sm:tracking-[0.3em] uppercase text-[#6B615B]">
-          The story behind every creation
+          {banner?.subtitle || "The story behind every creation"}
         </p>
       </div>
     </section>

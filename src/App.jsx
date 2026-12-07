@@ -1,3 +1,4 @@
+import { CartPage, CheckoutPage, CustomerOrdersPage, CustomerOrderPage } from './pages/Commerce.jsx';
 import { useEffect, useState } from 'react'
 import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import { Preloader } from './components/common'
@@ -14,6 +15,8 @@ import { PaintingsPage, PaintingDetailPage } from './pages/paintings'
 import { StoriesPage, StoryDetailPage } from './pages/stories'
 import { EventsPage } from './pages/events'
 import { PodcastsPage } from './pages/podcasts'
+import ContentDetailPage from './pages/ContentDetailPage.jsx'
+import { ArtNews } from './components/home'
 import { ScrollTrigger } from './animations'
 import useScrollToHash from './hooks/useScrollToHash'
 
@@ -51,6 +54,19 @@ export default function App() {
 
   // Menu links like "/#events" scroll to their homepage section
   useScrollToHash()
+
+  // Keep the existing intro, but never trap visitors if a browser suspends its
+  // animation completion callback (for example while a tab is in the background).
+  useEffect(() => {
+    if (!showPreloader) return
+    const timer = setTimeout(() => {
+      markPreloaderSeen()
+      setIsHeroReady(true)
+      setShowPreloader(false)
+      setTimeout(() => ScrollTrigger.refresh(), 120)
+    }, 4000)
+    return () => clearTimeout(timer)
+  }, [showPreloader])
 
   // Lock page scroll while the preloader covers the screen
   useEffect(() => {
@@ -94,6 +110,9 @@ export default function App() {
         <Route path="/stories" element={<StoriesPage isHeroReady={isHeroReady} />} />
         <Route path="/stories/:slug" element={<StoryDetailPage />} />
         <Route path="/events" element={<EventsPage isHeroReady={isHeroReady} />} />
+        <Route path="/events/:slug" element={<ContentDetailPage kind="events" />} />
+        <Route path="/news" element={<main className="w-full pt-20"><ArtNews /></main>} />
+        <Route path="/news/:slug" element={<ContentDetailPage kind="news" />} />
         <Route path="/podcasts" element={<PodcastsPage isHeroReady={isHeroReady} />} />
         <Route path="/opportunities" element={<OpportunitiesPage isHeroReady={isHeroReady} />} />
         <Route path="/opportunities/submit" element={<SubmitOpportunityPage isHeroReady={isHeroReady} />} />
@@ -101,6 +120,11 @@ export default function App() {
         <Route path="/enquire" element={<EnquirePage isHeroReady={isHeroReady} />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/orders" element={<CustomerOrdersPage />} />
+        <Route path="/orders/:id" element={<CustomerOrderPage />} />
+        <Route path="/submit" element={<Navigate to="/enquire?topic=Collaboration#enquiry-form" replace />} />
       </Routes>
 
       <Footer />

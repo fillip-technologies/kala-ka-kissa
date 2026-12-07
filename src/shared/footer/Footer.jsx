@@ -1,3 +1,4 @@
+import { useSection } from '../../context/usePublicData.js'
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
@@ -5,36 +6,10 @@ import { gsap, ScrollTrigger } from '../../animations'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
 import logoImg from '../../assets/logo.png'
 
-const COLUMNS = [
-  {
-    title: 'Explore',
-    links: [
-      { label: 'Shop Paintings', to: '/paintings' },
-      { label: 'Shop Crafts', to: '/crafts' },
-      { label: 'Stories of Artists', to: '/stories' },
-      { label: 'Street Podcasts', to: '/podcasts' },
-    ],
-  },
-  {
-    title: 'Community',
-    links: [
-      { label: 'Exhibitions & Events', to: '/events' },
-      { label: 'Artist Opportunities', to: '/opportunities' },
-      { label: 'Artists', to: '/artists' },
-    ],
-  },
-  {
-    title: 'Kala Ka Kissa',
-    links: [
-      { label: 'About us', to: '/about' },
-      { label: 'Log in / Sign up', to: '/login' },
-      { label: 'Contact', to: '/enquire' },
-    ],
-  },
-]
+
 
 // ⚠️ Replace '#' with the client's real profile URLs.
-const SOCIALS = [
+const SOCIAL_ICONS = [
   {
     label: 'Instagram',
     href: '#',
@@ -68,9 +43,13 @@ const SOCIALS = [
   },
 ]
 
-const WORDMARK = 'Kala Ka Kissa'
+
 
 export default function Footer() {
+  const {content}=useSection('footer')
+  const COLUMNS=content.columns || []
+  const SOCIALS=SOCIAL_ICONS.map(icon=>({...icon,href:content.socials?.find(s=>s.label===icon.label)?.href || '#'}))
+  const WORDMARK=content.wordmark || 'Kala Ka Kissa'
   const footerRef = useRef(null)
   const { pathname } = useLocation()
 
@@ -138,7 +117,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-5 max-w-xs font-master-body text-sm leading-relaxed text-[#5C534D]">
-              A home for India&apos;s artists — their work, their stories and the stages waiting for them.
+              {content.description}
             </p>
 
             <div className="mt-6 flex items-center gap-2.5">
@@ -197,10 +176,10 @@ export default function Footer() {
       <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-7 border-t border-[#221C19]/12">
           <p className="font-master-body text-xs text-[#8C7F76]">
-            &copy; {new Date().getFullYear()} Kala Ka Kissa. All rights reserved.
+            &copy; {new Date().getFullYear()} {content.copyright}
           </p>
           <p className="font-master-body text-xs text-[#8C7F76]">
-            Designed &amp; developed by <span className="font-semibold text-[#904528]">Fillip Technologies</span>
+            Designed &amp; developed by <span className="font-semibold text-[#904528]">{content.credit}</span>
           </p>
         </div>
       </div>

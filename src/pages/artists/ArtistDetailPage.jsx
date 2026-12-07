@@ -1,13 +1,18 @@
+import { usePublicData } from '../../context/usePublicData.js'
 import { Link, useParams } from 'react-router-dom'
 import { ArtistIntro, ArtistPortfolio, ArtistMore } from '../../components/explore/artists/detail'
-import { getArtistBySlug, getRelatedArtists } from '../../data/artistProfiles'
-import { PAINTINGS } from '../../data/paintings'
+
+
 
 /**
  * Artist profile page (/artists/:slug) — intro, portfolio + achievements, works for sale, more artists.
  * Sections are keyed by artist so animations reset when another profile is opened.
  */
 export default function ArtistDetailPage() {
+  // Live API records; the visual markup below is unchanged.
+  const { getArtistBySlug, getRelatedArtists, PAINTINGS } = usePublicData()
+
+
   const { slug } = useParams()
   const artist = getArtistBySlug(slug)
 
@@ -25,7 +30,7 @@ export default function ArtistDetailPage() {
     )
   }
 
-  const works = PAINTINGS.filter((p) => p.artist.name === artist.name)
+  const works = PAINTINGS.filter((p) => p.artist.id === artist.id)
 
   return (
     <main className="w-full">

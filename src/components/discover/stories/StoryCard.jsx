@@ -1,3 +1,4 @@
+import { useSection } from '../../../context/usePublicData.js'
 import { Link } from 'react-router-dom'
 import { formatDate } from '../../../data/stories'
 
@@ -6,6 +7,10 @@ import { formatDate } from '../../../data/stories'
  * Video stories get a small play badge on the cover.
  */
 export default function StoryCard({ story, className = '' }) {
+  // Editable page content; markup, classes and animation stay below.
+  const { copy: pageCopy } = useSection('page-stories-story-card')
+
+
   const url = `/stories/${story.slug}`
   return (
     <article className={`sl-card group ${className}`}>
@@ -23,9 +28,7 @@ export default function StoryCard({ story, className = '' }) {
               <svg width="7" height="9" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true">
                 <path d="M0 0l8 5-8 5z" />
               </svg>
-            </span>
-            Film
-          </span>
+            </span>{pageCopy('text01', "Film")}</span>
         )}
       </Link>
 

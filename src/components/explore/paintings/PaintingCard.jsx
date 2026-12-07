@@ -1,3 +1,4 @@
+import { useSection } from '../../../context/usePublicData.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../../../context/useCart'
@@ -20,6 +21,10 @@ const CheckIcon = () => (
  * with a museum-label caption underneath. Hover (or touch) reveals Add to cart / Buy now.
  */
 export default function PaintingCard({ art }) {
+  // Editable page content; markup, classes and animation stay below.
+  const { copy: pageCopy } = useSection('page-paintings-painting-card')
+
+
   const { addItem, isInCart } = useCart()
   const navigate = useNavigate()
   const [justAdded, setJustAdded] = useState(false)
@@ -82,9 +87,7 @@ export default function PaintingCard({ art }) {
                 type="button"
                 onClick={handleBuy}
                 className="flex-1 h-10 rounded-full bg-[#904528] text-white text-xs font-semibold hover:bg-[#7b381e] transition-colors cursor-pointer"
-              >
-                Buy now
-              </button>
+              >{pageCopy('text01', "Buy now")}</button>
             </div>
           )}
         </div>

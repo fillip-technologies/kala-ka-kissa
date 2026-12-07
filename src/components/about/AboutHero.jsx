@@ -1,11 +1,17 @@
+import { useSection } from '../../context/usePublicData.js'
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
-import aboutHeroImg from '../../assets/about/about-hero.png'
+
 
 const BG = '#FFFDF9'
 
 export default function AboutHero({ isReady = true }) {
+  // Editable page content; markup, classes and animation stay below.
+  const { content: pageContent, copy: pageCopy } = useSection('page-about-about-hero')
+  const aboutHeroImg = pageContent.images.aboutHeroImg
+
+
   const sectionRef = useRef(null)
   const frameRef = useRef(null)
   const imgRef = useRef(null)
@@ -59,22 +65,18 @@ export default function AboutHero({ isReady = true }) {
             {/* Eyebrow */}
             <div className="flex items-center gap-3 mb-5 sm:mb-7">
               <span className="ah-eyebrow-line block w-10 sm:w-14 h-px bg-[#904528]" />
-              <span className="ah-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
-                About Us
-                <span className="ml-2 normal-case tracking-normal italic font-master-serif font-medium text-[#6B615B] text-sm">
-                  — our kissa
-                </span>
+              <span className="ah-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">{pageCopy('text01', "About Us")}<span className="ml-2 normal-case tracking-normal italic font-master-serif font-medium text-[#6B615B] text-sm">{pageCopy('text02', "— our kissa")}</span>
               </span>
             </div>
 
             {/* Two-line masked headline */}
             <h1 className="font-master-heading font-semibold tracking-tight text-[#1C1613] leading-[1.02] text-[2.75rem] sm:text-6xl md:text-7xl xl:text-[5.75rem]">
               <span className="block overflow-hidden pb-2">
-                <span className="ah-line inline-block">Every art carries</span>
+                <span className="ah-line inline-block">{pageCopy('text03', "Every art carries")}</span>
               </span>
               <span className="block overflow-hidden pb-2 pl-[8%] sm:pl-[12%]">
                 <span className="ah-line inline-block">
-                  a <em className="italic font-bold text-[#904528]">kissa</em>
+                  a <em className="italic font-bold text-[#904528]">{pageCopy('text04', "kissa")}</em>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -83,14 +85,8 @@ export default function AboutHero({ isReady = true }) {
 
           {/* Supporting copy */}
           <div className="lg:col-span-4 lg:pb-4">
-            <p className="ah-copy font-devanagari text-sm sm:text-base font-semibold text-[#904528] mb-3">
-              हर कलाकार का हिस्सा
-            </p>
-            <p className="ah-copy text-[15px] sm:text-base leading-relaxed text-[#6B615B] max-w-md">
-              Kala Ka Kissa is a home for India&apos;s makers — painters, dancers, musicians, potters,
-              photographers and craftspeople. We bring their work, and the stories behind it, to people
-              who want to feel art, not just own it.
-            </p>
+            <p className="ah-copy font-devanagari text-sm sm:text-base font-semibold text-[#904528] mb-3">{pageCopy('text05', "हर कलाकार का हिस्सा")}</p>
+            <p className="ah-copy text-[15px] sm:text-base leading-relaxed text-[#6B615B] max-w-md">{pageCopy('text06', "Kala Ka Kissa is a home for India's makers — painters, dancers, musicians, potters, photographers and craftspeople. We bring their work, and the stories behind it, to people who want to feel art, not just own it.")}</p>
           </div>
         </div>
       </div>

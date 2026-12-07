@@ -1,3 +1,4 @@
+import { useSection } from '../../../context/usePublicData.js'
 import { Link } from 'react-router-dom'
 
 /**
@@ -5,6 +6,10 @@ import { Link } from 'react-router-dom'
  * Used in the artist grid and in "More artists" on the profile page.
  */
 export default function ArtistCard({ artist, className = '' }) {
+  // Editable page content; markup, classes and animation stay below.
+  const { copy: pageCopy } = useSection('page-artists-artist-card')
+
+
   const url = `/artists/${artist.slug}`
   return (
     <article className={`ad-card group ${className}`}>
@@ -27,9 +32,7 @@ export default function ArtistCard({ artist, className = '' }) {
       <Link
         to={url}
         className="mt-3 inline-flex items-center gap-2 font-master-body text-[13px] font-semibold text-[#221C19] border-b border-[#D48D3B] pb-0.5 hover:text-[#904528] transition-colors"
-      >
-        View profile
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
+      >{pageCopy('text01', "View profile")}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
       </Link>

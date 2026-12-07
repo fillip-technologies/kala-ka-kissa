@@ -1,13 +1,14 @@
+import { useSection } from '../../context/usePublicData.js'
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { AuthField, AuthLayout } from '../../components/auth'
 import { useAuth } from '../../context/useAuth'
-import paintingImg from '../../assets/home/painting.jpg'
-import krishnaImg from '../../assets/home/krishna-art-painting.jpg'
-import danceImg from '../../assets/home/dance.jpg'
+
+
+
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const IMAGES = [{ src: paintingImg }, { src: krishnaImg, position: '50% 30%' }, { src: danceImg }]
+
 
 const primaryBtn =
   'group w-full inline-flex items-center justify-center gap-3 h-14 rounded-full bg-[#904528] text-white text-[14px] font-semibold tracking-wide shadow-[0_14px_28px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] disabled:opacity-75 disabled:cursor-wait transition-colors cursor-pointer'
@@ -23,6 +24,13 @@ const Arrow = () => (
  * After logging in, returns to the page the visitor came from (location.state.from).
  */
 export default function LoginPage() {
+  // Editable page content; markup, classes and animation stay below.
+  const { content: pageContent, copy: pageCopy } = useSection('page-login-login-page')
+  const paintingImg = pageContent.images.paintingImg
+  const krishnaImg = pageContent.images.krishnaImg
+  const danceImg = pageContent.images.danceImg
+  const IMAGES = [{ src: paintingImg }, { src: krishnaImg, position: '50% 30%' }, { src: danceImg }]
+
   const { isLoggedIn, logIn, requestPasswordReset } = useAuth()
   const location = useLocation()
   const from = location.state?.from || '/'
@@ -59,9 +67,7 @@ export default function LoginPage() {
     if (!EMAIL_RE.test(email.trim())) return setErrors({ email: 'Enter a valid email address.' })
     setErrors({})
     setBusy(true)
-    await requestPasswordReset(email)
-    setBusy(false)
-    setMode('reset-sent')
+    try { await requestPasswordReset(email); setMode('reset-sent') } catch (err) { setFormError(err.message) } finally { setBusy(false) }
   }
 
   return (
@@ -107,16 +113,12 @@ export default function LoginPage() {
                   setFormError('')
                 }}
                 className="text-[12.5px] font-semibold text-[#904528] hover:underline underline-offset-4 cursor-pointer"
-              >
-                Forgot password?
-              </button>
+              >{pageCopy('text01', "Forgot password?")}</button>
             }
           />
 
           <label className="au-in flex items-center gap-2.5 text-[14px] text-[#4F4640] cursor-pointer select-none w-fit">
-            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="w-4 h-4 accent-[#904528]" />
-            Keep me logged in
-          </label>
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="w-4 h-4 accent-[#904528]" />{pageCopy('text02', "Keep me logged in")}</label>
 
           {formError && (
             <p role="alert" className="text-[13.5px] text-[#B4362F]">
@@ -129,11 +131,8 @@ export default function LoginPage() {
               {busy ? 'Logging in…' : 'Log in'}
               {!busy && <Arrow />}
             </button>
-            <p className="mt-6 text-center text-[14px] text-[#6B615B]">
-              New to Kala Ka Kissa?{' '}
-              <Link to="/signup" state={{ from }} className="font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528]">
-                Create an account
-              </Link>
+            <p className="mt-6 text-center text-[14px] text-[#6B615B]">{pageCopy('text03', "New to Kala Ka Kissa?")}{' '}
+              <Link to="/signup" state={{ from }} className="font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528]">{pageCopy('text04', "Create an account")}</Link>
             </p>
           </div>
         </form>
@@ -141,10 +140,10 @@ export default function LoginPage() {
 
       {mode === 'reset' && (
         <div>
-          <h2 className="font-master-heading text-3xl text-[#1C1613]">
-            Reset your password<span className="text-[#D48D3B]">.</span>
+          <h2 className="font-master-heading text-3xl text-[#1C1613]">{pageCopy('text05', "Reset your password")}<span className="text-[#D48D3B]">.</span>
           </h2>
-          <p className="mt-2 text-[15px] text-[#6B615B]">Enter your email and we&apos;ll send you a link to set a new one.</p>
+          <p className="mt-2 text-[15px] text-[#6B615B]">{pageCopy('text06', "Enter your email and we'll send you a link to set a new one.")}</p>
+          {formError && <p role="alert">{formError}</p>}
           <form onSubmit={submitReset} noValidate className="mt-8 space-y-8">
             <AuthField
               id="reset-email"
@@ -160,24 +159,16 @@ export default function LoginPage() {
               {busy ? 'Sending…' : 'Send reset link'}
             </button>
           </form>
-          <button type="button" onClick={() => setMode('login')} className="mt-6 text-[14px] font-semibold text-[#904528] hover:underline underline-offset-4 cursor-pointer">
-            ← Back to log in
-          </button>
+          <button type="button" onClick={() => setMode('login')} className="mt-6 text-[14px] font-semibold text-[#904528] hover:underline underline-offset-4 cursor-pointer">{pageCopy('text07', "← Back to log in")}</button>
         </div>
       )}
 
       {mode === 'reset-sent' && (
         <div role="status">
-          <h2 className="font-master-heading text-3xl text-[#1C1613]">
-            Check your inbox<span className="text-[#D48D3B]">.</span>
+          <h2 className="font-master-heading text-3xl text-[#1C1613]">{pageCopy('text08', "Check your inbox")}<span className="text-[#D48D3B]">.</span>
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#6B615B]">
-            If an account exists for <span className="font-semibold text-[#221C19]">{email.trim()}</span>, you&apos;ll get an email with a link to reset
-            your password in a few minutes.
-          </p>
-          <button type="button" onClick={() => setMode('login')} className="mt-8 text-[14px] font-semibold text-[#904528] hover:underline underline-offset-4 cursor-pointer">
-            ← Back to log in
-          </button>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#6B615B]">{pageCopy('text09', "If an account exists for ")}<span className="font-semibold text-[#221C19]">{email.trim()}</span>{pageCopy('text10', ", you'll get an email with a link to reset your password in a few minutes.")}</p>
+          <button type="button" onClick={() => setMode('login')} className="mt-8 text-[14px] font-semibold text-[#904528] hover:underline underline-offset-4 cursor-pointer">{pageCopy('text11', "← Back to log in")}</button>
         </div>
       )}
     </AuthLayout>
