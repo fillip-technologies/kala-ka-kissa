@@ -1,10 +1,11 @@
+import { useSection } from '../../../../context/usePublicData.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import { useCart } from '../../../../context/useCart'
 import { formatPrice } from '../../../../data/artworks'
-import { PAINTING_CARE, PAINTING_SHIPPING, parseSize } from '../../../../data/paintings'
+import { parseSize } from '../../../../data/paintings'
 
 const WALL = '#F3EEE6'
 
@@ -41,7 +42,7 @@ function FramedView({ art, view }) {
         <div className="relative w-full h-full overflow-hidden cursor-zoom-in" onMouseMove={onMove} onMouseLeave={onLeave}>
           <img
             ref={imgRef}
-            src={art.image}
+            src={view.src || art.image}
             alt={`${art.title} by ${art.artist.name} — ${view.label}`}
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out"
             style={{ objectPosition: art.imagePosition, transform: `scale(${view.zoom})`, transformOrigin: view.position }}
@@ -126,6 +127,11 @@ function Accordion({ items }) {
  * Right: title → artist → price → availability → buttons → details → description → shipping/care.
  */
 export default function PaintingDetail({ art }) {
+  // Editable page content; markup, classes and animation stay below.
+  const { copy: pageCopy } = useSection('page-paintings-painting-detail')
+  const { PAINTING_CARE, PAINTING_SHIPPING } = useSection('paintings-content').content
+
+
   const sectionRef = useRef(null)
   const navigate = useNavigate()
   const { addItem, isInCart } = useCart()
@@ -207,7 +213,7 @@ export default function PaintingDetail({ art }) {
                       <path d="M4 15h16v3H4zM3 13v5M21 13v5" />
                     </svg>
                   ) : (
-                    <img src={art.image} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: art.imagePosition, transform: `scale(${v.zoom})`, transformOrigin: v.position }} draggable="false" />
+                    <img src={v.src || art.image} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: art.imagePosition, transform: `scale(${v.zoom})`, transformOrigin: v.position }} draggable="false" />
                   )}
                 </span>
                 <span className={`mt-1.5 block text-[11px] ${i === viewIdx ? 'text-[#221C19] font-semibold' : 'text-[#8C7F76]'}`}>{v.label}</span>
@@ -219,9 +225,9 @@ export default function PaintingDetail({ art }) {
         {/* ================= Info ================= */}
         <div className="lg:col-span-5">
           <nav aria-label="Breadcrumb" className="pd-in text-[12px] text-[#8C7F76]">
-            <Link to="/" className="hover:text-[#904528]">Home</Link>
+            <Link to="/" className="hover:text-[#904528]">{pageCopy('text01', "Home")}</Link>
             <span className="mx-2">/</span>
-            <Link to="/paintings" className="hover:text-[#904528]">Paintings</Link>
+            <Link to="/paintings" className="hover:text-[#904528]">{pageCopy('text02', "Paintings")}</Link>
             <span className="mx-2">/</span>
             <Link to={`/paintings?style=${encodeURIComponent(art.category)}#collection`} className="hover:text-[#904528]">{art.category}</Link>
           </nav>
@@ -229,13 +235,12 @@ export default function PaintingDetail({ art }) {
           <h1 className="pd-in mt-5 font-master-heading font-semibold text-[2.5rem] sm:text-5xl leading-[1.05] tracking-tight text-[#1C1613]">
             {art.title}
           </h1>
-          <p className="pd-in mt-3 text-[15px] text-[#5C534D]">
-            by <span className="font-semibold text-[#221C19]">{art.artist.name}</span>, {art.artist.location}
+          <p className="pd-in mt-3 text-[15px] text-[#5C534D]">{pageCopy('text03', "by ")}<span className="font-semibold text-[#221C19]">{art.artist.name}</span>, {art.artist.location}
           </p>
 
           <div className="pd-in mt-8">
             <p className={`text-3xl font-semibold tracking-tight ${soldOut ? 'text-[#9E948D] line-through' : 'text-[#1C1613]'}`}>{formatPrice(art.price)}</p>
-            <p className="mt-1 text-[13px] text-[#8C7F76]">Inclusive of taxes · Free shipping in India</p>
+            <p className="mt-1 text-[13px] text-[#8C7F76]">{pageCopy('text04', "Inclusive of taxes · Free shipping in India")}</p>
           </div>
 
           <p className="pd-in mt-5 flex items-center gap-2 text-[14px] text-[#221C19]">
@@ -249,18 +254,14 @@ export default function PaintingDetail({ art }) {
               <Link
                 to="/enquire?topic=Commission%20a%20piece#enquiry-form"
                 className="flex items-center justify-center h-13 py-4 rounded-full bg-[#904528] text-white text-[14px] font-semibold hover:bg-[#7b381e] transition-colors"
-              >
-                Ask the artist for something similar
-              </Link>
+              >{pageCopy('text05', "Ask the artist for something similar")}</Link>
             ) : (
               <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   type="button"
                   onClick={handleBuy}
                   className="flex-1 h-13 py-4 rounded-full bg-[#904528] text-white text-[14px] font-semibold hover:bg-[#7b381e] transition-colors cursor-pointer"
-                >
-                  Buy now
-                </button>
+                >{pageCopy('text06', "Buy now")}</button>
                 <button
                   type="button"
                   onClick={handleAdd}
@@ -282,15 +283,13 @@ export default function PaintingDetail({ art }) {
                 </svg>
                 {wished ? 'Saved' : 'Save'}
               </button>
-              <Link to="/enquire?topic=Buying%20artwork#enquiry-form" className="font-medium text-[#5C534D] underline underline-offset-4 hover:text-[#904528]">
-                Ask a question
-              </Link>
+              <Link to="/enquire?topic=Buying%20artwork#enquiry-form" className="font-medium text-[#5C534D] underline underline-offset-4 hover:text-[#904528]">{pageCopy('text07', "Ask a question")}</Link>
             </div>
           </div>
 
           {/* Details */}
           <div className="pd-in mt-10">
-            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">Details</h2>
+            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">{pageCopy('text08', "Details")}</h2>
             <dl className="mt-3 divide-y divide-[#E6DED2] border-y border-[#E6DED2]">
               {details.map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-6 py-3 text-[14px]">
@@ -303,7 +302,7 @@ export default function PaintingDetail({ art }) {
 
           {/* Description */}
           <div className="pd-in mt-10">
-            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">About this painting</h2>
+            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">{pageCopy('text09', "About this painting")}</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[#4F4640]">{art.description}</p>
           </div>
 
@@ -316,7 +315,7 @@ export default function PaintingDetail({ art }) {
             />
           </div>
 
-          <p className="pd-in mt-6 text-[13px] text-[#8C7F76]">Certificate of authenticity · Insured delivery · 7-day returns</p>
+          <p className="pd-in mt-6 text-[13px] text-[#8C7F76]">{pageCopy('text10', "Certificate of authenticity · Insured delivery · 7-day returns")}</p>
         </div>
       </div>
     </section>

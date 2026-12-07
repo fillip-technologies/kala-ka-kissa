@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import logoImg from '../../assets/logo.png'
-import { NAV_ITEMS, NAV_CTA } from './navConfig'
+import { useSection } from '../../context/usePublicData.js'
 import NavIcon from './NavIcon'
 import { useAuth } from '../../context/useAuth'
 
@@ -13,6 +13,9 @@ import { useAuth } from '../../context/useAuth'
  * route change, or when the window drops below the lg breakpoint.
  */
 export default function DesktopDrawer({ open, onClose, isActive, returnFocusRef }) {
+  const { content } = useSection('navigation')
+  const NAV_ITEMS = content.items || []
+  const NAV_CTA = content.cta || {label:'Enquire',to:'/enquire'}
   const location = useLocation()
   const { user, isLoggedIn, logOut } = useAuth()
   const closeRef = useRef(null)

@@ -18,7 +18,7 @@ export const DISCIPLINE_COVERS = {
   craft: potteryImg,
 }
 
-export const coverFor = (opp) => opp.cover ?? DISCIPLINE_COVERS[opp.disciplines[0]] ?? paintingImg
+export const coverFor = (opp) => opp.cover || DISCIPLINE_COVERS[opp.disciplines[0]] || paintingImg
 
 export const DISCIPLINES = [
   { key: 'all', label: 'All' },
@@ -144,7 +144,7 @@ export const opportunities = [
 
 /** Whole days from `now` (ms) until the end of the deadline day. */
 export const daysLeft = (deadline, now) => {
-  const end = new Date(`${deadline}T23:59:59`).getTime()
+  const end = new Date(`${deadline}T23:59:59.999+05:30`).getTime()
   return Math.ceil((end - now) / 86400000) - 1
 }
 

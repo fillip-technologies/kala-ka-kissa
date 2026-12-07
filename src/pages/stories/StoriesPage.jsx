@@ -1,4 +1,5 @@
 import { StoriesHero, StoriesListing } from '../../components/discover/stories'
+import DataSection from '../../components/common/DataSection.jsx'
 
 /**
  * Stories of Artists page (/stories).
@@ -7,7 +8,7 @@ import { StoriesHero, StoriesListing } from '../../components/discover/stories'
 export default function StoriesPage({ isHeroReady }) {
   return (
     <main className="w-full">
-      <StoriesHero isReady={isHeroReady} />
+      <DataSection resource="stories"><StoriesHero isReady={isHeroReady} /></DataSection>
       <StoriesListing />
     </main>
   )

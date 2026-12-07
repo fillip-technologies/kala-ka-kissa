@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import logoImg from '../../assets/logo.png'
-import { NAV_ITEMS, NAV_CTA } from './navConfig'
+import { useSection } from '../../context/usePublicData.js'
 import AccountMenu from './AccountMenu'
 import DesktopDrawer from './DesktopDrawer'
 import { useAuth } from '../../context/useAuth'
@@ -100,6 +100,9 @@ function DesktopMenu({ item, open, onOpen, onClose, active }) {
 }
 
 export default function Navbar() {
+  const { content } = useSection('navigation')
+  const NAV_ITEMS = content.items || []
+  const NAV_CTA = content.cta || {label:'Enquire',to:'/enquire'}
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileGroup, setMobileGroup] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
@@ -222,6 +225,7 @@ export default function Navbar() {
             {NAV_CTA.label}
           </Link>
 
+          <Link to="/cart" className="text-sm font-medium" aria-label="Shopping cart">Cart</Link>
           <AccountMenu />
         </div>
 

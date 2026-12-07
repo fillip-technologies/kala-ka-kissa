@@ -42,7 +42,7 @@ export const FORM_STEPS = [
 export const MODES = ['On-site', 'Online', 'Hybrid']
 
 export const APPLY_VIA = [
-  { key: 'kkk', label: 'Through Kala Ka Kissa', desc: 'Artists apply with our form — you get every application by email.' },
+  { key: 'kkk', label: 'Through Kala Ka Kissa', desc: 'Artists apply with our form — applications are saved for the Kala Ka Kissa team to review.' },
   { key: 'external', label: 'On our own website', desc: 'We send artists to your form or page.' },
 ]
 

@@ -1,63 +1,17 @@
+import { useSection, usePublicData } from '../../context/usePublicData.js'
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap, ScrollTrigger } from '../../animations'
-import danceImg from '../../assets/home/dance.jpg'
-import potteryImg from '../../assets/home/pottery.jpg'
-import musicImg from '../../assets/home/music.jpg'
-import paintingImg from '../../assets/home/painting.jpg'
-import singingImg from '../../assets/home/singhing.jpg'
-import krishnaArtImg from '../../assets/home/krishna-art-painting.jpg'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
 
 // Card order matching reference: 01 Nritya, 02 Mitti, 03 Sangeet, 04 Chitrakala
-const craftCards = [
-  {
-    id: '01',
-    category: 'DANCE',
-    title: 'Nritya',
-    subtitle: 'The rhythm of expressions & movement',
-    image: danceImg,
-  },
-  {
-    id: '02',
-    category: 'POTTERY',
-    title: 'Mitti',
-    subtitle: 'Earth moulded by patient hands',
-    image: potteryImg,
-  },
-  {
-    id: '03',
-    category: 'MUSIC',
-    title: 'Sangeet',
-    subtitle: 'Echoes of wood, brass & strings',
-    image: musicImg,
-  },
-  {
-    id: '04',
-    category: 'PAINTING',
-    title: 'Chitrakala',
-    subtitle: 'Pigments born from stone & flora',
-    image: paintingImg,
-  },
-  {
-    id: '05',
-    category: 'SINGING',
-    title: 'Swar',
-    subtitle: 'Voices that carry a thousand stories',
-    image: singingImg,
-  },
-  {
-    id: '06',
-    category: 'DIVINE ART',
-    title: 'Leela',
-    subtitle: 'Tales of Krishna in colour & line',
-    image: krishnaArtImg,
-  },
-]
 
-const craftCount = String(craftCards.length).padStart(2, '0')
 
 export default function FourKisse() {
+  const { copy } = useSection('home-four-kisse')
+
+  const { craftCards } = usePublicData()
+  const craftCount = String(craftCards.length).padStart(2,'0')
   const sectionRef = useRef(null)
   const trackRef = useRef(null)
 
@@ -65,7 +19,7 @@ export default function FourKisse() {
     () => {
       const section = sectionRef.current
       const track = trackRef.current
-      if (!section || !track) return
+      if (!section || !track || !craftCards.length) return
 
       // Headline entrance (all screen sizes): lines rise out of a mask
       gsap.from('.fk-line', {
@@ -203,9 +157,10 @@ export default function FourKisse() {
         mm.revert()
       }
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [craftCards], revertOnUpdate: true }
   )
 
+  if (!craftCards.length) return null
   return (
     <section
       ref={sectionRef}
@@ -224,9 +179,7 @@ export default function FourKisse() {
           {/* Eyebrow: accent line + label + count */}
           <div className="fk-fade flex items-center gap-4 mb-6 sm:mb-8">
             <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-            <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-              The Crafts
-            </span>
+            <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{copy('text01', "The Crafts")}</span>
             <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">
               — {craftCount}
             </span>
@@ -236,27 +189,24 @@ export default function FourKisse() {
           <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[3.25rem] sm:text-7xl md:text-[clamp(3.75rem,5.6vw,6rem)]">
             <span className="block overflow-hidden pb-[0.08em]">
               <span className="fk-line block">
-                Six <span className="italic font-medium text-[#904528]">kisse,</span>
+                {craftCards.length === 6 ? "Six" : craftCards.length} <span className="italic font-medium text-[#904528]">{copy('text02', "kisse,")}</span>
               </span>
             </span>
             <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
-              <span className="fk-line block">
-                one <span className="italic">soul</span>
+              <span className="fk-line block">{copy('text03', "one ")}<span className="italic">{copy('text04', "soul")}</span>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h2>
 
           {/* Subtitle */}
-          <p className="fk-fade mt-6 sm:mt-8 max-w-[22rem] text-[#6B615B] text-sm sm:text-base md:text-[1.05rem] leading-relaxed font-master-body">
-            Walk through the studios, stages and courtyards where every art form is born.
-          </p>
+          <p className="fk-fade mt-6 sm:mt-8 max-w-[22rem] text-[#6B615B] text-sm sm:text-base md:text-[1.05rem] leading-relaxed font-master-body">{copy('text05', "Walk through the studios, stages and courtyards where every art form is born.")}</p>
 
           {/* Scroll cue (desktop) / swipe cue (mobile) */}
           <div className="fk-fade mt-8 sm:mt-10 flex items-center gap-3 text-[#221C19]">
             <span className="font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase">
-              <span className="hidden md:inline">Scroll to explore</span>
-              <span className="md:hidden">Swipe to explore</span>
+              <span className="hidden md:inline">{copy('text06', "Scroll to explore")}</span>
+              <span className="md:hidden">{copy('text07', "Swipe to explore")}</span>
             </span>
             <span className="fk-cue-arrow flex items-center text-[#904528]">
               <span className="w-8 h-px bg-current" />
@@ -299,7 +249,7 @@ export default function FourKisse() {
                 {/* Top right number */}
                 <div className="absolute top-5 right-6 sm:top-6 sm:right-7 z-10">
                   <span className="font-master-heading text-4xl sm:text-5xl font-light text-[#D48D3B] tracking-widest drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
-                    {card.id}
+                    {String(idx+1).padStart(2,"0")}
                   </span>
                 </div>
 

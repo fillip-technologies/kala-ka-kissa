@@ -1,12 +1,17 @@
+import { usePublicData } from '../../context/usePublicData.js'
 import { Link, useParams } from 'react-router-dom'
 import { PaintingDetail, PaintingStory, PaintingSuggestions } from '../../components/explore/paintings/detail'
-import { getPaintingBySlug, getSuggestions } from '../../data/paintings'
+
 
 /**
  * Painting detail page (/paintings/:slug) — product details, the artist's story, suggestions.
  * Sections are keyed by slug so their state/animations reset when a suggestion is opened.
  */
 export default function PaintingDetailPage() {
+  // Live API records; the visual markup below is unchanged.
+  const { getPaintingBySlug, getSuggestions } = usePublicData()
+
+
   const { slug } = useParams()
   const art = getPaintingBySlug(slug)
 

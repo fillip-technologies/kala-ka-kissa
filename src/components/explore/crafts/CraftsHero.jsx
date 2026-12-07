@@ -1,9 +1,11 @@
+import { useSection } from '../../../context/usePublicData.js'
+import { usePublicData } from '../../../context/usePublicData.js'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
 import { canvasTextureStyle } from '../../../constants/canvasTexture'
-import { CRAFT_CATEGORIES, CRAFTS_HERO_IMAGE, CRAFTS_STATS } from '../../../data/crafts'
+
 
 const formatFrom = (n) => `from ₹${n.toLocaleString('en-IN')}`
 
@@ -49,6 +51,15 @@ function PriceTag({ cat, className = '', style }) {
  * hanging around it; tags drop in, sway gently and straighten on hover.
  */
 export default function CraftsHero({ isReady = true }) {
+  // Editable page content; markup, classes and animation stay below.
+  const { copy: pageCopy } = useSection('page-crafts-crafts-hero')
+  const { CRAFTS_HERO_IMAGE } = useSection('crafts-content').content
+
+
+  // Live API records; the visual markup below is unchanged.
+  const { CRAFT_CATEGORIES, CRAFTS_STATS } = usePublicData()
+
+
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -84,44 +95,35 @@ export default function CraftsHero({ isReady = true }) {
         <div className="lg:col-span-6 relative z-10">
           <div className="flex items-center gap-3 mb-5 sm:mb-7">
             <span className="ch-eyebrow-line block w-10 sm:w-14 h-px bg-[#904528]" />
-            <span className="ch-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
-              Shop
-              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— handmade crafts</span>
+            <span className="ch-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">{pageCopy('text01', "Shop")}<span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{pageCopy('text02', "— handmade crafts")}</span>
             </span>
           </div>
 
           <h1 className="font-master-heading font-semibold tracking-tight text-[#1C1613] leading-[1.02] text-[2.75rem] sm:text-6xl xl:text-[5.25rem]">
             <span className="block overflow-hidden pb-2">
-              <span className="ch-line inline-block">Made by hand,</span>
+              <span className="ch-line inline-block">{pageCopy('text03', "Made by hand,")}</span>
             </span>
             <span className="block overflow-hidden pb-2 pl-[8%] sm:pl-[12%]">
-              <span className="ch-line inline-block">
-                made to <em className="italic font-bold text-[#904528]">keep</em>
+              <span className="ch-line inline-block">{pageCopy('text04', "made to ")}<em className="italic font-bold text-[#904528]">{pageCopy('text05', "keep")}</em>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h1>
 
-          <p className="ch-copy mt-6 max-w-md text-[15px] sm:text-base leading-relaxed text-[#5C534D]">
-            Pottery, weaves, wooden toys, brass and jewellery — made in small batches by craftspeople across India and sent straight from their workshops to your home.
-          </p>
+          <p className="ch-copy mt-6 max-w-md text-[15px] sm:text-base leading-relaxed text-[#5C534D]">{pageCopy('text06', "Pottery, weaves, wooden toys, brass and jewellery — made in small batches by craftspeople across India and sent straight from their workshops to your home.")}</p>
 
           <div className="ch-copy mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <a
               href="#products"
               className="group inline-flex items-center gap-3 h-12 px-7 rounded-full bg-[#904528] text-white text-[13px] font-semibold tracking-wide shadow-[0_14px_28px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] transition-colors"
-            >
-              Shop crafts
-              <span className="transition-transform duration-300 group-hover:translate-x-1">
+            >{pageCopy('text07', "Shop crafts")}<span className="transition-transform duration-300 group-hover:translate-x-1">
                 <Arrow />
               </span>
             </a>
             <Link
               to="/artists"
               className="text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors"
-            >
-              Meet the makers
-            </Link>
+            >{pageCopy('text08', "Meet the makers")}</Link>
           </div>
 
           <dl className="ch-copy mt-10 flex items-center divide-x divide-[#221C19]/15">
