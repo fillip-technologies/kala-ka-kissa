@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
+import { useSection } from '../../../context/useSiteContent'
 
 /**
  * Simple artist card: photo, name, designation and a "View profile" link.
  * Used in the artist grid and in "More artists" on the profile page.
  */
 export default function ArtistCard({ artist, className = '' }) {
+  const t = useSection('page-artists-artist-card')
   const url = `/artists/${artist.slug}`
   return (
     <article className={`ad-card group ${className}`}>
@@ -28,7 +30,7 @@ export default function ArtistCard({ artist, className = '' }) {
         to={url}
         className="mt-3 inline-flex items-center gap-2 font-master-body text-[13px] font-semibold text-[#221C19] border-b border-[#D48D3B] pb-0.5 hover:text-[#904528] transition-colors"
       >
-        View profile
+        {t('text01', "View profile")}
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>

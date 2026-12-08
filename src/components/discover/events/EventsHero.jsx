@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
 import { EVENTS_BY_DATE, EVENTS_STATS, dateRange, eventTypeLabel, isOnNow } from '../../../data/events'
+import { useSection } from '../../../context/useSiteContent'
 
 const BG = '#FFFDF9'
 const ENQUIRE = '/enquire?topic=Events%20%26%20workshops#enquiry-form'
@@ -69,6 +70,7 @@ const Pin = () => (
  * arrows switch months (cells pop in). Hover / tap / focus an event day to show it on the left.
  */
 export default function EventsHero({ isReady = true }) {
+  const cms = useSection('page-events-events-hero')
   const sectionRef = useRef(null)
   const today = todayIso()
 
@@ -124,25 +126,25 @@ export default function EventsHero({ isReady = true }) {
           <div className="flex items-center gap-3 mb-5 sm:mb-7">
             <span className="eh-eyebrow-line block w-10 sm:w-14 h-px bg-[#904528]" />
             <span className="eh-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
-              Exhibitions &amp; Events
-              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— the calendar</span>
+              {cms('text01', "Exhibitions & Events")}
+              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{cms('text02', "— the calendar")}</span>
             </span>
           </div>
 
           <h1 className="font-master-heading font-semibold tracking-tight text-[#1C1613] leading-[1.02] text-[2.75rem] sm:text-6xl lg:text-[3.9rem] xl:text-[4.5rem]">
             <span className="block overflow-hidden pb-2">
-              <span className="eh-line inline-block">Come see it</span>
+              <span className="eh-line inline-block">{cms('text03', "Come see it")}</span>
             </span>
             <span className="block overflow-hidden pb-2 pl-[8%] sm:pl-[12%]">
               <span className="eh-line inline-block">
-                in <em className="italic font-bold text-[#904528]">person</em>
+                {cms('text04', "in ")}<em className="italic font-bold text-[#904528]">{cms('text05', "person")}</em>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h1>
 
           <p className="eh-copy mt-6 max-w-md text-[15px] sm:text-base leading-relaxed text-[#6B615B]">
-            Exhibitions, workshops, art fairs, competitions and evenings of music and dance — pick a date and come meet the artists.
+            {cms('text06', "Exhibitions, workshops, art fairs, competitions and evenings of music and dance — pick a date and come meet the artists.")}
           </p>
 
           <div className="eh-copy mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -150,19 +152,19 @@ export default function EventsHero({ isReady = true }) {
               href="#all-events"
               className="group inline-flex items-center gap-3 h-12 px-7 rounded-full bg-[#904528] text-white text-[13px] font-semibold tracking-wide shadow-[0_14px_28px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] transition-colors"
             >
-              See what&apos;s on
+              {cms('text07', "See what's on")}
               <span className="transition-transform duration-300 group-hover:translate-x-1">
                 <Arrow />
               </span>
             </a>
             <Link to={ENQUIRE} className="text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors">
-              Host an event with us
+              {cms('text08', "Host an event with us")}
             </Link>
           </div>
 
           {/* Selected event */}
           <div className="eh-copy mt-10">
-            <p className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#8C7F76]">Selected date</p>
+            <p className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#8C7F76]">{cms('text09', "Selected date")}</p>
             <div key={selected.id} className="eh-swap mt-3 flex gap-4 p-3 pr-4 rounded-[22px] bg-[#FFFDF9] border border-[#EADFCF] shadow-[0_24px_50px_-36px_rgba(34,28,25,0.5)]">
               <div className="relative shrink-0 w-[104px] sm:w-[120px] aspect-[4/5] rounded-[16px] overflow-hidden bg-[#EDE7DC]">
                 <img src={selected.cover} alt="" className="w-full h-full object-cover" />
@@ -210,7 +212,7 @@ export default function EventsHero({ isReady = true }) {
               <div>
                 <p className="font-master-heading text-[1.6rem] sm:text-[2.1rem] leading-none text-[#1C1613]">{monthName(month)}</p>
                 <p className="mt-1.5 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#904528]">
-                  {monthCount} event{monthCount === 1 ? '' : 's'} this month
+                  {monthCount}{cms('text10', " event")}{monthCount === 1 ? '' : 's'}{cms('text11', " this month")}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -333,13 +335,13 @@ export default function EventsHero({ isReady = true }) {
             <div className="mt-5 pt-4 border-t border-[#221C19]/8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-[#6B615B]">
                 <span className="inline-flex items-center gap-2">
-                  <span className="w-3.5 h-3.5 rounded-[4px] bg-[#D48D3B]" /> Event day
+                  <span className="w-3.5 h-3.5 rounded-[4px] bg-[#D48D3B]" />{cms('text12', " Event day")}
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <span className="w-3.5 h-3.5 rounded-[4px] bg-[#F7ECE3] border border-[#EBD3C2]" /> Still running
+                  <span className="w-3.5 h-3.5 rounded-[4px] bg-[#F7ECE3] border border-[#EBD3C2]" />{cms('text13', " Still running")}
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <span className="w-3.5 h-3.5 rounded-[4px] ring-2 ring-inset ring-[#904528]" /> Today
+                  <span className="w-3.5 h-3.5 rounded-[4px] ring-2 ring-inset ring-[#904528]" />{cms('text14', " Today")}
                 </span>
               </div>
               <dl className="flex items-center divide-x divide-[#221C19]/12">

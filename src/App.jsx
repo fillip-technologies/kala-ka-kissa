@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-do
 import { Preloader } from './components/common'
 import { Navbar } from './shared/navbar'
 import { Footer } from './shared/footer'
+import CartToast from './shared/CartToast'
 import { HomePage } from './pages/home'
 import { AboutPage } from './pages/about'
 import { EnquirePage } from './pages/enquire'
@@ -14,6 +15,7 @@ import { PaintingsPage, PaintingDetailPage } from './pages/paintings'
 import { StoriesPage, StoryDetailPage } from './pages/stories'
 import { EventsPage } from './pages/events'
 import { PodcastsPage } from './pages/podcasts'
+import { CartPage, CheckoutPage, OrdersPage, OrderDetailPage } from './pages/shop'
 import { ScrollTrigger } from './animations'
 import useScrollToHash from './hooks/useScrollToHash'
 
@@ -101,9 +103,14 @@ export default function App() {
         <Route path="/enquire" element={<EnquirePage isHeroReady={isHeroReady} />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/orders/:id" element={<OrderDetailPage />} />
       </Routes>
 
       <Footer />
+      <CartToast />
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { gsap } from '../../../animations'
 import { canvasTextureStyle } from '../../../constants/canvasTexture'
 import { EVENTS_BY_DATE, EVENT_TYPES } from '../../../data/events'
 import EventCard from '../../events/EventCard'
+import { useSection } from '../../../context/useSiteContent'
 
 const ALL = 'all'
 const CITIES = [...new Set(EVENTS_BY_DATE.map((e) => e.city))].sort()
@@ -25,6 +26,7 @@ const SearchIcon = () => (
  * image-led EventCard used on the homepage.
  */
 export default function EventsListing() {
+  const cms = useSection('page-events-events-listing')
   const sectionRef = useRef(null)
   const [type, setType] = useState(ALL)
   const [city, setCity] = useState(ALL)
@@ -98,24 +100,24 @@ export default function EventsListing() {
             <div className="el-fade flex items-center gap-4 mb-6">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                All events
-                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {EVENTS_BY_DATE.length} coming up</span>
+                {cms('text01', "All events")}
+                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {EVENTS_BY_DATE.length}{cms('text02', " coming up")}</span>
               </span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="el-line block">Pick your</span>
+                <span className="el-line block">{cms('text03', "Pick your")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
                 <span className="el-line block">
-                  <span className="italic font-medium text-[#904528]">evening</span>
+                  <span className="italic font-medium text-[#904528]">{cms('text04', "evening")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h2>
           </div>
           <p className="el-fade max-w-xs lg:text-right text-sm sm:text-[15px] leading-relaxed text-[#5C534D] lg:pb-3">
-            Filter by kind of event or city, or search for a venue or artist.
+            {cms('text05', "Filter by kind of event or city, or search for a venue or artist.")}
           </p>
         </div>
 
@@ -136,13 +138,13 @@ export default function EventsListing() {
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <label className="relative sm:w-52">
-              <span className="sr-only">City</span>
+              <span className="sr-only">{cms('text06', "City")}</span>
               <select
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 className="w-full h-10 pl-4 pr-10 rounded-full bg-[#FFFDF9] border border-[#E3D7C6] text-[14px] text-[#221C19] outline-none appearance-none cursor-pointer focus:border-[#904528]/50 focus:ring-4 focus:ring-[#904528]/10 transition"
               >
-                <option value={ALL}>All cities</option>
+                <option value={ALL}>{cms('text07', "All cities")}</option>
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
                     {c}
@@ -162,11 +164,11 @@ export default function EventsListing() {
                   </svg>
                 )}
               </span>
-              Free only
+              {cms('text08', "Free only")}
             </button>
 
             <label className="relative sm:ml-auto sm:w-64">
-              <span className="sr-only">Search events</span>
+              <span className="sr-only">{cms('text09', "Search events")}</span>
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8C7F76]">
                 <SearchIcon />
               </span>
@@ -190,7 +192,7 @@ export default function EventsListing() {
                   <h3 className="font-master-heading text-[1.8rem] sm:text-[2.3rem] leading-none text-[#1C1613]">{monthLabel(key)}</h3>
                   <span className="flex-1 h-px bg-[#221C19]/12 translate-y-[-0.35em]" />
                   <span className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#904528]">
-                    {list.length} event{list.length === 1 ? '' : 's'}
+                    {list.length}{cms('text10', " event")}{list.length === 1 ? '' : 's'}
                   </span>
                 </div>
                 <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 lg:gap-x-9 gap-y-12">
@@ -205,13 +207,13 @@ export default function EventsListing() {
           </div>
         ) : (
           <div className="mt-16 py-16 text-center border-y border-[#221C19]/10">
-            <p className="font-master-heading text-2xl text-[#1C1613]">No events match that.</p>
+            <p className="font-master-heading text-2xl text-[#1C1613]">{cms('text11', "No events match that.")}</p>
             <button
               type="button"
               onClick={reset}
               className="mt-4 text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] cursor-pointer"
             >
-              Show all events
+              {cms('text12', "Show all events")}
             </button>
           </div>
         )}

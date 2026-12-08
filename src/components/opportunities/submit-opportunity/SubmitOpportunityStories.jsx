@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
 import { ORGANISER_STATS, SUCCESS_STORIES } from '../../../data/submitOpportunity'
+import { useSection } from '../../../context/useSiteContent'
 
 const Quote = () => (
   <svg width="26" height="20" viewBox="0 0 26 20" fill="currentColor" aria-hidden="true">
@@ -79,6 +80,7 @@ function StoryCard({ story, className = '' }) {
  * Motion: photos clip-reveal upwards, numbers count up, featured quote card slides in.
  */
 export default function SubmitOpportunityStories() {
+  const t = useSection('page-submit-opportunity-submit-opportunity-stories')
   const sectionRef = useRef(null)
   const [featured, ...rest] = SUCCESS_STORIES
 
@@ -134,23 +136,23 @@ export default function SubmitOpportunityStories() {
           <div>
             <div className="ss-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">From organisers</span>
-              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">— in their words</span>
+              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{t('text01', "From organisers")}</span>
+              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">{t('text02', "— in their words")}</span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="ss-line block">Calls that found</span>
+                <span className="ss-line block">{t('text03', "Calls that found")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="ss-line block">
-                  their <span className="italic font-medium text-[#904528]">artists</span>
+                  {t('text04', "their ")}<span className="italic font-medium text-[#904528]">{t('text05', "artists")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h2>
           </div>
           <p className="ss-fade max-w-sm lg:text-right lg:pb-3 text-sm sm:text-[15px] leading-relaxed text-[#5C534D]">
-            Galleries, festivals and studios have used Kala Ka Kissa to reach artists far beyond their usual circles. Here&apos;s how it went.
+            {t('text06', "Galleries, festivals and studios have used Kala Ka Kissa to reach artists far beyond their usual circles. Here's how it went.")}
           </p>
         </div>
 
@@ -170,13 +172,13 @@ export default function SubmitOpportunityStories() {
                 </span>
                 <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2F7A4B] text-[10.5px] font-semibold text-white">
                   <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                  Fully cast
+                  {t('text07', "Fully cast")}
                 </span>
               </div>
 
               <div>
                 <h3 className="font-master-heading text-[2rem] sm:text-[2.6rem] leading-[1.05] text-white max-w-md">{featured.title}</h3>
-                <p className="mt-1.5 text-[14px] text-white/75">by {featured.organiser}</p>
+                <p className="mt-1.5 text-[14px] text-white/75">{t('text08', "by ")}{featured.organiser}</p>
                 <div className="mt-6">
                   <Metrics story={featured} light />
                 </div>

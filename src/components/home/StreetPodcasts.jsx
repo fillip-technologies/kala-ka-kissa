@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import { podcasts, PODCAST_CATEGORIES, categoryLabel } from '../../data/podcasts'
 import { formatDate } from '../../data/stories'
+import { useSection } from '../../context/useSiteContent'
 
 const PlayIcon = ({ size = 14 }) => (
   <svg width={size} height={size * 1.2} viewBox="0 0 8 10" fill="currentColor" aria-hidden="true">
@@ -19,6 +20,7 @@ const epNo = (n) => `EP ${String(n).padStart(2, '0')}`
  * click) + "Up next" list, filterable by category.
  */
 export default function StreetPodcasts() {
+  const t = useSection('home-street-podcasts')
   const sectionRef = useRef(null)
   const [category, setCategory] = useState('all')
   const [activeId, setActiveId] = useState(podcasts[0].id)
@@ -92,7 +94,7 @@ export default function StreetPodcasts() {
         aria-hidden="true"
         className="pointer-events-none select-none absolute -top-6 sm:-top-10 right-[-2vw] font-master-heading italic text-[22vw] md:text-[16vw] leading-none text-[#904528]/[0.04]"
       >
-        On air
+        {t('text01', "On air")}
       </span>
 
       <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
@@ -102,7 +104,7 @@ export default function StreetPodcasts() {
             <div className="pc-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                Street Podcasts
+                {t('text02', "Street Podcasts")}
               </span>
               {/* Equaliser */}
               <span className="flex items-end gap-[3px] h-4" aria-hidden="true">
@@ -114,11 +116,11 @@ export default function StreetPodcasts() {
 
             <h2 className="font-master-heading font-normal tracking-[-0.02em] leading-[0.98] text-[3rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)] text-[#1C1613]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="pc-line block">Stories, straight</span>
+                <span className="pc-line block">{t('text03', "Stories, straight")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="pc-line block">
-                  from the <span className="italic font-medium text-[#904528]">street</span>
+                  {t('text04', "from the ")}<span className="italic font-medium text-[#904528]">{t('text05', "street")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -127,13 +129,13 @@ export default function StreetPodcasts() {
 
           <div className="pc-fade flex flex-col items-start lg:items-end gap-5 lg:pb-3">
             <p className="max-w-xs lg:text-right font-master-body text-sm sm:text-[15px] leading-relaxed text-[#6B615B]">
-              Unscripted conversations with artists — on stages, in studios and on the pavement.
+              {t('text06', "Unscripted conversations with artists — on stages, in studios and on the pavement.")}
             </p>
             <Link
               to="/podcasts"
               className="group/link inline-flex items-center gap-3 font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#221C19]"
             >
-              All episodes
+              {t('text07', "All episodes")}
               <span className="flex items-center text-[#904528] transition-transform duration-300 group-hover/link:translate-x-1.5">
                 <span className="w-8 h-px bg-current" />
                 <PlayIcon size={8} />
@@ -255,10 +257,10 @@ export default function StreetPodcasts() {
           <div className="pc-list-wrap lg:col-span-4 flex flex-col">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-master-heading text-2xl text-[#1C1613]">
-                Up <span className="italic text-[#904528]">next</span>
+                {t('text08', "Up ")}<span className="italic text-[#904528]">{t('text09', "next")}</span>
               </h3>
               <span className="font-master-body text-[11px] font-semibold tracking-[0.2em] uppercase text-[#9E948D]">
-                {filtered.length} episode{filtered.length === 1 ? '' : 's'}
+                {filtered.length}{t('text10', " episode")}{filtered.length === 1 ? '' : 's'}
               </span>
             </div>
 
@@ -305,21 +307,23 @@ export default function StreetPodcasts() {
               </ul>
             ) : (
               <p className="py-8 border-y border-[#221C19]/10 font-master-body text-sm text-[#8C7F76]">
-                More episodes in this category are on their way.
+                {t('text11', "More episodes in this category are on their way.")}
               </p>
             )}
 
             {/* Subscribe */}
             <div className="mt-6 lg:mt-auto lg:pt-8">
               <a
-                href="#"
+                href={t('subscribeUrl', '#')}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="group flex items-center justify-between gap-4 p-4 pl-5 rounded-2xl bg-[#F7F2EA] border border-[#E8E1D5] hover:border-[#904528]/40 transition-colors"
               >
                 <span>
                   <span className="block font-master-body text-[10px] font-semibold tracking-[0.24em] uppercase text-[#9E948D]">
-                    New episode every fortnight
+                    {t('text12', "New episode every fortnight")}
                   </span>
-                  <span className="mt-0.5 block font-master-heading text-lg text-[#1C1613]">Subscribe on YouTube</span>
+                  <span className="mt-0.5 block font-master-heading text-lg text-[#1C1613]">{t('text13', "Subscribe on YouTube")}</span>
                 </span>
                 <span className="shrink-0 grid place-items-center w-11 h-11 rounded-full bg-[#904528] text-white transition-transform duration-300 group-hover:scale-110">
                   <PlayIcon size={10} />

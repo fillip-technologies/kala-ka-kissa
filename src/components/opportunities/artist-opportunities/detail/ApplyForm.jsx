@@ -5,6 +5,14 @@ import { gsap } from '../../../../animations'
 import { canvasTextureStyle } from '../../../../constants/canvasTexture'
 import { useAuth } from '../../../../context/useAuth'
 import { DISCIPLINES } from '../../../../data/opportunities'
+import { submitApplication } from '../../../../api/forms'
+import { useSection } from '../../../../context/useSiteContent'
+
+// Backend accepts these sample types (max 8 MB): PDF, JPEG, PNG, WebP, MP3, WAV
+const SAMPLE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/wave']
+const MAX_SAMPLE_BYTES = 8 * 1024 * 1024
+// "instagram.com/me" → "https://instagram.com/me" (backend needs a full URL)
+const withScheme = (url) => (/^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`)
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const PHONE_RE = /^[+\d][\d\s-]{7,15}$/
@@ -20,6 +28,8 @@ function validate(v) {
   if (!URL_RE.test(v.portfolio.trim())) e.portfolio = 'Please add a link to your work (website, Instagram, YouTube or Drive).'
   if (v.note.trim().length < 20) e.note = 'Please write a few lines (at least 20 characters).'
   if (!v.consent) e.consent = 'Please confirm so the organisers can contact you.'
+  if (v.sampleFile && !SAMPLE_TYPES.includes(v.sampleFile.type)) e.sample = 'Use a PDF, JPEG, PNG, WebP, MP3 or WAV file.'
+  else if (v.sampleFile && v.sampleFile.size > MAX_SAMPLE_BYTES) e.sample = 'The file is larger than 8 MB.'
   return e
 }
 
@@ -41,12 +51,15 @@ function FieldError({ id, msg }) {
 /**
  * Opportunity detail — apply section (#apply). A proper on-page form (not a popup).
  * Prefills name/email when logged in. Closed calls show a notice instead.
- * ⚠️ No backend yet: submit is simulated and returns a reference number.
+ * Sends to POST /api/opportunities/:slug/applications → Admin → Opportunity Applications.
+ * Opportunities that take applications on the organiser's own site show their link instead.
  */
 export default function ApplyForm({ opp }) {
+  const cms = useSection('page-opportunities-apply-form')
   const sectionRef = useRef(null)
   const { user } = useAuth()
   const closed = opp.left < 0
+  const external = opp.applyVia === 'external' && opp.applyLink
 
   const empty = {
     name: user?.name ?? '',
@@ -56,6 +69,7 @@ export default function ApplyForm({ opp }) {
     discipline: opp.disciplines[0],
     portfolio: '',
     sample: '',
+    sampleFile: null,
     note: '',
     consent: false,
   }
@@ -64,6 +78,7 @@ export default function ApplyForm({ opp }) {
   const [submitted, setSubmitted] = useState(false)
   const [status, setStatus] = useState('idle') // idle | sending | sent
   const [ref, setRef] = useState('')
+  const [serverError, setServerError] = useState('')
 
   const set = (k, val) => {
     const next = { ...v, [k]: val }
@@ -82,10 +97,15 @@ export default function ApplyForm({ opp }) {
       return
     }
     setStatus('sending')
-    // TODO: send the application to the API once the backend exists.
-    await new Promise((r) => setTimeout(r, 1100))
-    setRef(`KKK-${opp.id.toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`)
-    setStatus('sent')
+    setServerError('')
+    try {
+      const result = await submitApplication(opp.slug, { ...v, portfolio: withScheme(v.portfolio) }, v.sampleFile)
+      setRef(result.reference || '')
+      setStatus('sent')
+    } catch (error) {
+      setServerError(error.message)
+      setStatus('idle')
+    }
   }
 
   useGSAP(
@@ -105,25 +125,25 @@ export default function ApplyForm({ opp }) {
         <div className="lg:col-span-5 lg:sticky lg:top-28 self-start">
           <div className="af-fade flex items-center gap-4 mb-6">
             <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-            <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">Apply</span>
+            <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{cms('text01', "Apply")}</span>
           </div>
           <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[3.6rem]">
             <span className="block overflow-hidden pb-[0.08em]">
-              <span className="af-line block">Step into</span>
+              <span className="af-line block">{cms('text02', "Step into")}</span>
             </span>
             <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
               <span className="af-line block">
-                the <span className="italic font-medium text-[#904528]">light</span>
+                {cms('text03', "the ")}<span className="italic font-medium text-[#904528]">{cms('text04', "light")}</span>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h2>
           <p className="af-fade mt-6 max-w-md text-[15px] leading-relaxed text-[#5C534D]">
-            You&apos;re applying for <span className="font-semibold text-[#221C19]">{opp.title}</span>. It takes about five minutes.
+            {cms('text05', "You're applying for ")}<span className="font-semibold text-[#221C19]">{opp.title}</span>{cms('text06', ". It takes about five minutes.")}
           </p>
 
           <div className="af-fade mt-8 rounded-2xl bg-[#FFFDF9]/80 border border-[#E8DDCF] p-5">
-            <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#8C7F76]">Keep these ready</p>
+            <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#8C7F76]">{cms('text07', "Keep these ready")}</p>
             <ul className="mt-3 space-y-2.5">
               {opp.keepReady.map((t) => (
                 <li key={t} className="flex items-start gap-2.5 text-[14px] text-[#221C19]">
@@ -135,11 +155,11 @@ export default function ApplyForm({ opp }) {
           </div>
           {!user && (
             <p className="af-fade mt-5 text-[13px] text-[#6B615B]">
-              Have an account?{' '}
+              {cms('text08', "Have an account?")}{' '}
               <Link to="/login" state={{ from: `/opportunities/${opp.slug}` }} className="font-semibold text-[#904528] underline underline-offset-4">
-                Log in
+                {cms('text09', "Log in")}
               </Link>{' '}
-              to fill in your details faster.
+              {cms('text10', "to fill in your details faster.")}
             </p>
           )}
         </div>
@@ -149,11 +169,19 @@ export default function ApplyForm({ opp }) {
           <div className="af-card rounded-[30px] bg-[#FFFDF9] border border-[#E8DDCF] shadow-[0_40px_80px_-45px_rgba(34,28,25,0.55)] p-6 sm:p-9 lg:p-10">
             {closed ? (
               <div className="py-14 text-center">
-                <h3 className="font-master-heading text-3xl text-[#1C1613]">Applications are closed.</h3>
-                <p className="mt-2 text-[14px] text-[#6B615B]">This call closed on its deadline. There are more open calls below.</p>
+                <h3 className="font-master-heading text-3xl text-[#1C1613]">{cms('text11', "Applications are closed.")}</h3>
+                <p className="mt-2 text-[14px] text-[#6B615B]">{cms('text12', "This call closed on its deadline. There are more open calls below.")}</p>
                 <Link to="/opportunities#listings" className="mt-6 inline-flex items-center h-11 px-6 rounded-full bg-[#221C19] text-white text-[13px] font-semibold hover:bg-[#904528] transition-colors">
-                  See open opportunities
+                  {cms('text13', "See open opportunities")}
                 </Link>
+              </div>
+            ) : external ? (
+              <div className="py-14 text-center">
+                <h3 className="font-master-heading text-3xl text-[#1C1613]">{cms('text14', 'Apply with the organiser')}.</h3>
+                <p className="mt-2 text-[14px] text-[#6B615B]">{opp.organiser} takes applications on their own website.</p>
+                <a href={opp.applyLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center h-11 px-6 rounded-full bg-[#221C19] text-white text-[13px] font-semibold hover:bg-[#904528] transition-colors">
+                  {cms('text15', 'Open application form')} ↗
+                </a>
               </div>
             ) : status === 'sent' ? (
               <div className="py-12 sm:py-16 flex flex-col items-center text-center" role="status" aria-live="polite">
@@ -163,49 +191,49 @@ export default function ApplyForm({ opp }) {
                   </svg>
                 </span>
                 <h3 className="mt-7 font-master-heading text-[2.2rem] sm:text-5xl leading-tight text-[#1C1613]">
-                  Application sent<span className="text-[#D48D3B]">.</span>
+                  {cms('text16', "Application sent")}<span className="text-[#D48D3B]">.</span>
                 </h3>
                 <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[#5C534D]">
-                  {opp.organiser} will review it and write to <span className="font-semibold text-[#221C19]">{v.email}</span>. Keep your reference handy:
+                  {opp.organiser} will review it and write to <span className="font-semibold text-[#221C19]">{v.email}</span>{cms('text19', ". Keep your reference handy:")}
                 </p>
                 <p className="mt-4 px-4 py-2 rounded-xl bg-[#F5EFE6] font-master-heading text-xl tracking-wide text-[#904528]">{ref}</p>
                 <Link to="/opportunities#listings" className="mt-8 text-[14px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528]">
-                  Browse more opportunities
+                  {cms('text20', "Browse more opportunities")}
                 </Link>
               </div>
             ) : (
               <form onSubmit={submit} noValidate aria-label={`Apply for ${opp.title}`}>
                 <div className="pb-6 mb-7 border-b border-[#EDE6DA]">
-                  <h3 className="font-master-heading text-2xl sm:text-[1.75rem] text-[#1C1613]">Your application</h3>
+                  <h3 className="font-master-heading text-2xl sm:text-[1.75rem] text-[#1C1613]">{cms('text21', "Your application")}</h3>
                   <p className="mt-1 text-[13px] text-[#8C7F76]">
-                    Fields marked <span className="text-[#904528]">*</span> are required.
+                    {cms('text22', "Fields marked ")}<span className="text-[#904528]">*</span>{cms('text23', " are required.")}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
                   <div>
-                    <label htmlFor="ap-name" className={labelCls}>Full name <span className="text-[#904528]">*</span></label>
+                    <label htmlFor="ap-name" className={labelCls}>{cms('text24', "Full name ")}<span className="text-[#904528]">*</span></label>
                     <input id="ap-name" autoComplete="name" value={v.name} onChange={(e) => set('name', e.target.value)} aria-invalid={!!err('name')} className={inputCls(err('name'))} placeholder="e.g. Ananya Sharma" />
                     <FieldError id="ap-name-err" msg={err('name')} />
                   </div>
                   <div>
-                    <label htmlFor="ap-email" className={labelCls}>Email <span className="text-[#904528]">*</span></label>
+                    <label htmlFor="ap-email" className={labelCls}>{cms('text25', "Email ")}<span className="text-[#904528]">*</span></label>
                     <input id="ap-email" type="email" autoComplete="email" value={v.email} onChange={(e) => set('email', e.target.value)} aria-invalid={!!err('email')} className={inputCls(err('email'))} placeholder="you@example.com" />
                     <FieldError id="ap-email-err" msg={err('email')} />
                   </div>
                   <div>
-                    <label htmlFor="ap-phone" className={labelCls}>Phone <span className="normal-case tracking-normal font-medium text-[#9E948D]">(optional)</span></label>
+                    <label htmlFor="ap-phone" className={labelCls}>{cms('text26', "Phone ")}<span className="normal-case tracking-normal font-medium text-[#9E948D]">{cms('text27', "(optional)")}</span></label>
                     <input id="ap-phone" type="tel" inputMode="tel" autoComplete="tel" value={v.phone} onChange={(e) => set('phone', e.target.value)} aria-invalid={!!err('phone')} className={inputCls(err('phone'))} placeholder="+91 98xxx xxxxx" />
                     <FieldError id="ap-phone-err" msg={err('phone')} />
                   </div>
                   <div>
-                    <label htmlFor="ap-city" className={labelCls}>City <span className="text-[#904528]">*</span></label>
+                    <label htmlFor="ap-city" className={labelCls}>{cms('text28', "City ")}<span className="text-[#904528]">*</span></label>
                     <input id="ap-city" autoComplete="address-level2" value={v.city} onChange={(e) => set('city', e.target.value)} aria-invalid={!!err('city')} className={inputCls(err('city'))} placeholder="Where are you based?" />
                     <FieldError id="ap-city-err" msg={err('city')} />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label htmlFor="ap-discipline" className={labelCls}>Your art form</label>
+                    <label htmlFor="ap-discipline" className={labelCls}>{cms('text29', "Your art form")}</label>
                     <select id="ap-discipline" value={v.discipline} onChange={(e) => set('discipline', e.target.value)} className={`${inputCls()} cursor-pointer`}>
                       {DISCIPLINES.filter((d) => d.key !== 'all').map((d) => (
                         <option key={d.key} value={d.key}>
@@ -216,26 +244,32 @@ export default function ApplyForm({ opp }) {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label htmlFor="ap-portfolio" className={labelCls}>Link to your work <span className="text-[#904528]">*</span></label>
+                    <label htmlFor="ap-portfolio" className={labelCls}>{cms('text30', "Link to your work ")}<span className="text-[#904528]">*</span></label>
                     <input id="ap-portfolio" type="url" inputMode="url" value={v.portfolio} onChange={(e) => set('portfolio', e.target.value)} aria-invalid={!!err('portfolio')} className={inputCls(err('portfolio'))} placeholder="Website, Instagram, YouTube or Google Drive link" />
                     <FieldError id="ap-portfolio-err" msg={err('portfolio')} />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label htmlFor="ap-sample" className={labelCls}>Work sample <span className="normal-case tracking-normal font-medium text-[#9E948D]">(optional · PDF, image or audio)</span></label>
+                    <label htmlFor="ap-sample" className={labelCls}>{cms('text31', "Work sample ")}<span className="normal-case tracking-normal font-medium text-[#9E948D]">{cms('text32', "(optional · PDF, image or audio)")}</span></label>
                     <label
                       htmlFor="ap-sample"
                       className="flex items-center justify-between gap-4 h-[52px] px-4 rounded-2xl border border-dashed border-[#D4C7B6] bg-[#FAF6F0] text-[14px] text-[#6B615B] cursor-pointer hover:border-[#904528]/60 transition-colors"
                     >
                       <span className="truncate">{v.sample || 'Choose a file'}</span>
-                      <span className="shrink-0 text-[12px] font-semibold text-[#904528]">Browse</span>
+                      <span className="shrink-0 text-[12px] font-semibold text-[#904528]">{cms('text33', "Browse")}</span>
                     </label>
-                    <input id="ap-sample" type="file" accept=".pdf,image/*,audio/*" className="sr-only" onChange={(e) => set('sample', e.target.files?.[0]?.name ?? '')} />
+                    <input id="ap-sample" type="file" accept=".pdf,image/*,audio/*" className="sr-only" onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null
+                      const next = { ...v, sample: file?.name ?? '', sampleFile: file }
+                      setV(next)
+                      if (submitted) setErrors(validate(next))
+                    }} />
+                    <FieldError id="ap-sample-err" msg={err('sample')} />
                   </div>
 
                   <div className="sm:col-span-2">
                     <div className="flex items-end justify-between">
-                      <label htmlFor="ap-note" className={labelCls}>Why you? <span className="text-[#904528]">*</span></label>
+                      <label htmlFor="ap-note" className={labelCls}>{cms('text34', "Why you? ")}<span className="text-[#904528]">*</span></label>
                       <span className="mb-2 text-[11px] tabular-nums text-[#ADA29A]">
                         {v.note.length} / {MAX_NOTE}
                       </span>
@@ -256,14 +290,19 @@ export default function ApplyForm({ opp }) {
                   <div className="sm:col-span-2">
                     <label className="flex items-start gap-3 cursor-pointer select-none">
                       <input type="checkbox" checked={v.consent} onChange={(e) => set('consent', e.target.checked)} aria-invalid={!!err('consent')} className="mt-1 w-4 h-4 accent-[#904528]" />
-                      <span className="text-[13.5px] leading-relaxed text-[#5C534D]">I agree to share these details with {opp.organiser} for this application.</span>
+                      <span className="text-[13.5px] leading-relaxed text-[#5C534D]">{cms('text35', "I agree to share these details with ")}{opp.organiser}{cms('text36', " for this application.")}</span>
                     </label>
                     <FieldError id="ap-consent-err" msg={err('consent')} />
                   </div>
                 </div>
 
+                {serverError && (
+                  <p role="alert" className="mt-6 rounded-2xl border border-[#B4362F]/30 bg-[#FDF3F1] px-4 py-3 text-sm text-[#B4362F]">
+                    {serverError}
+                  </p>
+                )}
                 <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <p className="text-[12.5px] text-[#8C7F76]">Free to apply · We never sell your data</p>
+                  <p className="text-[12.5px] text-[#8C7F76]">{cms('text37', "Free to apply · We never sell your data")}</p>
                   <button
                     type="submit"
                     disabled={status === 'sending'}

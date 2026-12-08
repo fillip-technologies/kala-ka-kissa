@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import { CONTACT } from '../../constants/contact'
 import { ENQUIRE_HERO_IMAGES, ENQUIRE_PATHS } from '../../data/enquire'
+import { useSection } from '../../context/useSiteContent'
 
 const BG = '#FFFDF9'
 
@@ -22,6 +23,7 @@ const topicHref = (topic) => `/enquire?topic=${encodeURIComponent(topic)}#enquir
  * (An alternative slideshow hero lives in EnquireHeroSlideshow.jsx.)
  */
 export default function EnquireHero({ isReady = true }) {
+  const t = useSection('page-enquire-enquire-hero')
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -68,28 +70,27 @@ export default function EnquireHero({ isReady = true }) {
             <div className="flex items-center gap-3 mb-5 sm:mb-7">
               <span className="eh-eyebrow-line block w-10 sm:w-14 h-px bg-[#904528]" />
               <span className="eh-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
-                Enquire
+                {t('text01', "Enquire")}
                 <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">
-                  — let&apos;s talk
+                  {t('text02', "— let's talk")}
                 </span>
               </span>
             </div>
 
             <h1 className="font-master-heading font-semibold tracking-tight text-[#1C1613] leading-[1.02] text-[2.75rem] sm:text-6xl md:text-7xl lg:text-6xl xl:text-[4.75rem]">
               <span className="block overflow-hidden pb-2">
-                <span className="eh-line inline-block">Every kissa</span>
+                <span className="eh-line inline-block">{t('text03', "Every kissa")}</span>
               </span>
               <span className="block overflow-hidden pb-2 pl-[8%] sm:pl-[12%]">
                 <span className="eh-line inline-block">
-                  starts with a <em className="italic font-bold text-[#904528]">hello</em>
+                  {t('text04', "starts with a ")}<em className="italic font-bold text-[#904528]">{t('text05', "hello")}</em>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h1>
 
             <p className="eh-copy mt-7 max-w-lg text-[15px] sm:text-base leading-relaxed text-[#6B615B]">
-              Want to buy a painting, commission a piece, host a workshop or work with us? Pick what you need below,
-              or write to us directly — a real person from our team will reply.
+              {t('text06', "Want to buy a painting, commission a piece, host a workshop or work with us? Pick what you need below, or write to us directly — a real person from our team will reply.")}
             </p>
 
             <div className="eh-copy mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -97,7 +98,7 @@ export default function EnquireHero({ isReady = true }) {
                 to="/enquire#enquiry-form"
                 className="group inline-flex items-center gap-3 h-12 px-7 rounded-full bg-[#904528] text-white text-[13px] font-semibold tracking-wide shadow-[0_14px_28px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] transition-colors"
               >
-                Write to us
+                {t('text07', "Write to us")}
                 <span className="transition-transform duration-300 group-hover:translate-x-1">
                   <Arrow size={16} />
                 </span>
@@ -132,10 +133,10 @@ export default function EnquireHero({ isReady = true }) {
         <div className="mt-20 sm:mt-24">
           <div className="flex items-end justify-between gap-6 mb-8">
             <h2 className="font-master-heading text-2xl sm:text-3xl text-[#1C1613]">
-              What can we <em className="italic text-[#904528]">help</em> with<span className="text-[#D48D3B]">?</span>
+              {t('text08', "What can we ")}<em className="italic text-[#904528]">{t('text09', "help")}</em>{t('text10', " with")}<span className="text-[#D48D3B]">?</span>
             </h2>
             <span className="hidden sm:block text-[11px] font-semibold tracking-[0.24em] uppercase text-[#9E948D]">
-              Pick one to begin
+              {t('text11', "Pick one to begin")}
             </span>
           </div>
 
@@ -165,7 +166,7 @@ export default function EnquireHero({ isReady = true }) {
                       {p.desc}
                     </p>
                     <span className="mt-3 sm:mt-4 inline-flex items-center gap-2 text-[9px] sm:text-[11px] font-semibold tracking-[0.2em] sm:tracking-[0.22em] uppercase">
-                      Start enquiry
+                      {t('text12', "Start enquiry")}
                       <span className="grid place-items-center w-7 h-7 rounded-full border border-white/40 transition-all duration-300 group-hover:bg-[#904528] group-hover:border-[#904528] group-hover:translate-x-1">
                         <Arrow size={12} />
                       </span>

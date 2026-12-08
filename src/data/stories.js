@@ -7,8 +7,9 @@ import singingImg from '../assets/home/singhing.jpg'
 import musicImg from '../assets/home/music.jpg'
 import krishnaImg from '../assets/home/krishna-art-painting.jpg'
 import { ARTIST_DIRECTORY, getArtistBySlug } from './artistProfiles'
+import { fromApi } from '../api/contentStore'
 
-export const stories = [
+const DEMO_STORIES = [
   {
     id: 's-000',
     slug: 'walls-that-travel',
@@ -154,6 +155,9 @@ export const stories = [
   },
 ]
 
+// Live stories (GET /api/stories, managed in Admin → Stories of Artists); demo list is the fallback.
+export const stories = fromApi('stories', DEMO_STORIES)
+
 export const formatDate = (iso) =>
   new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -165,7 +169,7 @@ export const STORY_KINDS = ['Journey', 'Process', 'Interview', 'Struggle']
 /** Stories newest first, each joined with its artist (name, slug, discipline, location, portrait). */
 export const STORIES_LIST = [...stories]
   .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-  .map((s) => ({ ...s, artist: ARTIST_DIRECTORY.find((a) => a.id === s.artistId) }))
+  .map((s) => ({ ...s, artist: s.artist ?? ARTIST_DIRECTORY.find((a) => a.id === s.artistId) }))
 
 export const STORIES_STATS = [
   { value: String(stories.length), label: 'Stories' },
@@ -188,7 +192,7 @@ const KIND_INTRO = {
 export const getStoryBySlug = (slug) => {
   const s = STORIES_LIST.find((x) => x.slug === slug)
   if (!s) return null
-  const profile = getArtistBySlug(s.artist?.slug) ?? {}
+  const profile = s.artistProfile ?? getArtistBySlug(s.artist?.slug) ?? {}
   const name = s.artist?.name ?? 'The artist'
   const first = name.split(' ')[0]
   const craft = (s.artist?.discipline ?? 'artist').toLowerCase()
@@ -198,8 +202,8 @@ export const getStoryBySlug = (slug) => {
     ...s,
     artistProfile: profile,
     // Issue number: oldest story = No. 01
-    number: String(STORIES_LIST.length - STORIES_LIST.indexOf(s)).padStart(2, '0'),
-    body: s.body ?? [
+    number: s.number ?? String(STORIES_LIST.length - STORIES_LIST.indexOf(s)).padStart(2, '0'),
+    body: Array.isArray(s.body) && s.body.length ? s.body : [
       { type: 'p', text: `${KIND_INTRO[s.kind]} ${s.excerpt}` },
       { type: 'p', text: `${name} is a ${craft} from ${s.artist?.location ?? 'India'}. ${first} learned the work at home, by watching first and asking questions later. “Nobody sat me down to teach me,” ${first} says. “You sit near the work long enough and one day your hands start to understand it.”` },
       { type: 'h', id: 'where-it-began', text: 'Where it began' },

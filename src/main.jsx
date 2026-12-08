@@ -1,19 +1,11 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import './index.css'
-import App from './App.jsx'
-import CartProvider from './context/CartProvider.jsx'
-import AuthProvider from './context/AuthProvider.jsx'
-
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <CartProvider>
-          <App />
-        </CartProvider>
-      </AuthProvider>
-    </BrowserRouter>
-  </StrictMode>,
-)
+// Load only the app needed for this URL, so AdminLTE CSS never reaches the public website.
+if (window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/')) {
+  import('./admin/main.jsx')
+} else {
+  // Admin-managed content must be in place before `src/data/*` modules are evaluated,
+  // so it is fetched first (max ~6 s, then built-in data is used) and the site imported after.
+  import('./api/contentStore')
+    .then(({ preloadContent }) => preloadContent())
+    .catch((error) => console.warn('[content] preload failed, using built-in data', error))
+    .finally(() => import('./publicEntry.jsx'))
+}

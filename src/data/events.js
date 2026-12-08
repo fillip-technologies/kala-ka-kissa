@@ -18,7 +18,9 @@ export const EVENT_TYPES = [
   { key: 'cultural', label: 'Cultural' },
 ]
 
-export const events = [
+import { fromApi } from '../api/contentStore'
+
+const DEMO_EVENTS = [
   {
     id: 'e-001',
     slug: 'colours-of-mithila',
@@ -116,6 +118,9 @@ export const events = [
     cta: 'enquire',
   },
 ]
+
+// Live events (GET /api/events, managed in Admin → Exhibitions & Events); demo list is the fallback.
+export const events = fromApi('events', DEMO_EVENTS)
 
 export const eventTypeLabel = (key) =>
   ({ exhibition: 'Exhibition', workshop: 'Workshop', fair: 'Art Fair', competition: 'Competition', cultural: 'Cultural Event' })[key] ?? key

@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
 import { formatDate } from '../../../data/stories'
+import { useSection } from '../../../context/useSiteContent'
 
 /**
  * Simple story card: cover, kind · length, title, short excerpt, artist + date.
  * Video stories get a small play badge on the cover.
  */
 export default function StoryCard({ story, className = '' }) {
+  const t = useSection('page-stories-story-card')
   const url = `/stories/${story.slug}`
   return (
     <article className={`sl-card group ${className}`}>
@@ -24,7 +26,7 @@ export default function StoryCard({ story, className = '' }) {
                 <path d="M0 0l8 5-8 5z" />
               </svg>
             </span>
-            Film
+            {t('text01', "Film")}
           </span>
         )}
       </Link>

@@ -8,9 +8,11 @@ import paintingImg from '../../assets/home/painting.jpg'
 import singingImg from '../../assets/home/singhing.jpg'
 import krishnaArtImg from '../../assets/home/krishna-art-painting.jpg'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
+import { useSection } from '../../context/useSiteContent'
+import { fromApi } from '../../api/contentStore'
 
 // Card order matching reference: 01 Nritya, 02 Mitti, 03 Sangeet, 04 Chitrakala
-const craftCards = [
+const DEMO_CARDS = [
   {
     id: '01',
     category: 'DANCE',
@@ -55,9 +57,14 @@ const craftCards = [
   },
 ]
 
+// Live cards: Admin → Homepage Management → Homepage Crafts (GET /api/homepage/crafts)
+const craftCards = fromApi('homeCrafts', DEMO_CARDS, (c, i) => ({ ...c, id: String(i + 1).padStart(2, '0') }), { keepFallbackWhenEmpty: true })
 const craftCount = String(craftCards.length).padStart(2, '0')
+const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
+const craftCountWord = NUMBER_WORDS[craftCards.length] ?? String(craftCards.length)
 
 export default function FourKisse() {
+  const t = useSection('home-four-kisse')
   const sectionRef = useRef(null)
   const trackRef = useRef(null)
 
@@ -225,7 +232,7 @@ export default function FourKisse() {
           <div className="fk-fade flex items-center gap-4 mb-6 sm:mb-8">
             <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
             <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-              The Crafts
+              {t('text01', "The Crafts")}
             </span>
             <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">
               — {craftCount}
@@ -236,12 +243,12 @@ export default function FourKisse() {
           <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[3.25rem] sm:text-7xl md:text-[clamp(3.75rem,5.6vw,6rem)]">
             <span className="block overflow-hidden pb-[0.08em]">
               <span className="fk-line block">
-                Six <span className="italic font-medium text-[#904528]">kisse,</span>
+                {craftCountWord} <span className="italic font-medium text-[#904528]">{t('text02', "kisse,")}</span>
               </span>
             </span>
             <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
               <span className="fk-line block">
-                one <span className="italic">soul</span>
+                {t('text03', "one ")}<span className="italic">{t('text04', "soul")}</span>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
@@ -249,14 +256,14 @@ export default function FourKisse() {
 
           {/* Subtitle */}
           <p className="fk-fade mt-6 sm:mt-8 max-w-[22rem] text-[#6B615B] text-sm sm:text-base md:text-[1.05rem] leading-relaxed font-master-body">
-            Walk through the studios, stages and courtyards where every art form is born.
+            {t('text05', "Walk through the studios, stages and courtyards where every art form is born.")}
           </p>
 
           {/* Scroll cue (desktop) / swipe cue (mobile) */}
           <div className="fk-fade mt-8 sm:mt-10 flex items-center gap-3 text-[#221C19]">
             <span className="font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase">
-              <span className="hidden md:inline">Scroll to explore</span>
-              <span className="md:hidden">Swipe to explore</span>
+              <span className="hidden md:inline">{t('text06', "Scroll to explore")}</span>
+              <span className="md:hidden">{t('text07', "Swipe to explore")}</span>
             </span>
             <span className="fk-cue-arrow flex items-center text-[#904528]">
               <span className="w-8 h-px bg-current" />

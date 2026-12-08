@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
+import { useSection } from '../../../../context/useSiteContent'
 
 const START_ID = 'story-start'
 
@@ -90,6 +91,7 @@ function Block({ block, first, n }) {
  * three-photo "studio" strip. A thin terracotta bar along the top shows reading progress.
  */
 export default function StoryArticle({ story }) {
+  const cms = useSection('page-stories-story-article')
   const sectionRef = useRef(null)
   const bodyRef = useRef(null)
   const [progress, setProgress] = useState(0)
@@ -168,7 +170,7 @@ export default function StoryArticle({ story }) {
         {/* ============ Side panel ============ */}
         <aside className="hidden lg:block lg:col-span-3">
           <div className="sa-side sticky top-32 space-y-10">
-            <nav aria-label="In this story">
+            <nav aria-label={cms('text01', "In this story")}>
               <p className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#8C7F76]">In this story</p>
               <ol className="mt-4 relative border-l border-[#221C19]/12">
                 {chapters.map((c, i) => {
@@ -189,7 +191,7 @@ export default function StoryArticle({ story }) {
                   )
                 })}
               </ol>
-              <p className="mt-4 pl-5 text-[12px] text-[#ADA29A]">{Math.round(progress * 100)}% read</p>
+              <p className="mt-4 pl-5 text-[12px] text-[#ADA29A]">{Math.round(progress * 100)}{cms('text02', "% read")}</p>
             </nav>
 
             {artist && (
@@ -200,7 +202,7 @@ export default function StoryArticle({ story }) {
                 <span className="leading-tight min-w-0">
                   <span className="block font-master-heading text-[1.1rem] text-[#1C1613] group-hover:text-[#904528] transition-colors truncate">{artist.name}</span>
                   <span className="mt-1 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#904528]">
-                    View profile <Arrow />
+                    {cms('text03', "View profile ")}<Arrow />
                   </span>
                 </span>
               </Link>

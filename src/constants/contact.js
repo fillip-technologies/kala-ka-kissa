@@ -1,5 +1,6 @@
+import { fromSite } from '../api/contentStore'
 // ⚠️ PLACEHOLDER CONTACT DETAILS — replace with the client's real details before launch.
-export const CONTACT = {
+const DEMO_CONTACT = {
   email: 'hello@kalakakissa.com',
   phone: '+91 98765 43210',
   phoneHref: '+919876543210',
@@ -25,3 +26,6 @@ export const ENQUIRY_TOPICS = [
   'Collaboration',
   'Something else',
 ]
+
+// Admin-editable (site section "contact-content") — demo values above are the fallback
+export const CONTACT = fromSite('contact-content', 'CONTACT', DEMO_CONTACT)

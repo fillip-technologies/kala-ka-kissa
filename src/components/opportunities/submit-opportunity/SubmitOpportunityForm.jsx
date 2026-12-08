@@ -8,14 +8,18 @@ import { DISCIPLINES, OPPORTUNITY_TYPES, coverFor, daysLeft } from '../../../dat
 import { APPLY_VIA, FORM_STEPS, MODES } from '../../../data/submitOpportunity'
 import { OpportunityCard } from '../artist-opportunities'
 import DisciplineIcon from '../DisciplineIcon'
+import { submitOpportunity } from '../../../api/forms'
+import { useSection } from '../../../context/useSiteContent'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const PHONE_RE = /^[+\d][\d\s-]{7,15}$/
 const URL_RE = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i
 const MAX_DESC = 220
 
-// Placeholder reference number until the API returns a real submission id
-const makeReference = () => `KKK-OPP-${Math.floor(10000 + Math.random() * 90000)}`
+// Backend needs full URLs: "instagram.com/me" → "https://instagram.com/me"
+const withScheme = (url) => (!url.trim() || /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`)
+const COVER_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const MAX_COVER_BYTES = 8 * 1024 * 1024
 
 const isoDate = (d) => {
   const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
@@ -28,6 +32,8 @@ function validateStep(step, v, now) {
   if (step === 0) {
     if (!v.type) e.type = 'Choose what kind of opportunity this is.'
     if (v.title.trim().length < 6) e.title = 'Please add a clear title (at least 6 characters).'
+    if (v.coverFile && !COVER_TYPES.includes(v.coverFile.type)) e.cover = 'Use a JPEG, PNG or WebP image.'
+    else if (v.coverFile && v.coverFile.size > MAX_COVER_BYTES) e.cover = 'The image is larger than 8 MB.'
     if (!v.disciplines.length) e.disciplines = 'Pick at least one art form.'
     if (v.description.trim().length < 30) e.description = 'Please write a short description (at least 30 characters).'
   }
@@ -213,9 +219,10 @@ function FormPart({ index, id, title, hint, done, children }) {
  * sits above four part cards (Basics → Details → Date & place → About you) whose questions are rows:
  * question on the left, answer on the right —
  * then a "Review & send" card with the real OpportunityCard exactly as artists will see it.
- * ⚠️ No backend yet: submit is simulated and returns a reference number (status: pending review).
+ * Sends to POST /api/opportunity-submissions → Admin → Opportunity Submissions (pending review).
  */
 export default function SubmitOpportunityForm() {
+  const cms = useSection('page-submit-opportunity-submit-opportunity-form')
   const sectionRef = useRef(null)
   const formRef = useRef(null)
   const { user } = useAuth()
@@ -234,6 +241,7 @@ export default function SubmitOpportunityForm() {
     applyLink: '',
     cover: '',
     coverName: '',
+    coverFile: null,
     deadline: '',
     mode: 'On-site',
     location: '',
@@ -250,6 +258,7 @@ export default function SubmitOpportunityForm() {
   const [tried, setTried] = useState(false)
   const [status, setStatus] = useState('idle') // idle | sending | sent
   const [reference, setReference] = useState('')
+  const [serverError, setServerError] = useState('')
 
   const partErrors = FORM_STEPS.map((_, i) => validateStep(i, v, now))
   const errors = Object.assign({}, ...partErrors)
@@ -278,10 +287,24 @@ export default function SubmitOpportunityForm() {
       return
     }
     setStatus('sending')
-    // TODO: send to the API (Submission { kind: 'opportunity', status: 'pending' }) once the backend exists.
-    await new Promise((r) => setTimeout(r, 1200))
-    setReference(makeReference())
-    setStatus('sent')
+    setServerError('')
+    try {
+      const result = await submitOpportunity(
+        {
+          ...v,
+          applyLink: v.applyVia === 'external' ? withScheme(v.applyLink) : '',
+          website: withScheme(v.website),
+          location: v.mode === 'Online' ? 'Online' : v.location,
+        },
+        v.coverFile
+      )
+      setReference(result.reference || '')
+      setStatus('sent')
+    } catch (error) {
+      setServerError(error.message)
+      setStatus('idle')
+      return
+    }
     requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
 
@@ -289,6 +312,7 @@ export default function SubmitOpportunityForm() {
     setV(blank())
     setTried(false)
     setStatus('idle')
+    setServerError('')
     setActive(0)
     requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
@@ -369,16 +393,16 @@ export default function SubmitOpportunityForm() {
           <div>
             <div className="sf-fade flex items-center gap-4 mb-6">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">Your listing</span>
-              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">— about five minutes</span>
+              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{cms('text01', "Your listing")}</span>
+              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">{cms('text02', "— about five minutes")}</span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="sf-line block">Tell us about</span>
+                <span className="sf-line block">{cms('text03', "Tell us about")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="sf-line block">
-                  your <span className="italic font-medium text-[#904528]">call</span>
+                  {cms('text04', "your ")}<span className="italic font-medium text-[#904528]">{cms('text05', "call")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -451,7 +475,7 @@ export default function SubmitOpportunityForm() {
                 <div className="hidden lg:flex items-center gap-3 pl-5 border-l border-[#EDE6DA] w-[250px] xl:w-[290px] shrink-0 min-w-0">
                   <img src={coverFor(preview)} alt="" className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-white" />
                   <div className="min-w-0">
-                    <p className="text-[9.5px] font-bold tracking-[0.18em] uppercase text-[#904528] truncate">Preview · {OPPORTUNITY_TYPES[v.type]}</p>
+                    <p className="text-[9.5px] font-bold tracking-[0.18em] uppercase text-[#904528] truncate">{cms('text06', "Preview · ")}{OPPORTUNITY_TYPES[v.type]}</p>
                     <p className="font-master-heading text-[14.5px] leading-tight text-[#1C1613] truncate">{preview.title}</p>
                   </div>
                 </div>
@@ -488,11 +512,11 @@ export default function SubmitOpportunityForm() {
                   <Tick size={34} />
                 </span>
                 <h3 className="mt-7 font-master-heading text-[2.2rem] sm:text-5xl leading-tight text-[#1C1613]">
-                  Sent for review<span className="text-[#D48D3B]">.</span>
+                  {cms('text07', "Sent for review")}<span className="text-[#D48D3B]">.</span>
                 </h3>
                 <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#5C534D]">
-                  Thank you! Our team will check <span className="font-semibold text-[#221C19]">{v.title.trim()}</span> within 48 hours and write to{' '}
-                  <span className="font-semibold text-[#221C19]">{v.email.trim()}</span> once it&apos;s live.
+                  {cms('text08', "Thank you! Our team will check ")}<span className="font-semibold text-[#221C19]">{v.title.trim()}</span>{cms('text09', " within 48 hours and write to")}{' '}
+                  <span className="font-semibold text-[#221C19]">{v.email.trim()}</span>{cms('text10', " once it's live.")}
                 </p>
                 <p className="mt-5 px-4 py-2 rounded-xl bg-[#F5EFE6] font-master-heading text-xl tracking-wide text-[#904528]">{reference}</p>
 
@@ -507,14 +531,14 @@ export default function SubmitOpportunityForm() {
 
                 <div className="mt-10 flex flex-col sm:flex-row items-center gap-x-7 gap-y-4">
                   <Link to="/opportunities" className="inline-flex items-center h-12 px-7 rounded-full bg-[#221C19] text-white text-[13px] font-semibold hover:bg-[#904528] transition-colors">
-                    See live opportunities
+                    {cms('text11', "See live opportunities")}
                   </Link>
                   <button
                     type="button"
                     onClick={reset}
                     className="text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] cursor-pointer"
                   >
-                    List another opportunity
+                    {cms('text12', "List another opportunity")}
                   </button>
                 </div>
               </div>
@@ -626,7 +650,7 @@ export default function SubmitOpportunityForm() {
                     {v.applyVia === 'external' && (
                       <div className="mt-4">
                         <label htmlFor="so-link" className="sr-only">
-                          Application link
+                          {cms('text13', "Application link")}
                         </label>
                         <input
                           id="so-link"
@@ -642,7 +666,7 @@ export default function SubmitOpportunityForm() {
                     )}
                   </Question>
 
-                  <Question n={4} label="Add a cover image" optional htmlFor="so-cover" hint="No image? We'll use one for your art form.">
+                  <Question n={4} label="Add a cover image" optional htmlFor="so-cover" hint="No image? We'll use one for your art form." error={err('cover')}>
                     <label
                       htmlFor="so-cover"
                       className="group/up flex items-center gap-4 p-3 pr-5 rounded-2xl border-[1.5px] border-dashed border-[#D4C7B6] bg-[#FBF7F1] cursor-pointer hover:border-[#904528]/60 hover:bg-white transition-colors"
@@ -658,19 +682,19 @@ export default function SubmitOpportunityForm() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14.5px] font-semibold text-[#221C19] truncate">{v.coverName || 'Upload a poster or photo'}</span>
-                        <span className="block text-[12px] text-[#8C7F76]">JPG or PNG · landscape works best</span>
+                        <span className="block text-[12px] text-[#8C7F76]">{cms('text14', "JPG or PNG · landscape works best")}</span>
                       </span>
                       <span className="shrink-0 text-[12.5px] font-semibold text-[#904528]">{v.cover ? 'Change' : 'Browse'}</span>
                     </label>
                     <input
                       id="so-cover"
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       className="sr-only"
                       onChange={(e) => {
                         const f = e.target.files?.[0]
                         if (!f) return
-                        setV((p) => ({ ...p, cover: URL.createObjectURL(f), coverName: f.name }))
+                        setV((p) => ({ ...p, cover: URL.createObjectURL(f), coverName: f.name, coverFile: f }))
                       }}
                     />
                   </Question>
@@ -712,7 +736,7 @@ export default function SubmitOpportunityForm() {
                       {v.mode !== 'Online' && (
                         <div className="flex-1 min-w-0">
                           <label htmlFor="so-location" className="sr-only">
-                            City
+                            {cms('text15', "City")}
                           </label>
                           <input
                             id="so-location"
@@ -779,7 +803,7 @@ export default function SubmitOpportunityForm() {
                       style={{ backgroundImage: 'radial-gradient(rgba(144,69,40,0.35) 1px, transparent 1px)', backgroundSize: '22px 22px' }}
                       aria-hidden="true"
                     />
-                    <p className="relative text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#904528]">How artists will see it</p>
+                    <p className="relative text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#904528]">{cms('text16', "How artists will see it")}</p>
                     <div className="relative mt-6 max-w-[330px] mx-auto">
                       <div className="sf-bob animate-[sf-bob_7s_ease-in-out_infinite] pointer-events-none select-none drop-shadow-[0_26px_34px_rgba(60,30,15,0.25)]" inert>
                         <OpportunityCard opp={preview} />
@@ -793,11 +817,11 @@ export default function SubmitOpportunityForm() {
                         05
                       </span>
                       <h3 className="pb-1 font-master-heading text-[1.6rem] sm:text-[1.9rem] leading-none text-[#1C1613]">
-                        Review &amp; send<span className="text-[#D48D3B]">.</span>
+                        {cms('text17', "Review & send")}<span className="text-[#D48D3B]">.</span>
                       </h3>
                     </div>
                     <p className="mt-4 text-[14px] leading-relaxed text-[#5C534D]">
-                      Check the preview — this is exactly what artists will see. Our team reviews every listing within 48 hours before it goes live.
+                      {cms('text18', "Check the preview — this is exactly what artists will see. Our team reviews every listing within 48 hours before it goes live.")}
                     </p>
 
                     <ul className="mt-6 space-y-2.5">
@@ -823,13 +847,19 @@ export default function SubmitOpportunityForm() {
                         className="mt-1 w-4 h-4 accent-[#904528] shrink-0"
                       />
                       <span className={`text-[13px] leading-relaxed ${err('consent') ? 'text-[#B4362F]' : 'text-[#5C534D]'}`}>
-                        The details are correct, it&apos;s free for artists to apply, and Kala Ka Kissa may review and edit the listing before publishing.
+                        {cms('text19', "The details are correct, it's free for artists to apply, and Kala Ka Kissa may review and edit the listing before publishing.")}
                       </span>
                     </label>
 
+                    {serverError && (
+                      <p role="alert" className="mt-4 rounded-xl border border-[#B4362F]/30 bg-[#FDF3F1] px-4 py-3 text-[13px] text-[#B4362F]">
+                        {serverError}
+                      </p>
+                    )}
+
                     {tried && errorCount > 0 && (
                       <p role="alert" className="mt-4 rounded-xl bg-[#FDF3F1] px-4 py-3 text-[13px] text-[#B4362F]">
-                        {errorCount === 1 ? 'One thing still needs your attention' : `${errorCount} things still need your attention`} — they&apos;re marked in red above.
+                        {errorCount === 1 ? 'One thing still needs your attention' : `${errorCount} things still need your attention`}{cms('text20', " — they're marked in red above.")}
                       </p>
                     )}
 
@@ -847,9 +877,9 @@ export default function SubmitOpportunityForm() {
                       {!user && (
                         <p className="text-[12.5px] text-[#8C7F76]">
                           <Link to="/login" state={{ from: '/opportunities/submit' }} className="font-semibold text-[#904528] underline underline-offset-4">
-                            Log in
+                            {cms('text21', "Log in")}
                           </Link>{' '}
-                          to track its status.
+                          {cms('text22', "to track its status.")}
                         </p>
                       )}
                     </div>

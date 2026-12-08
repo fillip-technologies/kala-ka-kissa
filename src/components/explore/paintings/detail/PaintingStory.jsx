@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import { canvasTextureStyle } from '../../../../constants/canvasTexture'
+import { useSection } from '../../../../context/useSiteContent'
 
 const initials = (name) =>
   name
@@ -16,6 +17,7 @@ const initials = (name) =>
  * Left: a large close-up crop of the painting. Right: artist card + the story.
  */
 export default function PaintingStory({ art }) {
+  const t = useSection('page-paintings-painting-story')
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -54,18 +56,18 @@ export default function PaintingStory({ art }) {
           <div className="ps-fade flex items-center gap-4 mb-6">
             <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
             <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-              The Artist
-              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— the kissa behind it</span>
+              {t('text01', "The Artist")}
+              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{t('text02', "— the kissa behind it")}</span>
             </span>
           </div>
 
           <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.5rem] sm:text-6xl lg:text-[3.8rem]">
             <span className="block overflow-hidden pb-[0.08em]">
-              <span className="ps-line block">Made by hand,</span>
+              <span className="ps-line block">{t('text03', "Made by hand,")}</span>
             </span>
             <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
               <span className="ps-line block">
-                not by <span className="italic font-medium text-[#904528]">machine</span>
+                {t('text04', "not by ")}<span className="italic font-medium text-[#904528]">{t('text05', "machine")}</span>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
@@ -78,7 +80,7 @@ export default function PaintingStory({ art }) {
             <span>
               <span className="block font-master-heading text-xl text-[#1C1613]">{art.artist.name}</span>
               <span className="block text-[13px] text-[#6B615B]">
-                {art.category} artist · {art.artist.location}
+                {art.category}{t('text06', " artist · ")}{art.artist.location}
               </span>
             </span>
           </div>
@@ -90,7 +92,7 @@ export default function PaintingStory({ art }) {
               to={`/paintings?style=${encodeURIComponent(art.category)}#collection`}
               className="group inline-flex items-center gap-3 h-12 px-6 rounded-full bg-[#221C19] text-white text-[13px] font-semibold hover:bg-[#904528] transition-colors"
             >
-              More {art.category} paintings
+              {t('text07', "More ")}{art.category}{t('text08', " paintings")}
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-hover:translate-x-1">
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
@@ -99,7 +101,7 @@ export default function PaintingStory({ art }) {
               to="/enquire?topic=Commission%20a%20piece#enquiry-form"
               className="text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors"
             >
-              Commission {art.artist.name.split(' ')[0]}
+              {t('text09', "Commission ")}{art.artist.name.split(' ')[0]}
             </Link>
           </div>
         </div>

@@ -1,0 +1,95 @@
+import { websitePages } from './pageRegistry.js';
+
+// Admin sidebar structure.
+//   { label, url, icon }          → a single link
+//   { key, label, icon, items }   → a dropdown group; items are [label, url]
+// `superadmin: true` hides the entry (or group) from vendor accounts.
+export const sidebarMenu = [
+  { label: 'Dashboard', url: '/', icon: 'home' },
+  { label: 'Enquiries', url: '/site/inbox/enquiries', icon: 'mail', superadmin: true },
+  {
+    key: 'orders',
+    label: 'Orders & Sales',
+    icon: 'cart',
+    items: [
+      ['Orders & history', '/commerce/orders'],
+      ['Payment history', '/commerce/payments'],
+      ['Reports & accounting', '/commerce/reports'],
+      ['GST & commission preview', '/commerce/preview'],
+      ['Audit history', '/commerce/history'],
+    ],
+  },
+  {
+    key: 'products',
+    label: 'Products',
+    icon: 'box',
+    items: [
+      ['Paintings', '/art_products'],
+      ['Painting categories', '/art_category'],
+      ['Craft products', '/craft_products'],
+      ['Craft categories', '/craft_categories'],
+      ['Inventory', '/commerce/inventory'],
+    ],
+  },
+  {
+    key: 'artists',
+    label: 'Artists',
+    icon: 'brush',
+    items: [
+      ['Artist profiles', '/artist_profiles'],
+      ['Stories of artists', '/artist_stories'],
+    ],
+  },
+  {
+    key: 'opportunities',
+    label: 'Opportunities',
+    icon: 'star',
+    superadmin: true,
+    items: [
+      ['Artist opportunities', '/site/opportunities'],
+      ['Submissions', '/site/inbox/submissions'],
+      ['Applications', '/site/inbox/applications'],
+    ],
+  },
+  {
+    key: 'content',
+    label: 'Events & News',
+    icon: 'calendar',
+    superadmin: true,
+    items: [
+      ['Exhibitions & events', '/site/events'],
+      ['Street podcasts', '/site/podcasts'],
+      ['Art news', '/site/news'],
+    ],
+  },
+  {
+    key: 'homepage',
+    label: 'Homepage',
+    icon: 'image',
+    superadmin: true,
+    items: [
+      ['Banners', '/content/banners'],
+      ['Craft strip', '/content/crafts'],
+      ['Sections & navbar', '/site/sections'],
+    ],
+  },
+  {
+    key: 'pages',
+    label: 'Website Pages',
+    icon: 'pages',
+    superadmin: true,
+    items: websitePages.map((page) => [page.label, `/pages/${page.key}`]),
+  },
+  {
+    key: 'settings',
+    label: 'Settings & Users',
+    icon: 'gear',
+    superadmin: true,
+    items: [
+      ['User approval', '/users'],
+      ['Commerce settings', '/commerce/settings'],
+      ['Media library', '/media'],
+      ['My Page (code example)', '/my-page'],
+    ],
+  },
+];

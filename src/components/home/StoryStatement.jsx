@@ -2,8 +2,10 @@ import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
+import { useSection } from '../../context/useSiteContent'
 
 export default function StoryStatement() {
+  const t = useSection('home-story-statement')
   const sectionRef = useRef(null)
   const textContainerRef = useRef(null)
 
@@ -75,7 +77,7 @@ export default function StoryStatement() {
           ref={textContainerRef}
           className="font-master-heading font-medium text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-[5.5rem] 2xl:text-[6.25rem] leading-[1.14] sm:leading-[1.08] tracking-tight"
         >
-          {statementWords.map((item, idx) => (
+          {t('statementWords', statementWords).map((item, idx) => (
             <span
               key={idx}
               className="statement-word inline-block will-change-[color,opacity]"

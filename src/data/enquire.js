@@ -5,9 +5,10 @@ import dance from '../assets/home/dance.jpg'
 import music from '../assets/home/music.jpg'
 import pottery from '../assets/home/pottery.jpg'
 import singing from '../assets/home/singhing.jpg'
+import { fromSite } from '../api/contentStore'
 
 // Hero collage (three arched frames)
-export const ENQUIRE_HERO_IMAGES = [
+const DEMO_ENQUIRE_HERO_IMAGES = [
   { src: krishna, alt: 'A hand-painted Krishna artwork in rich colours' },
   { src: pottery, alt: 'A potter shaping clay on the wheel' },
   { src: dance, alt: 'A classical dancer mid-performance' },
@@ -15,7 +16,7 @@ export const ENQUIRE_HERO_IMAGES = [
 
 // "What can we help with?" cards. `topic` must match a value in ENQUIRY_TOPICS
 // (src/constants/contact.js) — clicking a card preselects it in the form.
-export const ENQUIRE_PATHS = [
+const DEMO_ENQUIRE_PATHS = [
   {
     topic: 'Buying artwork',
     title: 'Buy an artwork',
@@ -46,9 +47,9 @@ export const ENQUIRE_PATHS = [
   },
 ]
 
-export const ENQUIRE_FAQ_IMAGE = { src: singing, alt: 'A singer performing with eyes closed' }
+const DEMO_ENQUIRE_FAQ_IMAGE = { src: singing, alt: 'A singer performing with eyes closed' }
 
-export const ENQUIRE_FAQS = [
+const DEMO_ENQUIRE_FAQS = [
   {
     q: 'How soon will I hear back?',
     a: 'Within 1–2 working days. Commission and collaboration enquiries may take a little longer while we speak with the artist.',
@@ -70,3 +71,9 @@ export const ENQUIRE_FAQS = [
     a: 'For general questions, yes. To submit your work or list an opportunity, use the Submit section so our team can review it properly.',
   },
 ]
+
+// Admin-editable (site section "enquire-content") — demo values above are the fallback
+export const ENQUIRE_HERO_IMAGES = fromSite('enquire-content', 'ENQUIRE_HERO_IMAGES', DEMO_ENQUIRE_HERO_IMAGES)
+export const ENQUIRE_PATHS = fromSite('enquire-content', 'ENQUIRE_PATHS', DEMO_ENQUIRE_PATHS)
+export const ENQUIRE_FAQ_IMAGE = fromSite('enquire-content', 'ENQUIRE_FAQ_IMAGE', DEMO_ENQUIRE_FAQ_IMAGE)
+export const ENQUIRE_FAQS = fromSite('enquire-content', 'ENQUIRE_FAQS', DEMO_ENQUIRE_FAQS)

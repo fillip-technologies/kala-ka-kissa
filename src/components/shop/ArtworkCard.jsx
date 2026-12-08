@@ -21,7 +21,7 @@ const CheckIcon = () => (
  * Used on the homepage Bazaar section. Links to /paintings/:slug or /crafts/:slug.
  */
 export default function ArtworkCard({ artwork, className = '' }) {
-  const { addItem, isInCart } = useCart()
+  const { addItem, isInCart, buyNow } = useCart()
   const navigate = useNavigate()
   const [justAdded, setJustAdded] = useState(false)
   const timerRef = useRef(null)
@@ -47,8 +47,8 @@ export default function ArtworkCard({ artwork, className = '' }) {
 
   const handleBuyNow = () => {
     if (soldOut) return
-    if (!inCart) addItem(artwork.id, artwork.stock)
-    navigate('/cart')
+    if (!inCart) buyNow(artwork.id, 1, artwork.stock)
+    navigate('/checkout')
   }
 
   // Badge priority: Sold out → Last piece → Original

@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../../../context/useCart'
 import { formatPrice } from '../../../data/artworks'
+import { useSection } from '../../../context/useSiteContent'
 
 /**
  * Simple craft product card: photo, name, maker, price and Add to cart.
  * Badge: Sold out → Only N left (≤3) → New.
  */
 export default function CraftCard({ product }) {
+  const t = useSection('page-crafts-craft-card')
   const { addItem, isInCart } = useCart()
   const [added, setAdded] = useState(false)
   const timer = useRef(null)
@@ -54,7 +56,7 @@ export default function CraftCard({ product }) {
             {product.title}
           </Link>
         </h3>
-        <p className="mt-1 text-[12.5px] text-[#8C7F76] truncate">by {product.maker.name}</p>
+        <p className="mt-1 text-[12.5px] text-[#8C7F76] truncate">{t('text01', "by ")}{product.maker.name}</p>
 
         <div className="mt-3 flex items-center justify-between gap-3">
           <span className={`text-[15px] font-semibold ${soldOut ? 'text-[#9E948D] line-through' : 'text-[#221C19]'}`}>{formatPrice(product.price)}</span>
@@ -72,8 +74,8 @@ export default function CraftCard({ product }) {
           >
             {soldOut ? 'Sold out' : added ? 'Added ✓' : inCart ? 'In cart' : (
               <>
-                <span className="sm:hidden">Add</span>
-                <span className="hidden sm:inline">Add to cart</span>
+                <span className="sm:hidden">{t('text02', "Add")}</span>
+                <span className="hidden sm:inline">{t('text03', "Add to cart")}</span>
               </>
             )}
           </button>

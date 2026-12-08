@@ -1,14 +1,17 @@
-// ⚠️ PLACEHOLDER content for the Paintings shop page — swap for real artworks/images later.
-// Hero frames reuse the painting entries from `artworks.js` so titles/prices stay in one place.
+// Paintings shop data. The list comes from the backend (GET /api/paintings, managed in
+// Admin → Art Products); the demo entries below are only a fallback if the API is unreachable.
 import { artworks } from './artworks'
+import { fromApi, fromSite } from '../api/contentStore'
 
 const paintings = artworks.filter((a) => a.type === 'painting')
-const pick = (i) => paintings[i % paintings.length]
+// Hero frames use the live paintings (demo ones if there are none yet); defined lazily below PAINTINGS.
+const pick = (i) => HERO_POOL[i % HERO_POOL.length]
 
 // Salon-wall layout for the hero (desktop). left/right/top are % of the wall,
 // `w` is the frame width in vw (clamped in the component), `depth` drives mouse parallax.
 // `xlOnly` frames are hidden below 1280px so they never crowd the headline.
-export const PAINTINGS_HERO_FRAMES = [
+const HERO_POOL_SIZE = 4 // frames cycle through the first few paintings
+const buildHeroFrames = () => [
   { art: pick(0), pos: { left: '3%', top: '8%' }, w: 15, ratio: '4 / 5', rot: -2.5, frame: 'wood', depth: 1.2, light: true },
   { art: pick(1), pos: { left: '18%', top: '34%' }, w: 9, ratio: '1 / 1', rot: 2, frame: 'gold', depth: 0.6, xlOnly: true },
   { art: pick(2), pos: { left: '5%', top: '62%' }, w: 18, ratio: '5 / 4', rot: 1.2, frame: 'black', depth: 0.9 },
@@ -17,8 +20,8 @@ export const PAINTINGS_HERO_FRAMES = [
   { art: pick(0), pos: { right: '3%', top: '56%' }, w: 15, ratio: '3 / 4', rot: -1.5, frame: 'wood', depth: 1 },
 ]
 
-// Style chips under the headline — will become the category filter on this page.
-export const PAINTING_STYLES = ['Madhubani', 'Pichwai', 'Gond', 'Warli', 'Kalamkari', 'Miniature', 'Folk Art', 'Contemporary']
+// Style chips / category filter: the known styles first, plus any new category added in admin.
+const KNOWN_STYLES = ['Madhubani', 'Pichwai', 'Gond', 'Warli', 'Kalamkari', 'Miniature', 'Folk Art', 'Contemporary']
 
 export const PAINTINGS_STATS = [
   { value: '120+', label: 'Original paintings' },
@@ -47,11 +50,21 @@ const EXTRA_PAINTINGS = [
 // Frame shapes cycle so the masonry wall has varied heights
 const RATIOS = ['4 / 5', '1 / 1', '3 / 4', '5 / 4', '4 / 5', '3 / 4']
 
-export const PAINTINGS = [...paintings, ...EXTRA_PAINTINGS].map((p, i) => ({
+const DEMO_PAINTINGS = [...paintings, ...EXTRA_PAINTINGS].map((p, i) => ({
   year: 2025,
   ...p,
   ratio: RATIOS[i % RATIOS.length],
 }))
+
+export const PAINTINGS = fromApi('paintings', DEMO_PAINTINGS, (p, i) => ({ ...p, ratio: p.ratio || RATIOS[i % RATIOS.length] }))
+
+const HERO_POOL = (PAINTINGS.length ? PAINTINGS : DEMO_PAINTINGS).slice(0, HERO_POOL_SIZE)
+export const PAINTINGS_HERO_FRAMES = buildHeroFrames()
+
+export const PAINTING_STYLES = [
+  ...KNOWN_STYLES,
+  ...[...new Set(PAINTINGS.map((p) => p.category).filter(Boolean))].filter((c) => !KNOWN_STYLES.includes(c)),
+]
 
 export const PAINTING_SORTS = [
   { key: 'featured', label: 'Featured' },
@@ -75,13 +88,13 @@ const STYLE_NOTES = {
   Contemporary: 'A contemporary take on Indian themes — rooted in tradition, painted with a modern hand and palette.',
 }
 
-export const PAINTING_SHIPPING = [
+const DEMO_PAINTING_SHIPPING = [
   'Ships in 3–5 working days, rolled in a tube or crated if framed.',
   'Free insured shipping across India. International shipping on request.',
   '7-day easy returns if the painting arrives damaged or not as described.',
 ]
 
-export const PAINTING_CARE = [
+const DEMO_PAINTING_CARE = [
   'Hang away from direct sunlight and damp walls.',
   'Dust lightly with a soft, dry brush — never use water or cleaners.',
   'Frame behind glass or acrylic for natural-pigment and paper works.',
@@ -99,8 +112,8 @@ export const getPaintingBySlug = (slug) => {
       p.story ??
       `${p.artist.name} learned to paint by watching elders at home, and has spent years refining the craft. Each piece takes weeks of patient work — this one is signed on the back and comes with a certificate of authenticity.`,
     framed: p.framed ?? p.price > 20000,
-    // Image views: full painting, a close-up crop, and the room preview
-    views: [
+    // Image views: from the backend when present, otherwise full painting, close-ups and room preview
+    views: Array.isArray(p.views) && p.views.length ? p.views : [
       { type: 'image', label: 'Full view', position: p.imagePosition, zoom: 1 },
       { type: 'image', label: 'Close-up', position: '45% 40%', zoom: 1.9 },
       { type: 'image', label: 'Detail', position: '70% 75%', zoom: 2.4 },
@@ -130,3 +143,6 @@ export const parseSize = (size) => {
   return m ? { w: Number(m[1]), h: Number(m[2]) } : { w: 24, h: 30 }
 }
 
+// Admin-editable (site section "paintings-content") — demo values above are the fallback
+export const PAINTING_SHIPPING = fromSite('paintings-content', 'PAINTING_SHIPPING', DEMO_PAINTING_SHIPPING)
+export const PAINTING_CARE = fromSite('paintings-content', 'PAINTING_CARE', DEMO_PAINTING_CARE)

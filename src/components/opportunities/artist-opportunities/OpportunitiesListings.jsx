@@ -4,6 +4,7 @@ import { gsap } from '../../../animations'
 import { canvasTextureStyle } from '../../../constants/canvasTexture'
 import { DISCIPLINES, OPPORTUNITY_TYPES, daysLeft, opportunities } from '../../../data/opportunities'
 import OpportunityCard from './OpportunityCard'
+import { useSection } from '../../../context/useSiteContent'
 
 const ALL = 'all'
 const DEADLINES = [
@@ -48,6 +49,7 @@ function Select({ label, value, onChange, children }) {
  * Image-led cards, 3 per row on desktop.
  */
 export default function OpportunitiesListings() {
+  const t = useSection('page-opportunities-opportunities-listings')
   const sectionRef = useRef(null)
   const [now] = useState(() => Date.now())
   const [discipline, setDiscipline] = useState(ALL)
@@ -124,24 +126,24 @@ export default function OpportunitiesListings() {
             <div className="ol-fade flex items-center gap-4 mb-6">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                All opportunities
-                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {openCount} open</span>
+                {t('text01', "All opportunities")}
+                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {openCount}{t('text02', " open")}</span>
               </span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="ol-line block">Find your</span>
+                <span className="ol-line block">{t('text03', "Find your")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
                 <span className="ol-line block">
-                  next <span className="italic font-medium text-[#904528]">role</span>
+                  {t('text04', "next ")}<span className="italic font-medium text-[#904528]">{t('text05', "role")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h2>
           </div>
           <p className="ol-fade lg:col-span-5 lg:pb-3 max-w-md text-[15px] leading-relaxed text-[#5C534D]">
-            Every listing is checked by our team before it goes live. Filter by your art form, the kind of call and how soon it closes.
+            {t('text06', "Every listing is checked by our team before it goes live. Filter by your art form, the kind of call and how soon it closes.")}
           </p>
         </div>
 
@@ -171,7 +173,7 @@ export default function OpportunitiesListings() {
 
           <div className="flex flex-col lg:flex-row lg:items-center gap-3 pt-4 border-t border-[#221C19]/10">
             <label className="relative lg:w-72">
-              <span className="sr-only">Search opportunities</span>
+              <span className="sr-only">{t('text07', "Search opportunities")}</span>
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8C7F76]">
                 <SearchIcon />
               </span>
@@ -186,7 +188,7 @@ export default function OpportunitiesListings() {
 
             <div className="flex flex-wrap items-center gap-2">
               <Select label="Type" value={type} onChange={setType}>
-                <option value={ALL}>All types</option>
+                <option value={ALL}>{t('text08', "All types")}</option>
                 {Object.entries(OPPORTUNITY_TYPES).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
@@ -194,7 +196,7 @@ export default function OpportunitiesListings() {
                 ))}
               </Select>
               <Select label="Format" value={mode} onChange={setMode}>
-                <option value={ALL}>Any format</option>
+                <option value={ALL}>{t('text09', "Any format")}</option>
                 {MODES.map((m) => (
                   <option key={m} value={m}>
                     {m}
@@ -222,11 +224,11 @@ export default function OpportunitiesListings() {
               <label className="inline-flex items-center gap-2.5 cursor-pointer select-none whitespace-nowrap text-[13px] text-[#4F4640]">
                 <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} className="peer sr-only" />
                 <span className="relative w-9 h-5 rounded-full bg-[#DCD1C2] transition-colors peer-checked:bg-[#904528] peer-focus-visible:ring-4 peer-focus-visible:ring-[#904528]/15 after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4" />
-                Show closed
+                {t('text10', "Show closed")}
               </label>
               <Select label="Sort" value={sort} onChange={setSort}>
-                <option value="soonest">Closing soonest</option>
-                <option value="latest">Latest deadline</option>
+                <option value="soonest">{t('text11', "Closing soonest")}</option>
+                <option value="latest">{t('text12', "Latest deadline")}</option>
               </Select>
             </div>
           </div>
@@ -235,11 +237,11 @@ export default function OpportunitiesListings() {
         {/* Result line */}
         <div className="mt-6 flex items-center justify-between gap-3 text-[13px] text-[#6B615B]" aria-live="polite">
           <p>
-            Showing <span className="font-semibold text-[#221C19]">{results.length}</span> {results.length === 1 ? 'opportunity' : 'opportunities'}
+            {t('text13', "Showing ")}<span className="font-semibold text-[#221C19]">{results.length}</span> {results.length === 1 ? 'opportunity' : 'opportunities'}
           </p>
           {isFiltered && (
             <button type="button" onClick={clearAll} className="font-semibold text-[#904528] underline underline-offset-4 cursor-pointer">
-              Clear filters
+              {t('text14', "Clear filters")}
             </button>
           )}
         </div>
@@ -256,15 +258,15 @@ export default function OpportunitiesListings() {
         ) : (
           <div className="py-20 text-center">
             <h3 className="font-master-heading text-3xl text-[#1C1613]">
-              No calls match right now<span className="text-[#D48D3B]">.</span>
+              {t('text15', "No calls match right now")}<span className="text-[#D48D3B]">.</span>
             </h3>
-            <p className="mt-2 text-[14px] text-[#6B615B]">New opportunities are added every week — try another art form or a wider deadline.</p>
+            <p className="mt-2 text-[14px] text-[#6B615B]">{t('text16', "New opportunities are added every week — try another art form or a wider deadline.")}</p>
             <button
               type="button"
               onClick={clearAll}
               className="mt-6 inline-flex items-center h-11 px-6 rounded-full bg-[#221C19] text-white text-[13px] font-semibold hover:bg-[#904528] transition-colors cursor-pointer"
             >
-              Clear filters
+              {t('text17', "Clear filters")}
             </button>
           </div>
         )}

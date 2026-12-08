@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
 import { canvasTextureStyle } from '../../../constants/canvasTexture'
 import { CRAFT_CATEGORIES, CRAFTS_HERO_IMAGE, CRAFTS_STATS } from '../../../data/crafts'
+import { useSection } from '../../../context/useSiteContent'
 
 const formatFrom = (n) => `from ₹${n.toLocaleString('en-IN')}`
 
@@ -49,6 +50,7 @@ function PriceTag({ cat, className = '', style }) {
  * hanging around it; tags drop in, sway gently and straighten on hover.
  */
 export default function CraftsHero({ isReady = true }) {
+  const t = useSection('page-crafts-crafts-hero')
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -85,25 +87,25 @@ export default function CraftsHero({ isReady = true }) {
           <div className="flex items-center gap-3 mb-5 sm:mb-7">
             <span className="ch-eyebrow-line block w-10 sm:w-14 h-px bg-[#904528]" />
             <span className="ch-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
-              Shop
-              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— handmade crafts</span>
+              {t('text01', "Shop")}
+              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{t('text02', "— handmade crafts")}</span>
             </span>
           </div>
 
           <h1 className="font-master-heading font-semibold tracking-tight text-[#1C1613] leading-[1.02] text-[2.75rem] sm:text-6xl xl:text-[5.25rem]">
             <span className="block overflow-hidden pb-2">
-              <span className="ch-line inline-block">Made by hand,</span>
+              <span className="ch-line inline-block">{t('text03', "Made by hand,")}</span>
             </span>
             <span className="block overflow-hidden pb-2 pl-[8%] sm:pl-[12%]">
               <span className="ch-line inline-block">
-                made to <em className="italic font-bold text-[#904528]">keep</em>
+                {t('text04', "made to ")}<em className="italic font-bold text-[#904528]">{t('text05', "keep")}</em>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h1>
 
           <p className="ch-copy mt-6 max-w-md text-[15px] sm:text-base leading-relaxed text-[#5C534D]">
-            Pottery, weaves, wooden toys, brass and jewellery — made in small batches by craftspeople across India and sent straight from their workshops to your home.
+            {t('text06', "Pottery, weaves, wooden toys, brass and jewellery — made in small batches by craftspeople across India and sent straight from their workshops to your home.")}
           </p>
 
           <div className="ch-copy mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -111,7 +113,7 @@ export default function CraftsHero({ isReady = true }) {
               href="#products"
               className="group inline-flex items-center gap-3 h-12 px-7 rounded-full bg-[#904528] text-white text-[13px] font-semibold tracking-wide shadow-[0_14px_28px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] transition-colors"
             >
-              Shop crafts
+              {t('text07', "Shop crafts")}
               <span className="transition-transform duration-300 group-hover:translate-x-1">
                 <Arrow />
               </span>
@@ -120,7 +122,7 @@ export default function CraftsHero({ isReady = true }) {
               to="/artists"
               className="text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors"
             >
-              Meet the makers
+              {t('text08', "Meet the makers")}
             </Link>
           </div>
 
@@ -147,7 +149,8 @@ export default function CraftsHero({ isReady = true }) {
 
             {/* Tags around the photo (desktop) */}
             <ul className="hidden lg:block" aria-label="Shop by craft">
-              {CRAFT_CATEGORIES.map((c) => (
+              {/* Only categories with a designed position float around the image; admin-added ones show in the list below */}
+              {CRAFT_CATEGORIES.filter((c) => c.pos).map((c) => (
                 <PriceTag key={c.key} cat={c} className="absolute z-10" style={c.pos} />
               ))}
             </ul>

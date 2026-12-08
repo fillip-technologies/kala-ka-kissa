@@ -2,8 +2,10 @@ import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import logoImg from '../../assets/logo.png'
+import { useSection } from '../../context/useSiteContent'
 
 export default function MarqueeStrips() {
+  const t = useSection('home-marquee-strips')
   const containerRef = useRef(null)
   const track1Ref = useRef(null)
   const track2Ref = useRef(null)
@@ -35,8 +37,10 @@ export default function MarqueeStrips() {
   ]
 
   // Triple arrays for seamless infinite ribbon loop
-  const row1Items = [...englishCrafts, ...englishCrafts, ...englishCrafts]
-  const row2Items = [...hindiCrafts, ...hindiCrafts, ...hindiCrafts]
+  const english = t('englishCrafts', englishCrafts)
+  const hindi = t('hindiCrafts', hindiCrafts)
+  const row1Items = [...english, ...english, ...english]
+  const row2Items = [...hindi, ...hindi, ...hindi]
 
   useGSAP(
     () => {

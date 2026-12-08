@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import StoryCard from '../StoryCard'
+import { useSection } from '../../../../context/useSiteContent'
 
 const Arrow = ({ size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -14,6 +15,7 @@ const Arrow = ({ size = 14 }) => (
  * Story article — end of page: a big "Next story" banner, then three more stories.
  */
 export default function StoryMore({ next, related }) {
+  const t = useSection('page-stories-story-more')
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -36,7 +38,7 @@ export default function StoryMore({ next, related }) {
           <span className="md:col-span-7 block">
             <span className="flex items-center gap-4">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">Next story</span>
+              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{t('text01', "Next story")}</span>
             </span>
             <span className="mt-5 block font-master-heading text-[2.3rem] sm:text-5xl lg:text-[3.6rem] leading-[1.02] tracking-[-0.02em] text-[#1C1613] group-hover:text-[#904528] transition-colors">
               {next.title}
@@ -55,11 +57,11 @@ export default function StoryMore({ next, related }) {
         {/* ============ More stories ============ */}
         <div className="mt-24 sm:mt-28 flex flex-wrap items-end justify-between gap-6">
           <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[1] text-[2.3rem] sm:text-5xl">
-            More <span className="italic font-medium text-[#904528]">kisse</span>
+            {t('text02', "More ")}<span className="italic font-medium text-[#904528]">{t('text03', "kisse")}</span>
             <span className="text-[#D48D3B]">.</span>
           </h2>
           <Link to="/stories#all-stories" className="group inline-flex items-center gap-3 text-[11px] font-semibold tracking-[0.24em] uppercase text-[#221C19] hover:text-[#904528] transition-colors">
-            All stories
+            {t('text04', "All stories")}
             <span className="grid place-items-center w-9 h-9 rounded-full border border-[#221C19]/20 transition-all group-hover:bg-[#904528] group-hover:border-[#904528] group-hover:text-white">
               <Arrow />
             </span>

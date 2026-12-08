@@ -5,6 +5,7 @@ import { useAuth } from '../../context/useAuth'
 import potteryImg from '../../assets/home/pottery.jpg'
 import musicImg from '../../assets/home/music.jpg'
 import singingImg from '../../assets/home/singhing.jpg'
+import { useSection } from '../../context/useSiteContent'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const IMAGES = [{ src: musicImg }, { src: potteryImg }, { src: singingImg }]
@@ -41,6 +42,7 @@ function validate(v) {
  * so the right tools can be shown later. Returns to location.state.from afterwards.
  */
 export default function SignupPage() {
+  const t = useSection('page-signup-signup-page')
   const { isLoggedIn, signUp } = useAuth()
   const location = useLocation()
   const from = location.state?.from || '/'
@@ -50,6 +52,7 @@ export default function SignupPage() {
   const [submitted, setSubmitted] = useState(false)
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [pendingMessage, setPendingMessage] = useState('')
 
   if (isLoggedIn) return <Navigate to={from} replace />
 
@@ -68,7 +71,12 @@ export default function SignupPage() {
     if (Object.keys(errs).length) return
     setBusy(true)
     try {
-      await signUp(v)
+      const result = await signUp(v)
+      // Artists/organisers need admin approval before they can log in.
+      if (result.pending) {
+        setPendingMessage(result.message)
+        setBusy(false)
+      }
     } catch (err) {
       setFormError(err.message || 'Something went wrong. Please try again.')
       setBusy(false)
@@ -89,10 +97,24 @@ export default function SignupPage() {
       points={['Save paintings', 'Faster checkout', 'Sell your work']}
       images={IMAGES}
     >
+      {pendingMessage ? (
+        <div role="status">
+          <h2 className="font-master-heading text-3xl text-[#1C1613]">
+            Account created<span className="text-[#D48D3B]">.</span>
+          </h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#6B615B]">
+            {pendingMessage} You can log in as{' '}
+            <span className="font-semibold text-[#221C19]">{v.email.trim()}</span> once your account is approved.
+          </p>
+          <Link to="/login" state={{ from }} className="mt-8 inline-block text-[14px] font-semibold text-[#904528] hover:underline underline-offset-4">
+            {t('text01', 'Go to login')} →
+          </Link>
+        </div>
+      ) : (
       <form onSubmit={submit} noValidate className="space-y-8">
         {/* Role */}
         <fieldset className="au-in">
-          <legend className="mb-3 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#6B615B]">I&apos;m joining as</legend>
+          <legend className="mb-3 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#6B615B]">{t('text02', "I'm joining as")}</legend>
           <div className="flex flex-wrap gap-2">
             {ROLES.map((r) => {
               const active = v.role === r.key
@@ -161,8 +183,8 @@ export default function SignupPage() {
           <label className="flex items-start gap-2.5 text-[13.5px] leading-relaxed text-[#4F4640] cursor-pointer select-none">
             <input type="checkbox" checked={v.agree} onChange={(e) => set('agree', e.target.checked)} className="mt-1 w-4 h-4 accent-[#904528]" aria-invalid={!!errors.agree} />
             <span>
-              I agree to the <span className="font-semibold text-[#221C19] underline underline-offset-4">Terms</span> and{' '}
-              <span className="font-semibold text-[#221C19] underline underline-offset-4">Privacy Policy</span>.
+              {t('text03', "I agree to the ")}<span className="font-semibold text-[#221C19] underline underline-offset-4">{t('text04', "Terms")}</span>{t('text05', " and")}{' '}
+              <span className="font-semibold text-[#221C19] underline underline-offset-4">{t('text06', "Privacy Policy")}</span>.
             </span>
           </label>
           {errors.agree && (
@@ -176,7 +198,7 @@ export default function SignupPage() {
           <p role="alert" className="text-[13.5px] text-[#B4362F]">
             {formError}{' '}
             <Link to="/login" state={{ from }} className="font-semibold underline underline-offset-4">
-              Log in
+              {t('text07', "Log in")}
             </Link>
           </p>
         )}
@@ -195,13 +217,14 @@ export default function SignupPage() {
             )}
           </button>
           <p className="mt-6 text-center text-[14px] text-[#6B615B]">
-            Already have an account?{' '}
+            {t('text08', "Already have an account?")}{' '}
             <Link to="/login" state={{ from }} className="font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528]">
-              Log in
+              {t('text09', "Log in")}
             </Link>
           </p>
         </div>
       </form>
+      )}
     </AuthLayout>
   )
 }

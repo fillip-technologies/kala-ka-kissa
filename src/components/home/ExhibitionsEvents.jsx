@@ -5,6 +5,7 @@ import { gsap } from '../../animations'
 import EventCard, { DateBadge, PinIcon, ClockIcon } from '../events/EventCard'
 import { events, dateParts, dateRange, eventTypeLabel } from '../../data/events'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
+import { useSection } from '../../context/useSiteContent'
 
 /** Live countdown parts until an ISO date (local midnight). */
 function useCountdown(iso) {
@@ -33,6 +34,7 @@ const pad = (n) => String(n).padStart(2, '0')
  * Featured next event (with live countdown) + three upcoming event cards.
  */
 export default function ExhibitionsEvents() {
+  const t = useSection('home-exhibitions-events')
   const sectionRef = useRef(null)
 
   const upcoming = [...events].sort((a, b) => a.startDate.localeCompare(b.startDate))
@@ -84,18 +86,18 @@ export default function ExhibitionsEvents() {
             <div className="ev-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                Exhibitions & Events
+                {t('text01', "Exhibitions & Events")}
               </span>
-              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">— what&apos;s on</span>
+              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">{t('text02', "— what's on")}</span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[3rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="ev-line block">Every kissa is better</span>
+                <span className="ev-line block">{t('text03', "Every kissa is better")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="ev-line block">
-                  told <span className="italic font-medium text-[#904528]">in person</span>
+                  {t('text04', "told ")}<span className="italic font-medium text-[#904528]">{t('text05', "in person")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -104,13 +106,13 @@ export default function ExhibitionsEvents() {
 
           <div className="ev-fade flex flex-col items-start lg:items-end gap-5 lg:pb-3">
             <p className="max-w-xs lg:text-right font-master-body text-sm sm:text-[15px] leading-relaxed text-[#5C534D]">
-              Exhibitions, workshops, art fairs and performances — where the kisse leave the screen.
+              {t('text06', "Exhibitions, workshops, art fairs and performances — where the kisse leave the screen.")}
             </p>
             <Link
               to="/events"
               className="group/link inline-flex items-center gap-3 font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#221C19]"
             >
-              Full calendar
+              {t('text07', "Full calendar")}
               <span className="flex items-center text-[#904528] transition-transform duration-300 group-hover/link:translate-x-1.5">
                 <span className="w-8 h-px bg-current" />
                 <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true">
@@ -134,7 +136,7 @@ export default function ExhibitionsEvents() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
             <span className="absolute top-5 left-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#904528] font-master-body text-[10px] font-bold tracking-[0.22em] uppercase text-white">
               <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-              Next up
+              {t('text08', "Next up")}
             </span>
             <DateBadge iso={featured.startDate} className="absolute left-5 bottom-5 w-[84px] h-[88px]" />
           </Link>
@@ -212,7 +214,7 @@ export default function ExhibitionsEvents() {
         <div className="mt-16 sm:mt-20">
           <div className="flex items-center gap-6 mb-8 sm:mb-10">
             <h3 className="font-master-heading text-3xl sm:text-4xl text-[#1C1613] shrink-0">
-              Also <span className="italic text-[#904528]">coming up</span>
+              {t('text09', "Also ")}<span className="italic text-[#904528]">{t('text10', "coming up")}</span>
             </h3>
             <span className="h-px flex-1 bg-[#221C19]/15" />
           </div>

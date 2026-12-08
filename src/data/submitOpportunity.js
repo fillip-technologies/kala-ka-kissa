@@ -5,10 +5,11 @@ import danceImg from '../assets/home/dance.jpg'
 import singingImg from '../assets/home/singhing.jpg'
 import krishnaArtImg from '../assets/home/krishna-art-painting.jpg'
 import potteryImg from '../assets/home/pottery.jpg'
+import { fromSite } from '../api/contentStore'
 
 // Hero: artists orbiting the centre — "your call reaches all of them".
 // `shape`: 'arch' (tall, rounded top) or 'circle'.
-export const ORBIT_ARTISTS = [
+const DEMO_ORBIT_ARTISTS = [
   { label: 'Painters', image: paintingImg, size: 118, shape: 'arch' },
   { label: 'Musicians', image: musicImg, size: 100, shape: 'circle' },
   { label: 'Dancers', image: danceImg, size: 124, shape: 'arch' },
@@ -22,7 +23,7 @@ export const ORBIT_ARTISTS = [
 ]
 
 // Hero: rotating "just applied" notification
-export const RECENT_APPLICANTS = [
+const DEMO_RECENT_APPLICANTS = [
   { name: 'Ritika', art: 'Kathak dancer', city: 'Lucknow', image: danceImg },
   { name: 'Arjun', art: 'Folk singer', city: 'Jodhpur', image: musicImg },
   { name: 'Meera', art: 'Madhubani painter', city: 'Darbhanga', image: krishnaArtImg },
@@ -55,7 +56,7 @@ export const STEP_TIPS = [
 ]
 
 // "Calls that found their artists" — past listings and how they went (⚠️ placeholder stories & numbers)
-export const SUCCESS_STORIES = [
+const DEMO_SUCCESS_STORIES = [
   {
     type: 'Performance',
     title: 'Kathak Performance Showcase',
@@ -95,9 +96,15 @@ export const SUCCESS_STORIES = [
   },
 ]
 
-export const ORGANISER_STATS = [
+const DEMO_ORGANISER_STATS = [
   { value: 1200, suffix: '+', label: 'Artists applied last season' },
   { value: 86, label: 'Opportunities listed' },
   { value: 24, label: 'Cities & towns reached' },
   { value: 48, suffix: ' hrs', label: 'Average review time' },
 ]
+
+// Admin-editable (site section "submit-opportunity-content") — demo values above are the fallback
+export const ORBIT_ARTISTS = fromSite('submit-opportunity-content', 'ORBIT_ARTISTS', DEMO_ORBIT_ARTISTS)
+export const RECENT_APPLICANTS = fromSite('submit-opportunity-content', 'RECENT_APPLICANTS', DEMO_RECENT_APPLICANTS)
+export const SUCCESS_STORIES = fromSite('submit-opportunity-content', 'SUCCESS_STORIES', DEMO_SUCCESS_STORIES)
+export const ORGANISER_STATS = fromSite('submit-opportunity-content', 'ORGANISER_STATS', DEMO_ORGANISER_STATS)

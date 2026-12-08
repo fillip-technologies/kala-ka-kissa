@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../../../context/useCart'
 import { formatPrice } from '../../../data/artworks'
+import { useSection } from '../../../context/useSiteContent'
 
 const CartIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -20,7 +21,8 @@ const CheckIcon = () => (
  * with a museum-label caption underneath. Hover (or touch) reveals Add to cart / Buy now.
  */
 export default function PaintingCard({ art }) {
-  const { addItem, isInCart } = useCart()
+  const t = useSection('page-paintings-painting-card')
+  const { addItem, isInCart, buyNow } = useCart()
   const navigate = useNavigate()
   const [justAdded, setJustAdded] = useState(false)
   const timerRef = useRef(null)
@@ -39,8 +41,8 @@ export default function PaintingCard({ art }) {
   }
   const handleBuy = () => {
     if (soldOut) return
-    if (!inCart) addItem(art.id, art.stock)
-    navigate('/cart')
+    if (!inCart) buyNow(art.id, 1, art.stock)
+    navigate('/checkout')
   }
 
   let badge = null
@@ -83,7 +85,7 @@ export default function PaintingCard({ art }) {
                 onClick={handleBuy}
                 className="flex-1 h-10 rounded-full bg-[#904528] text-white text-xs font-semibold hover:bg-[#7b381e] transition-colors cursor-pointer"
               >
-                Buy now
+                {t('text01', "Buy now")}
               </button>
             </div>
           )}

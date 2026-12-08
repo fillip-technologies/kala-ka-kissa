@@ -5,6 +5,7 @@ import { gsap } from '../../animations'
 import { artists } from '../../data/artists'
 import { stories } from '../../data/stories'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
+import { useSection } from '../../context/useSiteContent'
 
 const ArrowIcon = ({ size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -29,6 +30,7 @@ const LineArrow = () => (
  * Each row = one artist profile + their latest story.
  */
 export default function ArtistSpotlight() {
+  const t = useSection('home-artist-spotlight')
   const sectionRef = useRef(null)
 
   // Pair each artist with their latest story. Featured artist first.
@@ -80,20 +82,20 @@ export default function ArtistSpotlight() {
             <div className="sp-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                Stories of Artists
+                {t('text01', "Stories of Artists")}
               </span>
               <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">
-                — {String(entries.length).padStart(2, '0')} voices
+                — {String(entries.length).padStart(2, '0')}{t('text02', " voices")}
               </span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[3rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="sp-line block">Behind every work,</span>
+                <span className="sp-line block">{t('text03', "Behind every work,")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="sp-line block">
-                  a <span className="italic font-medium text-[#904528]">life</span>
+                  a <span className="italic font-medium text-[#904528]">{t('text04', "life")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -102,13 +104,13 @@ export default function ArtistSpotlight() {
 
           <div className="sp-fade flex flex-col items-start lg:items-end gap-5 lg:pb-3">
             <p className="max-w-xs lg:text-right font-master-body text-sm sm:text-[15px] leading-relaxed text-[#5C534D]">
-              Interviews, journeys and the quiet struggles behind the art — told by the artists themselves.
+              {t('text05', "Interviews, journeys and the quiet struggles behind the art — told by the artists themselves.")}
             </p>
             <Link
               to="/stories"
               className="group/link inline-flex items-center gap-3 font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#221C19]"
             >
-              All stories
+              {t('text06', "All stories")}
               <LineArrow />
             </Link>
           </div>
@@ -173,7 +175,7 @@ export default function ArtistSpotlight() {
 
                       {artist.featured && (
                         <span className="hidden sm:inline-flex shrink-0 items-center px-3 py-1 rounded-full bg-[#904528] text-white font-master-body text-[9px] font-bold tracking-[0.2em] uppercase">
-                          Artist of the month
+                          {t('text07', "Artist of the month")}
                         </span>
                       )}
 
@@ -236,7 +238,7 @@ export default function ArtistSpotlight() {
                               to={`/artists/${artist.slug}`}
                               className="group/link inline-flex items-center gap-3 font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#221C19]"
                             >
-                              View profile
+                              {t('text08', "View profile")}
                               <LineArrow />
                             </Link>
                           </div>
@@ -308,7 +310,7 @@ export default function ArtistSpotlight() {
                     <path id="sp-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
                   </defs>
                   <text fill="currentColor" fontSize="9.5" letterSpacing="3.2" fontWeight="600" fontFamily="'Plus Jakarta Sans', sans-serif">
-                    <textPath href="#sp-circle">ARTIST OF THE MONTH · KALA KA KISSA ·</textPath>
+                    <textPath href="#sp-circle">{t('text09', "ARTIST OF THE MONTH · KALA KA KISSA ·")}</textPath>
                   </text>
                 </svg>
                 <span className="font-master-heading italic text-3xl">

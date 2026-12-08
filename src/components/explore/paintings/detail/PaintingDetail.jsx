@@ -5,6 +5,7 @@ import { gsap } from '../../../../animations'
 import { useCart } from '../../../../context/useCart'
 import { formatPrice } from '../../../../data/artworks'
 import { PAINTING_CARE, PAINTING_SHIPPING, parseSize } from '../../../../data/paintings'
+import { useSection } from '../../../../context/useSiteContent'
 
 const WALL = '#F3EEE6'
 
@@ -126,9 +127,10 @@ function Accordion({ items }) {
  * Right: title → artist → price → availability → buttons → details → description → shipping/care.
  */
 export default function PaintingDetail({ art }) {
+  const t = useSection('page-paintings-painting-detail')
   const sectionRef = useRef(null)
   const navigate = useNavigate()
-  const { addItem, isInCart } = useCart()
+  const { addItem, isInCart, buyNow } = useCart()
   const [viewIdx, setViewIdx] = useState(0)
   const [wished, setWished] = useState(false)
   const [justAdded, setJustAdded] = useState(false)
@@ -148,8 +150,8 @@ export default function PaintingDetail({ art }) {
   }
   const handleBuy = () => {
     if (soldOut) return
-    if (!inCart) addItem(art.id, art.stock)
-    navigate('/cart')
+    if (!inCart) buyNow(art.id, 1, art.stock)
+    navigate('/checkout')
   }
 
   useGSAP(
@@ -219,9 +221,9 @@ export default function PaintingDetail({ art }) {
         {/* ================= Info ================= */}
         <div className="lg:col-span-5">
           <nav aria-label="Breadcrumb" className="pd-in text-[12px] text-[#8C7F76]">
-            <Link to="/" className="hover:text-[#904528]">Home</Link>
+            <Link to="/" className="hover:text-[#904528]">{t('text01', "Home")}</Link>
             <span className="mx-2">/</span>
-            <Link to="/paintings" className="hover:text-[#904528]">Paintings</Link>
+            <Link to="/paintings" className="hover:text-[#904528]">{t('text02', "Paintings")}</Link>
             <span className="mx-2">/</span>
             <Link to={`/paintings?style=${encodeURIComponent(art.category)}#collection`} className="hover:text-[#904528]">{art.category}</Link>
           </nav>
@@ -230,12 +232,12 @@ export default function PaintingDetail({ art }) {
             {art.title}
           </h1>
           <p className="pd-in mt-3 text-[15px] text-[#5C534D]">
-            by <span className="font-semibold text-[#221C19]">{art.artist.name}</span>, {art.artist.location}
+            {t('text03', "by ")}<span className="font-semibold text-[#221C19]">{art.artist.name}</span>, {art.artist.location}
           </p>
 
           <div className="pd-in mt-8">
             <p className={`text-3xl font-semibold tracking-tight ${soldOut ? 'text-[#9E948D] line-through' : 'text-[#1C1613]'}`}>{formatPrice(art.price)}</p>
-            <p className="mt-1 text-[13px] text-[#8C7F76]">Inclusive of taxes · Free shipping in India</p>
+            <p className="mt-1 text-[13px] text-[#8C7F76]">{t('text04', "Inclusive of taxes · Free shipping in India")}</p>
           </div>
 
           <p className="pd-in mt-5 flex items-center gap-2 text-[14px] text-[#221C19]">
@@ -250,7 +252,7 @@ export default function PaintingDetail({ art }) {
                 to="/enquire?topic=Commission%20a%20piece#enquiry-form"
                 className="flex items-center justify-center h-13 py-4 rounded-full bg-[#904528] text-white text-[14px] font-semibold hover:bg-[#7b381e] transition-colors"
               >
-                Ask the artist for something similar
+                {t('text05', "Ask the artist for something similar")}
               </Link>
             ) : (
               <div className="flex flex-col sm:flex-row gap-3">
@@ -259,7 +261,7 @@ export default function PaintingDetail({ art }) {
                   onClick={handleBuy}
                   className="flex-1 h-13 py-4 rounded-full bg-[#904528] text-white text-[14px] font-semibold hover:bg-[#7b381e] transition-colors cursor-pointer"
                 >
-                  Buy now
+                  {t('text06', "Buy now")}
                 </button>
                 <button
                   type="button"
@@ -283,14 +285,14 @@ export default function PaintingDetail({ art }) {
                 {wished ? 'Saved' : 'Save'}
               </button>
               <Link to="/enquire?topic=Buying%20artwork#enquiry-form" className="font-medium text-[#5C534D] underline underline-offset-4 hover:text-[#904528]">
-                Ask a question
+                {t('text07', "Ask a question")}
               </Link>
             </div>
           </div>
 
           {/* Details */}
           <div className="pd-in mt-10">
-            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">Details</h2>
+            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">{t('text08', "Details")}</h2>
             <dl className="mt-3 divide-y divide-[#E6DED2] border-y border-[#E6DED2]">
               {details.map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-6 py-3 text-[14px]">
@@ -303,7 +305,7 @@ export default function PaintingDetail({ art }) {
 
           {/* Description */}
           <div className="pd-in mt-10">
-            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">About this painting</h2>
+            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">{t('text09', "About this painting")}</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[#4F4640]">{art.description}</p>
           </div>
 
@@ -316,7 +318,7 @@ export default function PaintingDetail({ art }) {
             />
           </div>
 
-          <p className="pd-in mt-6 text-[13px] text-[#8C7F76]">Certificate of authenticity · Insured delivery · 7-day returns</p>
+          <p className="pd-in mt-6 text-[13px] text-[#8C7F76]">{t('text10', "Certificate of authenticity · Insured delivery · 7-day returns")}</p>
         </div>
       </div>
     </section>

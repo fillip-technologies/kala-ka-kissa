@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import { canvasTextureStyle } from '../../../../constants/canvasTexture'
+import { useSection } from '../../../../context/useSiteContent'
 
 const Arrow = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -16,6 +17,7 @@ const Arrow = () => (
  * name, quote, short bio, two numbers, then View profile / Commission a piece.
  */
 export default function StoryArtistBand({ story }) {
+  const t = useSection('page-stories-story-artist-band')
   const sectionRef = useRef(null)
   const { artist, artistProfile: p = {} } = story
 
@@ -64,7 +66,7 @@ export default function StoryArtistBand({ story }) {
           <div className="sab-fade flex items-center gap-4 mb-6">
             <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
             <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-              Meet the artist
+              {t('text01', "Meet the artist")}
               <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {artist.discipline}</span>
             </span>
           </div>
@@ -105,7 +107,7 @@ export default function StoryArtistBand({ story }) {
               to={`/artists/${artist.slug}`}
               className="group inline-flex items-center gap-3 h-12 px-7 rounded-full bg-[#904528] text-white text-[13px] font-semibold tracking-wide shadow-[0_14px_28px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] transition-colors"
             >
-              View {first}&apos;s profile
+              {t('text02', "View ")}{first}{t('text03', "'s profile")}
               <span className="transition-transform duration-300 group-hover:translate-x-1">
                 <Arrow />
               </span>
@@ -114,7 +116,7 @@ export default function StoryArtistBand({ story }) {
               to="/enquire?topic=Commission%20a%20piece#enquiry-form"
               className="text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors"
             >
-              Commission a piece
+              {t('text04', "Commission a piece")}
             </Link>
           </div>
         </div>

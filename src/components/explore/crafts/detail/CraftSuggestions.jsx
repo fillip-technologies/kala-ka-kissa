@@ -4,11 +4,13 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import { canvasTextureStyle } from '../../../../constants/canvasTexture'
 import CraftCard from '../CraftCard'
+import { useSection } from '../../../../context/useSiteContent'
 
 /**
  * Craft product page — "You may also like" (same category first; see getRelatedCrafts).
  */
 export default function CraftSuggestions({ product, items }) {
+  const t = useSection('page-crafts-craft-suggestions')
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -29,12 +31,12 @@ export default function CraftSuggestions({ product, items }) {
           <div>
             <div className="flex items-center gap-4 mb-5">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">You may also like</span>
+              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{t('text01', "You may also like")}</span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[1] text-[2.4rem] sm:text-5xl">
               <span className="block overflow-hidden pb-[0.08em]">
                 <span className="cs-line block">
-                  More from the <span className="italic font-medium text-[#904528]">workshop</span>
+                  {t('text02', "More from the ")}<span className="italic font-medium text-[#904528]">{t('text03', "workshop")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -44,7 +46,7 @@ export default function CraftSuggestions({ product, items }) {
             to="/crafts#products"
             className="group inline-flex items-center gap-3 text-[11px] font-semibold tracking-[0.24em] uppercase text-[#221C19] hover:text-[#904528] transition-colors"
           >
-            All crafts
+            {t('text04', "All crafts")}
             <span className="grid place-items-center w-9 h-9 rounded-full border border-[#221C19]/20 transition-all group-hover:bg-[#904528] group-hover:border-[#904528] group-hover:text-white">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />

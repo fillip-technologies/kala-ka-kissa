@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import { values } from '../../data/about'
+import { useSection } from '../../context/useSiteContent'
 
 // Back-of-card tints (light, warm brand palette)
 const BACK_TINTS = ['#F6E6DA', '#F4EDE3', '#F2EBDC', '#F3E4D6']
@@ -13,6 +14,7 @@ const BACK_TINTS = ['#F6E6DA', '#F4EDE3', '#F2EBDC', '#F3E4D6']
  * the value on its back. The first card flips once on its own as a hint.
  */
 export default function OurValues() {
+  const t = useSection('page-about-our-values')
   const sectionRef = useRef(null)
   const stageRef = useRef(null)
   const tableRef = useRef(null)
@@ -108,7 +110,7 @@ export default function OurValues() {
         aria-hidden="true"
         className="pointer-events-none select-none absolute -top-6 sm:-top-10 right-[-2vw] font-master-heading italic text-[22vw] md:text-[16vw] leading-none text-[#904528]/[0.04]"
       >
-        Vishwas
+        {t('text01', "Vishwas")}
       </span>
 
       <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
@@ -118,18 +120,18 @@ export default function OurValues() {
             <div className="ov-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                What we believe
+                {t('text02', "What we believe")}
               </span>
-              <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">— our values</span>
+              <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">{t('text03', "— our values")}</span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.55rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="ov-line block">Four promises</span>
+                <span className="ov-line block">{t('text04', "Four promises")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="ov-line block">
-                  we <span className="italic font-medium text-[#904528]">keep</span>
+                  {t('text05', "we ")}<span className="italic font-medium text-[#904528]">{t('text06', "keep")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -137,7 +139,7 @@ export default function OurValues() {
           </div>
 
           <p className="ov-fade max-w-sm text-[#6B615B] text-sm sm:text-base md:text-[1.05rem] leading-relaxed font-master-body">
-            The things we will not trade away — for any sale, any trend, or any shortcut. Turn a card to read the promise.
+            {t('text07', "The things we will not trade away — for any sale, any trend, or any shortcut. Turn a card to read the promise.")}
           </p>
         </div>
 
@@ -225,7 +227,7 @@ export default function OurValues() {
                             <img src={v.image} alt="" className="w-full h-full object-cover" style={{ objectPosition: v.position }} />
                           </span>
                           <span className="font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#904528]">
-                            Promise {v.number}
+                            {t('text08', "Promise ")}{v.number}
                           </span>
                         </div>
 
@@ -256,8 +258,8 @@ export default function OurValues() {
         {/* Hint */}
         <p className="ov-fade mt-8 sm:mt-10 flex items-center gap-3 font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#9C8F86]">
           <span className="w-8 h-px bg-[#904528]/40" />
-          <span className="hidden lg:inline">Hover a card to turn it over</span>
-          <span className="lg:hidden">Tap a card to turn it over</span>
+          <span className="hidden lg:inline">{t('text09', "Hover a card to turn it over")}</span>
+          <span className="lg:hidden">{t('text10', "Tap a card to turn it over")}</span>
         </p>
       </div>
     </section>

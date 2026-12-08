@@ -5,6 +5,7 @@ import { gsap } from '../../../../animations'
 import { useCart } from '../../../../context/useCart'
 import { formatPrice } from '../../../../data/artworks'
 import { CRAFT_SHIPPING } from '../../../../data/crafts'
+import { useSection } from '../../../../context/useSiteContent'
 
 const STAGE_BG = '#F3EEE6'
 
@@ -49,10 +50,11 @@ function Accordion({ items }) {
  * quantity + Buy now / Add to cart → made-by → details → description → shipping/care.
  */
 export default function CraftDetail({ product }) {
+  const t = useSection('page-crafts-craft-detail')
   const sectionRef = useRef(null)
   const imgRef = useRef(null)
   const navigate = useNavigate()
-  const { addItem } = useCart()
+  const { addItem, buyNow } = useCart()
   const [viewIdx, setViewIdx] = useState(0)
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
@@ -77,8 +79,8 @@ export default function CraftDetail({ product }) {
   }
   const handleBuy = () => {
     if (soldOut) return
-    addToCart()
-    navigate('/cart')
+    buyNow(product.id, qty, product.stock)
+    navigate('/checkout')
   }
 
   // Hover magnifier on the main photo
@@ -160,16 +162,16 @@ export default function CraftDetail({ product }) {
         {/* ================= Info ================= */}
         <div className="lg:col-span-5">
           <nav aria-label="Breadcrumb" className="cd-in text-[12px] text-[#8C7F76]">
-            <Link to="/" className="hover:text-[#904528]">Home</Link>
+            <Link to="/" className="hover:text-[#904528]">{t('text01', "Home")}</Link>
             <span className="mx-2">/</span>
-            <Link to="/crafts" className="hover:text-[#904528]">Crafts</Link>
+            <Link to="/crafts" className="hover:text-[#904528]">{t('text02', "Crafts")}</Link>
             <span className="mx-2">/</span>
             <Link to={`/crafts?category=${product.category}#products`} className="hover:text-[#904528]">{product.categoryLabel}</Link>
           </nav>
 
           <h1 className="cd-in mt-5 font-master-heading font-semibold text-[2.4rem] sm:text-5xl leading-[1.05] tracking-tight text-[#1C1613]">{product.title}</h1>
           <p className="cd-in mt-3 text-[15px] text-[#5C534D]">
-            by{' '}
+            {t('text03', "by")}{' '}
             <Link to={`/artists/${product.maker.slug}`} className="font-semibold text-[#221C19] hover:text-[#904528]">
               {product.maker.name}
             </Link>
@@ -178,7 +180,7 @@ export default function CraftDetail({ product }) {
 
           <div className="cd-in mt-8">
             <p className={`text-3xl font-semibold tracking-tight ${soldOut ? 'text-[#9E948D] line-through' : 'text-[#1C1613]'}`}>{formatPrice(product.price)}</p>
-            <p className="mt-1 text-[13px] text-[#8C7F76]">Inclusive of taxes · Free shipping above ₹999</p>
+            <p className="mt-1 text-[13px] text-[#8C7F76]">{t('text04', "Inclusive of taxes · Free shipping above ₹999")}</p>
           </div>
 
           <p className="cd-in mt-5 flex items-center gap-2 text-[14px] text-[#221C19]">
@@ -193,12 +195,12 @@ export default function CraftDetail({ product }) {
                 to="/enquire?topic=Buying%20artwork#enquiry-form"
                 className="flex items-center justify-center py-4 rounded-full bg-[#904528] text-white text-[14px] font-semibold hover:bg-[#7b381e] transition-colors"
               >
-                Tell me when it&apos;s back
+                {t('text05', "Tell me when it's back")}
               </Link>
             ) : (
               <>
                 <div className="flex items-center gap-4">
-                  <span className="text-[13px] font-semibold text-[#221C19]">Quantity</span>
+                  <span className="text-[13px] font-semibold text-[#221C19]">{t('text06', "Quantity")}</span>
                   <div className="inline-flex items-center h-11 rounded-full border border-[#221C19]/15">
                     <button
                       type="button"
@@ -225,7 +227,7 @@ export default function CraftDetail({ product }) {
                 </div>
                 <div className="mt-5 flex flex-col sm:flex-row gap-3">
                   <button type="button" onClick={handleBuy} className="flex-1 py-4 rounded-full bg-[#904528] text-white text-[14px] font-semibold hover:bg-[#7b381e] transition-colors cursor-pointer">
-                    Buy now
+                    {t('text07', "Buy now")}
                   </button>
                   <button
                     type="button"
@@ -256,15 +258,15 @@ export default function CraftDetail({ product }) {
             className="cd-in group mt-8 flex items-center justify-between gap-4 py-4 border-y border-[#E6DED2]"
           >
             <span>
-              <span className="block text-[11px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">Made by</span>
+              <span className="block text-[11px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">{t('text08', "Made by")}</span>
               <span className="block mt-0.5 font-master-heading text-xl text-[#1C1613] group-hover:text-[#904528] transition-colors">{product.maker.name}</span>
             </span>
-            <span className="text-[13px] font-semibold text-[#221C19] group-hover:text-[#904528]">View profile →</span>
+            <span className="text-[13px] font-semibold text-[#221C19] group-hover:text-[#904528]">{t('text09', "View profile →")}</span>
           </Link>
 
           {/* Details */}
           <div className="cd-in mt-10">
-            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">Details</h2>
+            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">{t('text10', "Details")}</h2>
             <dl className="mt-3 divide-y divide-[#E6DED2] border-y border-[#E6DED2]">
               {details.map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-6 py-3 text-[14px]">
@@ -276,7 +278,7 @@ export default function CraftDetail({ product }) {
           </div>
 
           <div className="cd-in mt-10">
-            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">About this piece</h2>
+            <h2 className="font-master-body text-[12px] font-semibold tracking-[0.2em] uppercase text-[#8C7F76]">{t('text11', "About this piece")}</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[#4F4640]">{product.description}</p>
           </div>
 
@@ -289,7 +291,7 @@ export default function CraftDetail({ product }) {
             />
           </div>
 
-          <p className="cd-in mt-6 text-[13px] text-[#8C7F76]">Handmade in India · Secure payments · 7-day returns</p>
+          <p className="cd-in mt-6 text-[13px] text-[#8C7F76]">{t('text12', "Handmade in India · Secure payments · 7-day returns")}</p>
         </div>
       </div>
     </section>

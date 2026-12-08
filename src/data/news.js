@@ -16,7 +16,9 @@ export const NEWS_CATEGORIES = {
   craft: 'Craft',
 }
 
-export const news = [
+import { fromApi } from '../api/contentStore'
+
+const DEMO_NEWS = [
   {
     id: 'n-001',
     slug: 'madhubani-artists-national-gallery-2027',
@@ -79,6 +81,9 @@ export const news = [
     readTime: '4 min read',
   },
 ]
+
+// Live articles (GET /api/news, managed in Admin → Art News); demo list is the fallback.
+export const news = fromApi('news', DEMO_NEWS)
 
 export const formatNewsDate = (iso) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })

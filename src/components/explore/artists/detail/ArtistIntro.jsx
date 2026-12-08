@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
+import { useSection } from '../../../../context/useSiteContent'
 
 const SOCIAL_ICONS = {
   instagram: (
@@ -31,6 +32,7 @@ const SOCIAL_ICONS = {
  * Commission button and social links.
  */
 export default function ArtistIntro({ artist }) {
+  const t = useSection('page-artists-artist-intro')
   const sectionRef = useRef(null)
   const first = artist.name.split(' ')[0]
 
@@ -62,9 +64,9 @@ export default function ArtistIntro({ artist }) {
         {/* Details */}
         <div className="lg:col-span-7">
           <nav aria-label="Breadcrumb" className="ai-in text-[12px] text-[#8C7F76]">
-            <Link to="/" className="hover:text-[#904528]">Home</Link>
+            <Link to="/" className="hover:text-[#904528]">{t('text01', "Home")}</Link>
             <span className="mx-2">/</span>
-            <Link to="/artists" className="hover:text-[#904528]">Artists</Link>
+            <Link to="/artists" className="hover:text-[#904528]">{t('text02', "Artists")}</Link>
             <span className="mx-2">/</span>
             <span className="text-[#221C19]">{artist.name}</span>
           </nav>
@@ -112,7 +114,7 @@ export default function ArtistIntro({ artist }) {
               to="/enquire?topic=Commission%20a%20piece#enquiry-form"
               className="group inline-flex items-center gap-3 h-12 px-7 rounded-full bg-[#904528] text-white text-[13px] font-semibold tracking-wide shadow-[0_14px_28px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] transition-colors"
             >
-              Commission {first}
+              {t('text03', "Commission ")}{first}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-hover:translate-x-1">
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
@@ -120,7 +122,7 @@ export default function ArtistIntro({ artist }) {
             {artist.commissions && (
               <span className="inline-flex items-center gap-2 text-[13px] text-[#2F7A47]">
                 <span className="w-2 h-2 rounded-full bg-[#3E9B5B]" />
-                Taking commissions
+                {t('text04', "Taking commissions")}
               </span>
             )}
             <ul className="flex items-center gap-2 sm:ml-auto">

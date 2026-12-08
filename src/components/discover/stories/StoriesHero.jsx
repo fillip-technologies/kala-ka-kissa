@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
 import { STORIES_LIST, STORIES_STATS } from '../../../data/stories'
+import { useSection } from '../../../context/useSiteContent'
 
 const BG = '#FFFDF9'
 const STACK = STORIES_LIST.slice(0, 5) // newest five stories shuffle in the hero
@@ -42,6 +43,7 @@ const slotStyle = (pos) => {
  * (pauses on hover/focus); arrows, the numbered index or a click on a back card shuffle it.
  */
 export default function StoriesHero({ isReady = true }) {
+  const cms = useSection('page-stories-stories-hero')
   const sectionRef = useRef(null)
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -91,25 +93,25 @@ export default function StoriesHero({ isReady = true }) {
           <div className="flex items-center gap-3 mb-5 sm:mb-7">
             <span className="sh-eyebrow-line block w-10 sm:w-14 h-px bg-[#904528]" />
             <span className="sh-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
-              Stories of Artists
-              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— in their words</span>
+              {cms('text01', "Stories of Artists")}
+              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{cms('text02', "— in their words")}</span>
             </span>
           </div>
 
           <h1 className="font-master-heading font-semibold tracking-tight text-[#1C1613] leading-[1.02] text-[2.75rem] sm:text-6xl lg:text-[3.8rem] xl:text-[4.6rem]">
             <span className="block overflow-hidden pb-2">
-              <span className="sh-line inline-block">Every work</span>
+              <span className="sh-line inline-block">{cms('text03', "Every work")}</span>
             </span>
             <span className="block overflow-hidden pb-2 pl-[8%] sm:pl-[12%]">
               <span className="sh-line inline-block">
-                has a <em className="italic font-bold text-[#904528]">kissa</em>
+                {cms('text04', "has a ")}<em className="italic font-bold text-[#904528]">{cms('text05', "kissa")}</em>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h1>
 
           <p className="sh-copy mt-6 max-w-md text-[15px] sm:text-base leading-relaxed text-[#6B615B]">
-            Journeys, struggles and the slow work of making — interviews, essays and short films with the artists of Kala Ka Kissa.
+            {cms('text06', "Journeys, struggles and the slow work of making — interviews, essays and short films with the artists of Kala Ka Kissa.")}
           </p>
 
           <div className="sh-copy mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -117,7 +119,7 @@ export default function StoriesHero({ isReady = true }) {
               href="#all-stories"
               className="group inline-flex items-center gap-3 h-12 px-7 rounded-full bg-[#904528] text-white text-[13px] font-semibold tracking-wide shadow-[0_14px_28px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] transition-colors"
             >
-              Start reading
+              {cms('text07', "Start reading")}
               <span className="transition-transform duration-300 group-hover:translate-x-1">
                 <Arrow />
               </span>
@@ -126,7 +128,7 @@ export default function StoriesHero({ isReady = true }) {
               to="/enquire?topic=Collaboration#enquiry-form"
               className="text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors"
             >
-              Share your story
+              {cms('text08', "Share your story")}
             </Link>
           </div>
 
@@ -208,7 +210,7 @@ export default function StoriesHero({ isReady = true }) {
 
             {/* Index + controls */}
             <div className="sh-ctrl">
-              <p className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#8C7F76]">Latest kisse</p>
+              <p className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#8C7F76]">{cms('text09', "Latest kisse")}</p>
               <ol className="mt-4 border-t border-[#221C19]/12">
                 {STACK.map((story, i) => {
                   const on = i === active

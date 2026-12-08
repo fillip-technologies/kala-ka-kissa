@@ -2,14 +2,36 @@ import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import heroImg from '../../assets/hero.png'
+import { useBanners } from '../../context/useSiteContent'
+
+// Built-in text, used until the admin banner loads (or if the backend is down).
+const FALLBACK = {
+  tagline: '— हर कलाकार का हिस्सा —',
+  title: 'kala ka',
+  accent: 'kissa',
+  subtitle: 'The story behind every creation',
+  image: heroImg,
+}
+const pick = (value, fallback) => (typeof value === 'string' && value.trim() ? value : fallback)
 
 export default function Hero({ isReady = true }) {
   const containerRef = useRef(null)
   const bgImageRef = useRef(null)
+  // Hero text comes from Admin → Homepage Management → Homepage Banners (first active banner).
+  const { banners, ready: contentReady } = useBanners()
+  const banner = banners[0] || {}
+  const hero = {
+    tagline: pick(banner.tagline, FALLBACK.tagline),
+    title: pick(banner.title, FALLBACK.title),
+    accent: pick(banner.accent, FALLBACK.accent),
+    subtitle: pick(banner.subtitle, FALLBACK.subtitle),
+    image: pick(banner.image, FALLBACK.image),
+  }
 
   useGSAP(
     () => {
-      if (!isReady) return
+      // Wait for admin content too, so the built-in title never flashes before the real one.
+      if (!isReady || !contentReady) return
 
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
 
@@ -64,7 +86,7 @@ export default function Hero({ isReady = true }) {
           '-=0.7'
         )
     },
-    { dependencies: [isReady], scope: containerRef }
+    { dependencies: [isReady, contentReady], scope: containerRef }
   )
 
   return (
@@ -77,7 +99,7 @@ export default function Hero({ isReady = true }) {
         ref={bgImageRef}
         className="absolute inset-0 w-full h-full bg-cover bg-no-repeat hero-bg-responsive pointer-events-none"
         style={{
-          backgroundImage: `url(${heroImg})`,
+          backgroundImage: `url(${hero.image})`,
           willChange: 'transform',
         }}
       />
@@ -86,29 +108,32 @@ export default function Hero({ isReady = true }) {
       <div className="absolute inset-0 bg-gradient-to-t from-[#FAF7F2] via-[#FAF7F2]/55 via-45% to-transparent md:hidden pointer-events-none" />
 
       {/* LEFT / BOTTOM SIDE: Animated Typography Block */}
-      <div className="relative z-10 flex flex-col items-start text-left max-w-xl lg:max-w-2xl pt-20 sm:pt-28 md:pt-24">
+      <div
+        className="relative z-10 flex flex-col items-start text-left max-w-xl lg:max-w-2xl pt-20 sm:pt-28 md:pt-24"
+        style={{ visibility: contentReady ? 'visible' : 'hidden' }}
+      >
         {/* Top Tagline with authentic connected Devanagari */}
         <span className="hero-tagline font-devanagari text-xs sm:text-sm md:text-base font-semibold text-[#904528] mb-1.5 sm:mb-3">
-          — हर कलाकार का हिस्सा —
+          {hero.tagline}
         </span>
 
         {/* Master Heading with Overflow Hidden Masking for smooth rise */}
         <h1 className="hero-title flex flex-col font-master-heading leading-[0.9] tracking-tight">
           <div className="overflow-hidden py-1">
             <span className="hero-line-1 inline-block text-[3.25rem] sm:text-7xl md:text-8xl lg:text-9xl font-extrabold text-[#1C1613] lowercase">
-              kala ka
+              {hero.title}
             </span>
           </div>
           <div className="overflow-hidden py-1 -mt-1 sm:-mt-2 md:-mt-3">
             <span className="hero-line-2 inline-block text-[3.25rem] sm:text-7xl md:text-8xl lg:text-9xl font-bold italic text-[#904528] lowercase">
-              kissa
+              {hero.accent}
             </span>
           </div>
         </h1>
 
         {/* Bottom Subtitle */}
         <p className="hero-subtitle mt-4 sm:mt-6 md:mt-8 font-master-body text-[10px] sm:text-xs md:text-sm font-semibold tracking-[0.22em] sm:tracking-[0.3em] uppercase text-[#6B615B]">
-          The story behind every creation
+          {hero.subtitle}
         </p>
       </div>
     </section>

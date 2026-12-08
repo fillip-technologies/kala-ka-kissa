@@ -4,6 +4,7 @@ import { gsap } from '../../../animations'
 import { canvasTextureStyle } from '../../../constants/canvasTexture'
 import { STORIES_LIST, STORY_KINDS } from '../../../data/stories'
 import StoryCard from './StoryCard'
+import { useSection } from '../../../context/useSiteContent'
 
 const ALL = 'All'
 
@@ -20,6 +21,7 @@ const SearchIcon = () => (
  * and a search line over title, excerpt and artist. Simple cards, 3 per row on desktop.
  */
 export default function StoriesListing() {
+  const t = useSection('page-stories-stories-listing')
   const sectionRef = useRef(null)
   const [kind, setKind] = useState(ALL)
   const [filmsOnly, setFilmsOnly] = useState(false)
@@ -78,24 +80,24 @@ export default function StoriesListing() {
             <div className="sl-fade flex items-center gap-4 mb-6">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                All stories
-                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {STORIES_LIST.length} kisse</span>
+                {t('text01', "All stories")}
+                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {STORIES_LIST.length}{t('text02', " kisse")}</span>
               </span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="sl-line block">Read, watch,</span>
+                <span className="sl-line block">{t('text03', "Read, watch,")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
                 <span className="sl-line block">
-                  <span className="italic font-medium text-[#904528]">listen</span>
+                  <span className="italic font-medium text-[#904528]">{t('text04', "listen")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h2>
           </div>
           <p className="sl-fade max-w-xs lg:text-right text-sm sm:text-[15px] leading-relaxed text-[#5C534D] lg:pb-3">
-            Pick a kind of story, or search for an artist or art form.
+            {t('text05', "Pick a kind of story, or search for an artist or art form.")}
           </p>
         </div>
 
@@ -117,12 +119,12 @@ export default function StoriesListing() {
                 <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true">
                   <path d="M0 0l8 5-8 5z" />
                 </svg>
-                Films only
+                {t('text06', "Films only")}
               </button>
             </li>
           </ul>
           <label className="relative lg:w-64">
-            <span className="sr-only">Search stories</span>
+            <span className="sr-only">{t('text07', "Search stories")}</span>
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8C7F76]">
               <SearchIcon />
             </span>
@@ -145,13 +147,13 @@ export default function StoriesListing() {
           </div>
         ) : (
           <div className="mt-16 py-16 text-center border-y border-[#221C19]/10">
-            <p className="font-master-heading text-2xl text-[#1C1613]">No stories match that.</p>
+            <p className="font-master-heading text-2xl text-[#1C1613]">{t('text08', "No stories match that.")}</p>
             <button
               type="button"
               onClick={reset}
               className="mt-4 text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] cursor-pointer"
             >
-              Show all stories
+              {t('text09', "Show all stories")}
             </button>
           </div>
         )}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
 import { ORBIT_ARTISTS, RECENT_APPLICANTS } from '../../../data/submitOpportunity'
+import { useSection } from '../../../context/useSiteContent'
 
 const Arrow = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -34,6 +35,7 @@ function ArtistChip({ artist, className = '', style }) {
  * A "just applied" toast cycles below the CTA. Mobile: two drifting rows of artists.
  */
 export default function SubmitOpportunityHero({ isReady = true }) {
+  const cms = useSection('page-submit-opportunity-submit-opportunity-hero')
   const sectionRef = useRef(null)
   const stageRef = useRef(null)
   const [toast, setToast] = useState(0)
@@ -157,24 +159,24 @@ export default function SubmitOpportunityHero({ isReady = true }) {
         <div className="max-w-[560px] xl:max-w-[640px] pointer-events-auto">
           <div className="sh-eyebrow flex items-center justify-center gap-3 sm:gap-4 mb-6">
             <span className="w-8 sm:w-12 h-[1.5px] bg-[#904528]" />
-            <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">For organisers</span>
+            <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{cms('text01', "For organisers")}</span>
             <span className="w-8 sm:w-12 h-[1.5px] bg-[#904528]" />
           </div>
 
           <h1 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[1] text-[2.7rem] sm:text-6xl lg:text-[3.7rem] xl:text-[4.5rem]">
             <span className="block overflow-hidden pb-[0.08em]">
-              <span className="sh-line block">Put your call</span>
+              <span className="sh-line block">{cms('text02', "Put your call")}</span>
             </span>
             <span className="block overflow-hidden pb-[0.08em]">
               <span className="sh-line block">
-                before every <span className="italic font-medium text-[#904528]">artist</span>
+                {cms('text03', "before every ")}<span className="italic font-medium text-[#904528]">{cms('text04', "artist")}</span>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h1>
 
           <p className="sh-copy mt-5 sm:mt-6 max-w-md mx-auto text-[15px] sm:text-base leading-relaxed text-[#5C534D]">
-            Exhibitions, auditions, workshops, open calls — list yours for free and it reaches painters, dancers, musicians and makers across India.
+            {cms('text05', "Exhibitions, auditions, workshops, open calls — list yours for free and it reaches painters, dancers, musicians and makers across India.")}
           </p>
 
           <div className="sh-copy mt-8 flex flex-col sm:flex-row items-center justify-center gap-x-7 gap-y-4">
@@ -182,7 +184,7 @@ export default function SubmitOpportunityHero({ isReady = true }) {
               href="#submit-form"
               className="group relative inline-flex items-center gap-3 h-14 px-8 rounded-full bg-[#904528] text-white text-sm font-semibold tracking-wide shadow-[0_18px_34px_-14px_rgba(144,69,40,0.85)] hover:bg-[#7b381e] transition-colors"
             >
-              Start your listing
+              {cms('text06', "Start your listing")}
               <span className="transition-transform duration-300 group-hover:translate-x-1">
                 <Arrow />
               </span>
@@ -191,7 +193,7 @@ export default function SubmitOpportunityHero({ isReady = true }) {
               to="/opportunities"
               className="text-sm font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors"
             >
-              See live opportunities
+              {cms('text07', "See live opportunities")}
             </Link>
           </div>
 
@@ -204,11 +206,11 @@ export default function SubmitOpportunityHero({ isReady = true }) {
               <img src={applicant.image} alt="" className="w-9 h-9 rounded-full object-cover" />
               <span className="text-left leading-tight">
                 <span className="block text-[12.5px] font-semibold text-[#221C19]">
-                  {applicant.name}, {applicant.art.toLowerCase()} from {applicant.city}
+                  {applicant.name}, {applicant.art.toLowerCase()}{cms('text08', " from ")}{applicant.city}
                 </span>
                 <span className="flex items-center gap-1.5 text-[11px] text-[#2F7A4B] font-medium">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2F7A4B]" />
-                  just applied to an open call
+                  {cms('text09', "just applied to an open call")}
                 </span>
               </span>
             </div>

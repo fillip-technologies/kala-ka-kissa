@@ -41,7 +41,9 @@ export const OPPORTUNITY_TYPES = {
   collaboration: 'Collaboration',
 }
 
-export const opportunities = [
+import { fromApi } from '../api/contentStore'
+
+const DEMO_OPPORTUNITIES = [
   {
     id: 'o-001',
     slug: 'young-painters-open-call-2026',
@@ -142,6 +144,12 @@ export const opportunities = [
   },
 ]
 
+// Live opportunities (GET /api/opportunities, managed in Admin → Artist Opportunities); demo list is the fallback.
+export const opportunities = fromApi('opportunities', DEMO_OPPORTUNITIES, (o) => ({
+  ...o,
+  disciplines: Array.isArray(o.disciplines) && o.disciplines.length ? o.disciplines : ['visual'],
+}))
+
 /** Whole days from `now` (ms) until the end of the deadline day. */
 export const daysLeft = (deadline, now) => {
   const end = new Date(`${deadline}T23:59:59`).getTime()
@@ -167,13 +175,16 @@ const TYPE_STEPS = {
 export const getOpportunityBySlug = (slug) => {
   const o = opportunities.find((x) => x.slug === slug)
   if (!o) return null
+  const type = (OPPORTUNITY_TYPES[o.type] ?? o.type ?? 'opportunity').toLowerCase()
+  const listOr = (value, fallback) => (Array.isArray(value) && value.length ? value : fallback)
   return {
     ...o,
-    about: `${o.description} Organised by ${o.organiser}, this ${OPPORTUNITY_TYPES[o.type].toLowerCase()} is ${o.mode.toLowerCase()} and based in ${o.location}. It has been checked by the Kala Ka Kissa team.`,
-    whatYouGet: [o.reward, 'A profile feature on Kala Ka Kissa', 'Feedback from the jury or organisers'].filter(Boolean),
-    whoCanApply: [o.eligibility, 'Artists based in India or of Indian origin', 'No application fee'],
-    steps: TYPE_STEPS[o.type] ?? TYPE_STEPS['open-call'],
-    keepReady: ['A short bio (2–3 lines)', 'A link to your portfolio, reel or social profile', 'One line on why this call fits you'],
+    // Backend values first; generated copy only for demo opportunities
+    about: o.about || `${o.description} Organised by ${o.organiser}, this ${type} is ${String(o.mode ?? '').toLowerCase()} and based in ${o.location}. It has been checked by the Kala Ka Kissa team.`,
+    whatYouGet: listOr(o.whatYouGet, [o.reward, 'A profile feature on Kala Ka Kissa', 'Feedback from the jury or organisers'].filter(Boolean)),
+    whoCanApply: listOr(o.whoCanApply, [o.eligibility, 'Artists based in India or of Indian origin', 'No application fee']),
+    steps: listOr(o.steps, TYPE_STEPS[o.type] ?? TYPE_STEPS['open-call']),
+    keepReady: listOr(o.keepReady, ['A short bio (2–3 lines)', 'A link to your portfolio, reel or social profile', 'One line on why this call fits you']),
   }
 }
 

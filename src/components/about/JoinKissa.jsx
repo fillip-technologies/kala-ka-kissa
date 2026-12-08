@@ -5,6 +5,7 @@ import { gsap } from '../../animations'
 import { joinPaths } from '../../data/about'
 import { CONTACT } from '../../constants/contact'
 import aboutHero from '../../assets/about/about-hero.png'
+import { useSection } from '../../context/useSiteContent'
 
 const Arrow = ({ className = '' }) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
@@ -19,6 +20,7 @@ const Arrow = ({ className = '' }) => (
  * on scroll), followed by three image cards — artist, art lover, organiser.
  */
 export default function JoinKissa() {
+  const t = useSection('page-about-join-kissa')
   const sectionRef = useRef(null)
   const wordRef = useRef(null)
 
@@ -78,15 +80,15 @@ export default function JoinKissa() {
         <div className="jk-fade flex items-center justify-center gap-4">
           <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
           <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-            Join us
+            {t('text01', "Join us")}
           </span>
-          <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">— your chapter</span>
+          <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">{t('text02', "— your chapter")}</span>
           <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
         </div>
 
         {/* Image-filled headline */}
         <h2 className="mt-6 sm:mt-8 text-center font-master-heading leading-[0.9]">
-          <span className="block jk-fade font-normal text-[#1C1613] text-3xl sm:text-5xl md:text-6xl tracking-[-0.02em]">Every artist deserves</span>
+          <span className="block jk-fade font-normal text-[#1C1613] text-3xl sm:text-5xl md:text-6xl tracking-[-0.02em]">{t('text03', "Every artist deserves")}</span>
           <span
             ref={wordRef}
             className="block mt-2 font-bold italic text-transparent bg-clip-text text-[21vw] sm:text-[19vw] lg:text-[15rem] xl:text-[17rem] pb-[0.08em] will-change-transform"
@@ -97,15 +99,15 @@ export default function JoinKissa() {
               WebkitBackgroundClip: 'text',
             }}
           >
-            a kissa
+            {t('text04', "a kissa")}
           </span>
         </h2>
 
         <p className="jk-fade mt-4 sm:mt-6 text-center font-devanagari text-base sm:text-lg font-semibold text-[#904528]">
-          आपकी कहानी, हमारा मंच
+          {t('text05', "आपकी कहानी, हमारा मंच")}
         </p>
         <p className="jk-fade mt-3 mx-auto max-w-xl text-center text-[#6B615B] text-sm sm:text-base md:text-[1.05rem] leading-relaxed font-master-body">
-          Whether you make art, love it or create stages for it — there is a chapter here with your name on it.
+          {t('text06', "Whether you make art, love it or create stages for it — there is a chapter here with your name on it.")}
         </p>
 
         {/* Three ways in */}
@@ -152,7 +154,7 @@ export default function JoinKissa() {
 
         {/* Contact line */}
         <p className="jk-fade mt-12 sm:mt-14 text-center font-master-body text-sm sm:text-base text-[#6B615B]">
-          Something else in mind? Write to us at{' '}
+          {t('text07', "Something else in mind? Write to us at")}{' '}
           <a href={`mailto:${CONTACT.email}`} className="font-semibold text-[#221C19] hover:text-[#904528]">
             {CONTACT.email}
           </a>

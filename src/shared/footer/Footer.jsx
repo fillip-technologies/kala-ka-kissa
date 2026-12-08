@@ -4,8 +4,9 @@ import { useGSAP } from '@gsap/react'
 import { gsap, ScrollTrigger } from '../../animations'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
 import logoImg from '../../assets/logo.png'
+import { fromSite } from '../../api/contentStore'
 
-const COLUMNS = [
+const DEMO_COLUMNS = [
   {
     title: 'Explore',
     links: [
@@ -34,7 +35,7 @@ const COLUMNS = [
 ]
 
 // ⚠️ Replace '#' with the client's real profile URLs.
-const SOCIALS = [
+const DEMO_SOCIALS = [
   {
     label: 'Instagram',
     href: '#',
@@ -68,7 +69,17 @@ const SOCIALS = [
   },
 ]
 
-const WORDMARK = 'Kala Ka Kissa'
+// Admin-editable (site section "footer") — the values above are the fallback
+const COLUMNS = fromSite('footer', 'columns', DEMO_COLUMNS)
+// Icons stay in code; the admin sets each network's link (matched by label)
+const SOCIALS = DEMO_SOCIALS.map((s) => {
+  const saved = fromSite('footer', 'socials', []).find((x) => x.label?.toLowerCase() === s.label.toLowerCase())
+  return saved?.href ? { ...s, href: saved.href } : s
+})
+const WORDMARK = fromSite('footer', 'wordmark', 'Kala Ka Kissa')
+const DESCRIPTION = fromSite('footer', 'description', "A home for India's artists — their work, their stories and the stages waiting for them.")
+const COPYRIGHT = fromSite('footer', 'copyright', 'Kala Ka Kissa. All rights reserved.')
+const CREDIT = fromSite('footer', 'credit', 'Fillip Technologies')
 
 export default function Footer() {
   const footerRef = useRef(null)
@@ -138,7 +149,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-5 max-w-xs font-master-body text-sm leading-relaxed text-[#5C534D]">
-              A home for India&apos;s artists — their work, their stories and the stages waiting for them.
+              {DESCRIPTION}
             </p>
 
             <div className="mt-6 flex items-center gap-2.5">
@@ -197,10 +208,10 @@ export default function Footer() {
       <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-7 border-t border-[#221C19]/12">
           <p className="font-master-body text-xs text-[#8C7F76]">
-            &copy; {new Date().getFullYear()} Kala Ka Kissa. All rights reserved.
+            &copy; {new Date().getFullYear()} {COPYRIGHT}
           </p>
           <p className="font-master-body text-xs text-[#8C7F76]">
-            Designed &amp; developed by <span className="font-semibold text-[#904528]">Fillip Technologies</span>
+            Designed &amp; developed by <span className="font-semibold text-[#904528]">{CREDIT}</span>
           </p>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import logoImg from '../../assets/logo.png'
 import { NAV_ITEMS, NAV_CTA } from './navConfig'
 import AccountMenu from './AccountMenu'
+import CartLink from './CartLink'
 import DesktopDrawer from './DesktopDrawer'
 import { useAuth } from '../../context/useAuth'
 
@@ -222,6 +223,7 @@ export default function Navbar() {
             {NAV_CTA.label}
           </Link>
 
+          <CartLink />
           <AccountMenu />
         </div>
 
@@ -326,6 +328,22 @@ export default function Navbar() {
             >
               {NAV_CTA.label}
             </Link>
+            <Link
+              to="/cart"
+              onClick={closeMobile}
+              className="block px-3 py-3 rounded-xl text-base font-semibold text-[#221C19] hover:bg-black/5 transition-colors"
+            >
+              Your bag
+            </Link>
+            {isLoggedIn && (
+              <Link
+                to="/orders"
+                onClick={closeMobile}
+                className="block px-3 py-3 rounded-xl text-base font-semibold text-[#221C19] hover:bg-black/5 transition-colors"
+              >
+                My orders
+              </Link>
+            )}
           </div>
 
           {/* Account */}

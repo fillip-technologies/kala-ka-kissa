@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import PaintingCard from '../../paintings/PaintingCard'
 import ArtistCard from '../ArtistCard'
+import { useSection } from '../../../../context/useSiteContent'
 
 const SectionHead = ({ eyebrow, title, em, link }) => (
   <div className="flex flex-wrap items-end justify-between gap-6">
@@ -36,6 +37,7 @@ const ViewAll = ({ to, children }) => (
  * Artist profile — "Works for sale" (their paintings from the shop, if any) and "More artists".
  */
 export default function ArtistMore({ artist, works, related }) {
+  const t = useSection('page-artists-artist-more')
   const sectionRef = useRef(null)
   const first = artist.name.split(' ')[0]
 
@@ -53,7 +55,7 @@ export default function ArtistMore({ artist, works, related }) {
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 space-y-24">
         {works.length > 0 && (
           <div className="am-block">
-            <SectionHead eyebrow="Works for sale" title={`Take home a`} em={first} link={<ViewAll to="/paintings#collection">All paintings</ViewAll>} />
+            <SectionHead eyebrow="Works for sale" title={`Take home a`} em={first} link={<ViewAll to="/paintings#collection">{t('text01', "All paintings")}</ViewAll>} />
             <ul className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7">
               {works.slice(0, 4).map((p) => (
                 <li key={p.id} className="am-item">
@@ -65,7 +67,7 @@ export default function ArtistMore({ artist, works, related }) {
         )}
 
         <div className="am-block">
-          <SectionHead eyebrow="More artists" title="Other hands," em="other stories" link={<ViewAll to="/artists#directory">All artists</ViewAll>} />
+          <SectionHead eyebrow="More artists" title="Other hands," em="other stories" link={<ViewAll to="/artists#directory">{t('text02', "All artists")}</ViewAll>} />
           <ul className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-x-5 sm:gap-x-7 gap-y-10">
             {related.map((a) => (
               <li key={a.id} className="am-item">

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import { news, NEWS_CATEGORIES, formatNewsDate } from '../../data/news'
+import { useSection } from '../../context/useSiteContent'
 
 const ArrowIcon = ({ size = 15 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -16,6 +17,7 @@ const ArrowIcon = ({ size = 15 }) => (
  * numbered column of the latest headlines.
  */ 
 export default function ArtNews() {
+  const t = useSection('home-art-news')
   const sectionRef = useRef(null)
   const sorted = [...news].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
   const [lead, ...rest] = sorted
@@ -72,18 +74,18 @@ export default function ArtNews() {
             <div className="an-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                Art News
+                {t('text01', "Art News")}
               </span>
-              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">— the kala chronicle</span>
+              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">{t('text02', "— the kala chronicle")}</span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[3rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="an-line block">What&apos;s moving</span>
+                <span className="an-line block">{t('text03', "What's moving")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="an-line block">
-                  the <span className="italic font-medium text-[#904528]">art world</span>
+                  {t('text04', "the ")}<span className="italic font-medium text-[#904528]">{t('text05', "art world")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -92,13 +94,13 @@ export default function ArtNews() {
 
           <div className="an-fade flex flex-col items-start lg:items-end gap-5 lg:pb-3">
             <p className="max-w-xs lg:text-right font-master-body text-sm sm:text-[15px] leading-relaxed text-[#6B615B]">
-              Announcements, exhibitions and the developments shaping Indian art and craft.
+              {t('text06', "Announcements, exhibitions and the developments shaping Indian art and craft.")}
             </p>
             <Link
               to="/news"
               className="group/link inline-flex items-center gap-3 font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#221C19]"
             >
-              All news
+              {t('text07', "All news")}
               <span className="flex items-center text-[#904528] transition-transform duration-300 group-hover/link:translate-x-1.5">
                 <span className="w-8 h-px bg-current" />
                 <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true">
@@ -113,7 +115,7 @@ export default function ArtNews() {
         <div className="an-fade an-ticker relative flex items-center mb-12 sm:mb-14 rounded-full bg-[#904528] text-white overflow-hidden h-12">
           <span className="relative z-10 shrink-0 flex items-center gap-2 h-full pl-4 pr-3 sm:pl-5 sm:pr-4 bg-[#221C19] font-master-body text-[10px] sm:text-[11px] font-bold tracking-[0.24em] uppercase">
             <span className="w-2 h-2 rounded-full bg-[#E5484D] animate-pulse" />
-            Latest
+            {t('text08', "Latest")}
           </span>
           <div className="relative flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]">
             <div className="an-ticker-track flex w-max">
@@ -148,7 +150,7 @@ export default function ArtNews() {
                 {NEWS_CATEGORIES[lead.category]}
               </span>
               <span className="absolute top-5 right-5 px-3 py-1.5 rounded-full bg-[#904528] font-master-body text-[10px] font-bold tracking-[0.2em] uppercase text-white">
-                Lead story
+                {t('text09', "Lead story")}
               </span>
             </Link>
 
@@ -168,7 +170,7 @@ export default function ArtNews() {
                 to={`/news/${lead.slug}`}
                 className="group/rm mt-6 inline-flex items-center gap-3 font-master-body text-[13px] font-semibold text-[#221C19] hover:text-[#904528] transition-colors"
               >
-                Read the full story
+                {t('text10', "Read the full story")}
                 <span className="grid place-items-center w-9 h-9 rounded-full border border-[#221C19]/20 transition-all duration-300 group-hover/rm:bg-[#904528] group-hover/rm:border-[#904528] group-hover/rm:text-white">
                   <ArrowIcon size={14} />
                 </span>
@@ -180,7 +182,7 @@ export default function ArtNews() {
           <div className="an-list lg:col-span-5">
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-master-heading text-2xl sm:text-[1.75rem] text-[#1C1613]">
-                Latest <span className="italic text-[#904528]">headlines</span>
+                {t('text11', "Latest ")}<span className="italic text-[#904528]">{t('text12', "headlines")}</span>
               </h3>
               <span className="font-master-body text-[10px] font-semibold tracking-[0.22em] uppercase text-[#9E948D]">
                 {formatNewsDate(sorted[0].publishedAt)}

@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
 import { canvasTextureStyle } from '../../../constants/canvasTexture'
 import { PAINTINGS_HERO_FRAMES, PAINTINGS_STATS, PAINTING_STYLES } from '../../../data/paintings'
+import { useSection } from '../../../context/useSiteContent'
 
 const formatPrice = (n) => `₹${n.toLocaleString('en-IN')}`
 
@@ -88,6 +89,7 @@ function HangingFrame({ item }) {
  * Mobile/tablet: headline first, frames as a swipeable row.
  */
 export default function PaintingsHero({ isReady = true }) {
+  const t = useSection('page-paintings-paintings-hero')
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -170,27 +172,26 @@ export default function PaintingsHero({ isReady = true }) {
           <div className="gh-eyebrow flex items-center justify-center gap-3 mb-5 sm:mb-7">
             <span className="block w-8 sm:w-12 h-px bg-[#904528]" />
             <span className="text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
-              Shop
-              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— original paintings</span>
+              {t('text01', "Shop")}
+              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{t('text02', "— original paintings")}</span>
             </span>
             <span className="block w-8 sm:w-12 h-px bg-[#904528]" />
           </div>
 
           <h1 className="font-master-heading font-semibold tracking-tight text-[#1C1613] leading-[1.02] text-[2.75rem] sm:text-6xl lg:text-[3.6rem] xl:text-[4.6rem]">
             <span className="block overflow-hidden pb-2">
-              <span className="gh-line inline-block">Paintings with</span>
+              <span className="gh-line inline-block">{t('text03', "Paintings with")}</span>
             </span>
             <span className="block overflow-hidden pb-2">
               <span className="gh-line inline-block">
-                a <em className="italic font-bold text-[#904528]">kissa</em>
+                a <em className="italic font-bold text-[#904528]">{t('text04', "kissa")}</em>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h1>
 
           <p className="gh-copy mt-5 sm:mt-6 max-w-md mx-auto text-[15px] sm:text-base leading-relaxed text-[#5C534D]">
-            Original, handmade paintings — Madhubani to contemporary — straight from the artists who made them. Every
-            piece is one of one.
+            {t('text05', "Original, handmade paintings — Madhubani to contemporary — straight from the artists who made them. Every piece is one of one.")}
           </p>
 
           <div className="gh-copy mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
@@ -198,7 +199,7 @@ export default function PaintingsHero({ isReady = true }) {
               to="/paintings#collection"
               className="group inline-flex items-center gap-3 h-12 px-7 rounded-full bg-[#904528] text-white text-[13px] font-semibold tracking-wide shadow-[0_14px_28px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] transition-colors"
             >
-              Shop paintings
+              {t('text06', "Shop paintings")}
               <span className="transition-transform duration-300 group-hover:translate-x-1">
                 <Arrow size={16} />
               </span>
@@ -207,7 +208,7 @@ export default function PaintingsHero({ isReady = true }) {
               to="/enquire?topic=Commission%20a%20piece#enquiry-form"
               className="text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors"
             >
-              Commission a painting
+              {t('text07', "Commission a painting")}
             </Link>
           </div>
 
@@ -246,7 +247,7 @@ export default function PaintingsHero({ isReady = true }) {
       {/* ============ Browse by style ============ */}
       <div className="relative mt-10 lg:mt-4 px-6 sm:px-10">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
-          <span className="gh-chip shrink-0 text-[11px] font-semibold tracking-[0.24em] uppercase text-[#8C7F76]">Browse by style</span>
+          <span className="gh-chip shrink-0 text-[11px] font-semibold tracking-[0.24em] uppercase text-[#8C7F76]">{t('text08', "Browse by style")}</span>
           <ul className="flex flex-wrap justify-center gap-2">
             {PAINTING_STYLES.map((s) => (
               <li key={s} className="gh-chip">

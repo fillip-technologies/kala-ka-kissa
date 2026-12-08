@@ -6,6 +6,7 @@ import ArtworkCard from '../shop/ArtworkCard'
 import { SHOP_TABS } from '../../data/artworks'
 import { PAINTINGS } from '../../data/paintings'
 import { CRAFT_CATEGORIES, CRAFT_PRODUCTS } from '../../data/crafts'
+import { useSection } from '../../context/useSiteContent'
 
 // Crafts from the Shop Crafts data, mapped to the card's shape (same ids → same cart items)
 const CRAFT_ITEMS = CRAFT_PRODUCTS.filter((p) => p.stock > 0).map((p) => ({
@@ -26,6 +27,7 @@ const CRAFT_PICKS = ['pottery', 'wood', 'jewellery', 'textiles']
  * Uses the same data as /paintings and /crafts, and links into those shops.
  */
 export default function Bazaar() {
+  const t = useSection('home-bazaar')
   const sectionRef = useRef(null)
   const gridRef = useRef(null)
   const hasRevealed = useRef(false)
@@ -88,7 +90,7 @@ export default function Bazaar() {
         aria-hidden="true"
         className="pointer-events-none select-none absolute -top-6 sm:-top-10 right-[-2vw] font-master-heading italic text-[22vw] md:text-[16vw] leading-none text-[#904528]/[0.04]"
       >
-        Bazaar
+        {t('text01', "Bazaar")}
       </span>
 
       <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
@@ -98,27 +100,27 @@ export default function Bazaar() {
             <div className="bz-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                The Bazaar
+                {t('text02', "The Bazaar")}
               </span>
               <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">
-                — Shop originals
+                {t('text03', "— Shop originals")}
               </span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[3rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="bz-line block">Art that finds</span>
+                <span className="bz-line block">{t('text04', "Art that finds")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="bz-line block">
-                  a <span className="italic font-medium text-[#904528]">home</span>
+                  a <span className="italic font-medium text-[#904528]">{t('text05', "home")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h2>
 
             <p className="bz-fade mt-6 sm:mt-8 max-w-md text-[#6B615B] text-sm sm:text-base md:text-[1.05rem] leading-relaxed font-master-body">
-              Original paintings and handmade crafts, bought directly from the hands that made them.
+              {t('text06', "Original paintings and handmade crafts, bought directly from the hands that made them.")}
             </p>
           </div>
 
@@ -143,7 +145,7 @@ export default function Bazaar() {
                     {tab.label}
                     {tab.comingSoon && (
                       <span className={`ml-1.5 align-middle text-[9px] tracking-[0.15em] uppercase ${isActive ? 'text-[#D48D3B]' : 'text-[#B5ABA3]'}`}>
-                        Soon
+                        {t('text07', "Soon")}
                       </span>
                     )}
                   </button>
@@ -155,7 +157,7 @@ export default function Bazaar() {
               to={shopUrl}
               className="group/link inline-flex items-center gap-3 font-master-body text-[11px] font-semibold tracking-[0.3em] uppercase text-[#221C19]"
             >
-              View the full collection
+              {t('text08', "View the full collection")}
               <span className="flex items-center text-[#904528] transition-transform duration-300 group-hover/link:translate-x-1.5">
                 <span className="w-8 h-px bg-current" />
                 <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true">
@@ -170,15 +172,15 @@ export default function Bazaar() {
         <div ref={gridRef} role="tabpanel">
           {activeMeta?.comingSoon ? (
             <div className="bz-soon relative rounded-[28px] border border-dashed border-[#D9D4C7] bg-[#F7F2EA] px-8 py-16 sm:py-24 text-center flex flex-col items-center">
-              <span className="font-master-heading italic text-5xl sm:text-6xl text-[#904528]/80">Prints</span>
+              <span className="font-master-heading italic text-5xl sm:text-6xl text-[#904528]/80">{t('text09', "Prints")}</span>
               <p className="mt-4 max-w-md text-[#6B615B] font-master-body text-sm sm:text-base leading-relaxed">
-                Museum-quality prints of our artists&apos; work are on their way — so every home can hold a kissa.
+                {t('text10', "Museum-quality prints of our artists' work are on their way — so every home can hold a kissa.")}
               </p>
               <Link
                 to="/enquire?topic=Buying%20artwork#enquiry-form"
                 className="mt-8 inline-flex items-center h-11 px-6 rounded-full bg-[#221C19] text-white text-xs font-semibold tracking-wide hover:bg-[#904528] transition-colors"
               >
-                Notify me when it launches
+                {t('text11', "Notify me when it launches")}
               </Link>
             </div>
           ) : (

@@ -2,11 +2,13 @@ import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import { canvasTextureStyle } from '../../../../constants/canvasTexture'
+import { useSection } from '../../../../context/useSiteContent'
 
 /**
  * Artist profile — portfolio grid + achievements.
  */
 export default function ArtistPortfolio({ artist }) {
+  const t = useSection('page-artists-artist-portfolio')
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -25,14 +27,14 @@ export default function ArtistPortfolio({ artist }) {
         <div className="flex items-center gap-4 mb-6">
           <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
           <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-            Portfolio
-            <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— selected work</span>
+            {t('text01', "Portfolio")}
+            <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{t('text02', "— selected work")}</span>
           </span>
         </div>
         <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.5rem] sm:text-6xl">
           <span className="block overflow-hidden pb-[0.08em]">
             <span className="ap-line block">
-              From {artist.name.split(' ')[0]}&apos;s <span className="italic font-medium text-[#904528]">hands</span>
+              {t('text03', "From ")}{artist.name.split(' ')[0]}{t('text04', "'s ")}<span className="italic font-medium text-[#904528]">{t('text05', "hands")}</span>
               <span className="text-[#D48D3B]">.</span>
             </span>
           </span>
@@ -58,7 +60,7 @@ export default function ArtistPortfolio({ artist }) {
         {/* Achievements */}
         <div className="ap-achs mt-20 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <h3 className="lg:col-span-4 font-master-heading text-3xl sm:text-4xl text-[#1C1613]">
-            Achievements<span className="text-[#D48D3B]">.</span>
+            {t('text06', "Achievements")}<span className="text-[#D48D3B]">.</span>
           </h3>
           <ul className="lg:col-span-8 border-t border-[#221C19]/15">
             {artist.achievements.map((a) => {

@@ -16,7 +16,9 @@ export const PODCAST_CATEGORIES = [
   { key: 'studio', label: 'Studio Sessions' },
 ]
 
-export const podcasts = [
+import { fromApi } from '../api/contentStore'
+
+const DEMO_PODCASTS = [
   {
     id: 'ep-012',
     number: 12,
@@ -121,6 +123,9 @@ export const podcasts = [
     youtubeId: '',
   },
 ]
+
+// Live episodes (GET /api/podcasts, managed in Admin → Street Podcasts); demo list is the fallback.
+export const podcasts = fromApi('podcasts', DEMO_PODCASTS)
 
 export const categoryLabel = (key) =>
   PODCAST_CATEGORIES.find((c) => c.key === key)?.label ?? key

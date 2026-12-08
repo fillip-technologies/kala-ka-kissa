@@ -3,12 +3,14 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import { CONTACT } from '../../constants/contact'
 import { ENQUIRE_FAQS, ENQUIRE_FAQ_IMAGE } from '../../data/enquire'
+import { useSection } from '../../context/useSiteContent'
 
 /**
  * Enquire page — "Good to know" FAQ.
  * Left: headline + framed image with parallax. Right: accordion (one open at a time).
  */
 export default function EnquireFaq() {
+  const t = useSection('page-enquire-enquire-faq')
   const sectionRef = useRef(null)
   const [open, setOpen] = useState(0)
 
@@ -47,20 +49,20 @@ export default function EnquireFaq() {
           <div className="fq-fade flex items-center gap-4 mb-6 sm:mb-8">
             <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
             <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-              FAQ
+              {t('text01', "FAQ")}
               <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">
-                — before you write
+                {t('text02', "— before you write")}
               </span>
             </span>
           </div>
 
           <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.75rem] sm:text-6xl lg:text-[3.6rem]">
             <span className="block overflow-hidden pb-[0.08em]">
-              <span className="fq-line block">Good to</span>
+              <span className="fq-line block">{t('text03', "Good to")}</span>
             </span>
             <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
               <span className="fq-line block">
-                <span className="italic font-medium text-[#904528]">know</span>
+                <span className="italic font-medium text-[#904528]">{t('text04', "know")}</span>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
@@ -74,7 +76,7 @@ export default function EnquireFaq() {
               draggable="false"
             />
             <div className="absolute left-4 right-4 bottom-4 sm:left-5 sm:right-auto sm:bottom-5 rounded-2xl bg-[#FFFDF9]/95 px-5 py-4 shadow-[0_18px_40px_-22px_rgba(34,28,25,0.7)]">
-              <p className="text-[10px] font-bold tracking-[0.22em] uppercase text-[#9E948D]">Still curious?</p>
+              <p className="text-[10px] font-bold tracking-[0.22em] uppercase text-[#9E948D]">{t('text05', "Still curious?")}</p>
               <a href={`tel:${CONTACT.phoneHref}`} className="mt-1 block font-master-heading text-xl text-[#1C1613] hover:text-[#904528] transition-colors">
                 {CONTACT.phone}
               </a>

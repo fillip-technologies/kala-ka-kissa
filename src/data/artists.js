@@ -5,7 +5,9 @@ import potteryImg from '../assets/home/pottery.jpg'
 import danceImg from '../assets/home/dance.jpg'
 import singingImg from '../assets/home/singhing.jpg'
 
-export const artists = [
+import { fromApi } from '../api/contentStore'
+
+const DEMO_ARTISTS = [
   {
     id: 'a-001',
     slug: 'sunita-devi',
@@ -54,5 +56,23 @@ export const artists = [
     quote: 'Park Street taught me to sing louder than the traffic — and softer than a secret.',
   },
 ]
+
+// Live artists (GET /api/artists) for the homepage "Stories of Artists" spotlight.
+// Artists with a published story come first (newest story first); the first one is "Artist of the month".
+const now = new Date()
+const MONTH = now.toLocaleDateString('en-IN', { month: 'short' })
+const MONTH_LABEL = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+const storyRank = new Map(
+  [...fromApi('stories', [])]
+    .sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)))
+    .map((s, i) => [String(s.artistId), i])
+    .reverse() // keep each artist's newest story
+)
+const LIVE_ARTISTS = fromApi('artists', null)
+export const artists = LIVE_ARTISTS
+  ? [...LIVE_ARTISTS]
+      .sort((a, b) => (storyRank.get(String(a.id)) ?? Infinity) - (storyRank.get(String(b.id)) ?? Infinity))
+      .map((a, i) => ({ ...a, featured: i === 0, spotlight: i === 0 ? { month: MONTH, label: MONTH_LABEL } : undefined }))
+  : DEMO_ARTISTS
 
 export const getArtist = (id) => artists.find((a) => a.id === id)

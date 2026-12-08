@@ -77,9 +77,17 @@ export default function AccountMenu() {
           </div>
           <Link
             role="menuitem"
-            to="/paintings"
+            to="/orders"
             onClick={() => setOpen(false)}
             className="block px-3 py-2.5 mt-1 rounded-xl text-[14px] text-[#221C19] hover:bg-[#F5EFE6] transition-colors"
+          >
+            My orders
+          </Link>
+          <Link
+            role="menuitem"
+            to="/paintings"
+            onClick={() => setOpen(false)}
+            className="block px-3 py-2.5 rounded-xl text-[14px] text-[#221C19] hover:bg-[#F5EFE6] transition-colors"
           >
             Shop paintings
           </Link>

@@ -5,6 +5,7 @@ import { useAuth } from '../../context/useAuth'
 import paintingImg from '../../assets/home/painting.jpg'
 import krishnaImg from '../../assets/home/krishna-art-painting.jpg'
 import danceImg from '../../assets/home/dance.jpg'
+import { useSection } from '../../context/useSiteContent'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const IMAGES = [{ src: paintingImg }, { src: krishnaImg, position: '50% 30%' }, { src: danceImg }]
@@ -23,6 +24,7 @@ const Arrow = () => (
  * After logging in, returns to the page the visitor came from (location.state.from).
  */
 export default function LoginPage() {
+  const t = useSection('page-login-login-page')
   const { isLoggedIn, logIn, requestPasswordReset } = useAuth()
   const location = useLocation()
   const from = location.state?.from || '/'
@@ -108,14 +110,14 @@ export default function LoginPage() {
                 }}
                 className="text-[12.5px] font-semibold text-[#904528] hover:underline underline-offset-4 cursor-pointer"
               >
-                Forgot password?
+                {t('text01', "Forgot password?")}
               </button>
             }
           />
 
           <label className="au-in flex items-center gap-2.5 text-[14px] text-[#4F4640] cursor-pointer select-none w-fit">
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="w-4 h-4 accent-[#904528]" />
-            Keep me logged in
+            {t('text02', "Keep me logged in")}
           </label>
 
           {formError && (
@@ -130,10 +132,17 @@ export default function LoginPage() {
               {!busy && <Arrow />}
             </button>
             <p className="mt-6 text-center text-[14px] text-[#6B615B]">
-              New to Kala Ka Kissa?{' '}
+              {t('text03', "New to Kala Ka Kissa?")}{' '}
               <Link to="/signup" state={{ from }} className="font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528]">
-                Create an account
+                {t('text04', "Create an account")}
               </Link>
+            </p>
+            {/* The admin app is a separate bundle, so this must be a full page load, not <Link>. */}
+            <p className="mt-3 text-center text-[13px] text-[#8C7F76]">
+              Admin or vendor?{' '}
+              <a href="/admin/login" className="font-semibold text-[#904528] hover:underline underline-offset-4">
+                Log in to the admin panel
+              </a>
             </p>
           </div>
         </form>
@@ -142,9 +151,9 @@ export default function LoginPage() {
       {mode === 'reset' && (
         <div>
           <h2 className="font-master-heading text-3xl text-[#1C1613]">
-            Reset your password<span className="text-[#D48D3B]">.</span>
+            {t('text05', "Reset your password")}<span className="text-[#D48D3B]">.</span>
           </h2>
-          <p className="mt-2 text-[15px] text-[#6B615B]">Enter your email and we&apos;ll send you a link to set a new one.</p>
+          <p className="mt-2 text-[15px] text-[#6B615B]">{t('text06', "Enter your email and we'll send you a link to set a new one.")}</p>
           <form onSubmit={submitReset} noValidate className="mt-8 space-y-8">
             <AuthField
               id="reset-email"
@@ -161,7 +170,7 @@ export default function LoginPage() {
             </button>
           </form>
           <button type="button" onClick={() => setMode('login')} className="mt-6 text-[14px] font-semibold text-[#904528] hover:underline underline-offset-4 cursor-pointer">
-            ← Back to log in
+            {t('text07', "← Back to log in")}
           </button>
         </div>
       )}
@@ -169,14 +178,13 @@ export default function LoginPage() {
       {mode === 'reset-sent' && (
         <div role="status">
           <h2 className="font-master-heading text-3xl text-[#1C1613]">
-            Check your inbox<span className="text-[#D48D3B]">.</span>
+            {t('text08', "Check your inbox")}<span className="text-[#D48D3B]">.</span>
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-[#6B615B]">
-            If an account exists for <span className="font-semibold text-[#221C19]">{email.trim()}</span>, you&apos;ll get an email with a link to reset
-            your password in a few minutes.
+            {t('text09', "If an account exists for ")}<span className="font-semibold text-[#221C19]">{email.trim()}</span>{t('text10', ", you'll get an email with a link to reset your password in a few minutes.")}
           </p>
           <button type="button" onClick={() => setMode('login')} className="mt-8 text-[14px] font-semibold text-[#904528] hover:underline underline-offset-4 cursor-pointer">
-            ← Back to log in
+            {t('text11', "← Back to log in")}
           </button>
         </div>
       )}

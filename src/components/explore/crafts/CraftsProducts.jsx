@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
 import { CRAFT_CATEGORIES, CRAFT_COMING_SOON, CRAFT_EDITS, CRAFT_PRICE_RANGES, CRAFT_PRODUCTS, CRAFT_SORTS } from '../../../data/crafts'
 import CraftCard from './CraftCard'
+import { useSection } from '../../../context/useSiteContent'
 
 const ALL = 'all'
 const KEYS = CRAFT_CATEGORIES.map((c) => c.key)
@@ -35,6 +36,7 @@ const pill = (active) =>
  * `?category=pottery` (hero tags) preselects a category; `?edit=festive` (Curated edits) filters to an edit.
  */
 export default function CraftsProducts() {
+  const t = useSection('page-crafts-crafts-products')
   const sectionRef = useRef(null)
   const [searchParams] = useSearchParams()
   const rawCat = searchParams.get('category')
@@ -118,24 +120,24 @@ export default function CraftsProducts() {
             <div className="cp-fade flex items-center gap-4 mb-6">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                All crafts
-                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {CRAFT_PRODUCTS.length} pieces</span>
+                {t('text01', "All crafts")}
+                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {CRAFT_PRODUCTS.length}{t('text02', " pieces")}</span>
               </span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="cp-line block">Something for</span>
+                <span className="cp-line block">{t('text03', "Something for")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
                 <span className="cp-line block">
-                  every <span className="italic font-medium text-[#904528]">corner</span>
+                  {t('text04', "every ")}<span className="italic font-medium text-[#904528]">{t('text05', "corner")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
             </h2>
           </div>
           <p className="cp-fade lg:col-span-5 lg:pb-3 max-w-md text-[15px] leading-relaxed text-[#5C534D]">
-            Every piece is made by hand in small batches, so no two are exactly alike. Free shipping across India on orders above ₹999.
+            {t('text06', "Every piece is made by hand in small batches, so no two are exactly alike. Free shipping across India on orders above ₹999.")}
           </p>
         </div>
 
@@ -145,7 +147,7 @@ export default function CraftsProducts() {
           <ul className="flex gap-2 overflow-x-auto -mx-6 px-6 sm:mx-0 sm:px-0 sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Craft categories">
             <li className="shrink-0">
               <button type="button" onClick={() => setCategory(ALL)} aria-pressed={category === ALL} className={pill(category === ALL)}>
-                All <span className={`text-[11px] ${category === ALL ? 'text-white/60' : 'text-[#ADA29A]'}`}>{counts[ALL]}</span>
+                {t('text07', "All ")}<span className={`text-[11px] ${category === ALL ? 'text-white/60' : 'text-[#ADA29A]'}`}>{counts[ALL]}</span>
               </button>
             </li>
             {CRAFT_CATEGORIES.map((c) => (
@@ -159,7 +161,7 @@ export default function CraftsProducts() {
               <li key={c.key} className="shrink-0">
                 <span className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-dashed border-[#D9CFC1] text-[13.5px] text-[#ADA29A] whitespace-nowrap">
                   {c.label}
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#F3EEE6] text-[9.5px] font-bold tracking-[0.12em] uppercase text-[#904528]">Soon</span>
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#F3EEE6] text-[9.5px] font-bold tracking-[0.12em] uppercase text-[#904528]">{t('text08', "Soon")}</span>
                 </span>
               </li>
             ))}
@@ -168,7 +170,7 @@ export default function CraftsProducts() {
           {/* Search + price + stock + sort */}
           <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 pt-4 border-t border-[#EDE6DA]">
             <label className="relative lg:w-64">
-              <span className="sr-only">Search crafts</span>
+              <span className="sr-only">{t('text09', "Search crafts")}</span>
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8C7F76]">
                 <SearchIcon />
               </span>
@@ -201,10 +203,10 @@ export default function CraftsProducts() {
               <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-[13px] text-[#4F4640]">
                 <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} className="peer sr-only" />
                 <span className="relative w-9 h-5 rounded-full bg-[#E3D9CB] transition-colors peer-checked:bg-[#904528] peer-focus-visible:ring-4 peer-focus-visible:ring-[#904528]/15 after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4" />
-                In stock only
+                {t('text10', "In stock only")}
               </label>
               <label className="flex items-center gap-2 text-[13px] text-[#6B615B]">
-                <span className="hidden sm:inline">Sort</span>
+                <span className="hidden sm:inline">{t('text11', "Sort")}</span>
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
@@ -231,20 +233,20 @@ export default function CraftsProducts() {
                 className="mr-2 inline-flex items-center gap-2 h-8 pl-3.5 pr-2.5 rounded-full bg-[#904528] text-white text-[12.5px] font-semibold cursor-pointer"
                 aria-label={`Remove edit: ${activeEdit.title}`}
               >
-                Edit: {activeEdit.title}
+                {t('text12', "Edit: ")}{activeEdit.title}
                 <span aria-hidden="true" className="text-base leading-none">×</span>
               </button>
             )}
-            Showing <span className="font-semibold text-[#221C19]">{results.length}</span> of {CRAFT_PRODUCTS.length}
+            {t('text13', "Showing ")}<span className="font-semibold text-[#221C19]">{results.length}</span>{t('text14', " of ")}{CRAFT_PRODUCTS.length}
             {catLabel && (
               <>
-                {' '}in <span className="font-semibold text-[#904528]">{catLabel}</span>
+                {' '}{t('text15', "in ")}<span className="font-semibold text-[#904528]">{catLabel}</span>
               </>
             )}
           </p>
           {isFiltered && (
             <button type="button" onClick={clearAll} className="font-semibold text-[#904528] underline underline-offset-4 cursor-pointer">
-              Clear filters
+              {t('text16', "Clear filters")}
             </button>
           )}
         </div>
@@ -261,15 +263,15 @@ export default function CraftsProducts() {
         ) : (
           <div className="py-20 text-center">
             <h3 className="font-master-heading text-3xl text-[#1C1613]">
-              Nothing here yet<span className="text-[#D48D3B]">.</span>
+              {t('text17', "Nothing here yet")}<span className="text-[#D48D3B]">.</span>
             </h3>
-            <p className="mt-2 text-[14px] text-[#6B615B]">Try another category or price — new pieces arrive every week.</p>
+            <p className="mt-2 text-[14px] text-[#6B615B]">{t('text18', "Try another category or price — new pieces arrive every week.")}</p>
             <button
               type="button"
               onClick={clearAll}
               className="mt-6 inline-flex items-center h-11 px-6 rounded-full bg-[#221C19] text-white text-[13px] font-semibold hover:bg-[#904528] transition-colors cursor-pointer"
             >
-              Clear filters
+              {t('text19', "Clear filters")}
             </button>
           </div>
         )}

@@ -1,7 +1,9 @@
 // Navbar menu structure.
 // Links point to homepage sections for now; switch `to` to real page routes
 // (e.g. '/shop', '/stories') once those pages are built.
-export const NAV_ITEMS = [
+import { fromSite } from '../../api/contentStore'
+
+const DEMO_NAV_ITEMS = [
   { type: 'link', label: 'About Us', to: '/about' },
   {
     type: 'menu',
@@ -31,4 +33,8 @@ export const NAV_ITEMS = [
   },
 ]
 
-export const NAV_CTA = { label: 'Enquire', to: '/enquire' }
+const DEMO_NAV_CTA = { label: 'Enquire', to: '/enquire' }
+
+// Admin-editable (site section "navigation") — the values above are the fallback
+export const NAV_ITEMS = fromSite('navigation', 'items', DEMO_NAV_ITEMS)
+export const NAV_CTA = fromSite('navigation', 'cta', DEMO_NAV_CTA)

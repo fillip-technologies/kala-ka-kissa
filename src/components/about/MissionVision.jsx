@@ -3,6 +3,7 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
 import { missionVision } from '../../data/about'
+import { useSection } from '../../context/useSiteContent'
 
 /** Small eight-petal ornament used as the centre divider */
 const Ornament = ({ className = '' }) => (
@@ -23,6 +24,7 @@ const Ornament = ({ className = '' }) => (
  * dotted thread with a spinning ornament. Statements darken word by word on scroll.
  */
 export default function MissionVision() {
+  const t = useSection('page-about-mission-vision')
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -110,7 +112,7 @@ export default function MissionVision() {
         aria-hidden="true"
         className="pointer-events-none select-none absolute top-0 sm:-top-4 left-[-2vw] font-master-heading italic text-[24vw] md:text-[16vw] leading-none text-[#904528]/[0.05]"
       >
-        Drishti
+        {t('text01', "Drishti")}
       </span>
 
       <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
@@ -120,18 +122,18 @@ export default function MissionVision() {
             <div className="mv-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                Mission &amp; Vision
+                {t('text02', "Mission & Vision")}
               </span>
-              <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">— why we exist</span>
+              <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86]">{t('text03', "— why we exist")}</span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.55rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="mv-line block">What we do today,</span>
+                <span className="mv-line block">{t('text04', "What we do today,")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="mv-line block">
-                  what we <span className="italic font-medium text-[#904528]">dream</span>
+                  {t('text05', "what we ")}<span className="italic font-medium text-[#904528]">{t('text06', "dream")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -139,7 +141,7 @@ export default function MissionVision() {
           </div>
 
           <p className="mv-fade max-w-sm text-[#6B615B] text-sm sm:text-base md:text-[1.05rem] leading-relaxed font-master-body">
-            Our mission is the work we show up for every day. Our vision is the India we are building it towards.
+            {t('text07', "Our mission is the work we show up for every day. Our vision is the India we are building it towards.")}
           </p>
         </div>
 

@@ -8,9 +8,10 @@ import singing from '../assets/home/singhing.jpg'
 import aboutHero from '../assets/about/about-hero.png'
 import founderPortrait from '../assets/about/founder-image-2.png'
 import founderPainting from '../assets/about/founder-image.jpeg'
+import { fromSite } from '../api/contentStore'
 
 // "Our Story" — three chapters, each paired with an image
-export const storyChapters = [
+const DEMO_storyChapters = [
   {
     id: 'began',
     number: '01',
@@ -42,7 +43,7 @@ export const storyChapters = [
 
 // "What we believe" — the four values, each paired with an image
 
-export const values = [
+const DEMO_values = [
   {
     id: 'artist-first',
     number: '01',
@@ -86,7 +87,7 @@ export const values = [
 ]
 
 // "Mission & Vision" — two arched cards
-export const missionVision = [
+const DEMO_missionVision = [
   {
     id: 'mission',
     label: 'Our Mission',
@@ -118,7 +119,7 @@ export const missionVision = [
 ]
 
 // "Join the kissa" — three ways in
-export const joinPaths = [
+const DEMO_joinPaths = [
   {
     id: 'artist',
     role: "I'm an artist",
@@ -158,7 +159,7 @@ export const joinPaths = [
 // Founder letter + photos are the client's real content.
 // ⚠️ The team below is still DEMO content — replace with the real team.
 // `focus` = [x, y] point (0–1) of the about-hero artwork to centre on; `zoom` = how far to zoom in.
-export const founder = {
+const DEMO_founder = {
   name: 'Vicky Kumar Soni',
   role: 'Founder, Kala Ka Kissa',
   city: 'Bihar',
@@ -178,9 +179,17 @@ export const founder = {
   closing: 'With gratitude,',
 } 
 
-export const team = [
+const DEMO_team = [
   { id: 'kabir', name: 'Kabir Rathore', role: 'Artist Relations', city: 'Udaipur', photo: { image: aboutHero, focus: [0.29, 0.22], zoom: 6.5 } },
   { id: 'meera', name: 'Meera Iyer', role: 'Stories & Editorial', city: 'Chennai', photo: { image: aboutHero, focus: [0.44, 0.3], zoom: 6.5 } },
   { id: 'arjun', name: 'Arjun Das', role: 'Street Podcasts', city: 'Kolkata', photo: { image: aboutHero, focus: [0.57, 0.16], zoom: 6.5 } },
   { id: 'rohan', name: 'Rohan Verma', role: 'Photography & Film', city: 'Mumbai', photo: { image: aboutHero, focus: [0.86, 0.38], zoom: 6.5 } },
 ]
+
+// Admin-editable (site section "about-content") — demo values above are the fallback
+export const storyChapters = fromSite('about-content', 'storyChapters', DEMO_storyChapters)
+export const values = fromSite('about-content', 'values', DEMO_values)
+export const missionVision = fromSite('about-content', 'missionVision', DEMO_missionVision)
+export const joinPaths = fromSite('about-content', 'joinPaths', DEMO_joinPaths)
+export const founder = fromSite('about-content', 'founder', DEMO_founder)
+export const team = fromSite('about-content', 'team', DEMO_team)

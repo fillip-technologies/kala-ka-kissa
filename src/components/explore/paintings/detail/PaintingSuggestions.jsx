@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import PaintingCard from '../PaintingCard'
+import { useSection } from '../../../../context/useSiteContent'
 
 /**
  * Painting detail — "You may also like".
@@ -10,6 +11,7 @@ import PaintingCard from '../PaintingCard'
  * Desktop: 4-up grid. Mobile: swipeable row.
  */
 export default function PaintingSuggestions({ art, items }) {
+  const t = useSection('page-paintings-painting-suggestions')
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -32,17 +34,17 @@ export default function PaintingSuggestions({ art, items }) {
             <div className="sg-fade flex items-center gap-4 mb-6">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                You may also like
-                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— picked for you</span>
+                {t('text01', "You may also like")}
+                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{t('text02', "— picked for you")}</span>
               </span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.5rem] sm:text-6xl lg:text-[3.8rem]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="sg-line block">More walls worth</span>
+                <span className="sg-line block">{t('text03', "More walls worth")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
                 <span className="sg-line block">
-                  <span className="italic font-medium text-[#904528]">dressing</span>
+                  <span className="italic font-medium text-[#904528]">{t('text04', "dressing")}</span>
                   <span className="text-[#D48D3B]">.</span>
                 </span>
               </span>
@@ -52,7 +54,7 @@ export default function PaintingSuggestions({ art, items }) {
             to="/paintings#collection"
             className="sg-fade group inline-flex items-center gap-3 text-[11px] font-semibold tracking-[0.24em] uppercase text-[#221C19] hover:text-[#904528] transition-colors"
           >
-            View all paintings
+            {t('text05', "View all paintings")}
             <span className="grid place-items-center w-9 h-9 rounded-full border border-[#221C19]/20 transition-all group-hover:bg-[#904528] group-hover:border-[#904528] group-hover:text-white">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />

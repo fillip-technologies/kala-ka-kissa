@@ -5,6 +5,7 @@ import { gsap } from '../../animations'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
 import paintingImg from '../../assets/home/painting.jpg'
 import danceImg from '../../assets/home/dance.jpg'
+import { useSection } from '../../context/useSiteContent'
 
 const ArrowIcon = ({ size = 15 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -76,6 +77,17 @@ const STEPS = [
  * "how it works" timeline (submit → review → go live).
  */
 export default function SubmitWork() {
+  const t = useSection('home-submit-work')
+
+  // Text, links and images come from admin; layout colours stay in code.
+  const savedPanels = t('PANELS', [])
+  const panels = PANELS.map((panel) => {
+    const saved = savedPanels.find((p) => p?.key === panel.key) || {}
+    const pick = (field) => (saved[field] !== undefined && saved[field] !== '' ? saved[field] : panel[field])
+    return { ...panel, eyebrow: pick('eyebrow'), title: pick('title'), text: pick('text'), points: pick('points'), image: pick('image'), cta: pick('cta'), to: pick('to') }
+  })
+  const savedSteps = t('STEPS', [])
+  const steps = STEPS.map((step, i) => ({ ...step, title: savedSteps[i]?.title || step.title, text: savedSteps[i]?.text || step.text }))
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -140,18 +152,18 @@ export default function SubmitWork() {
             <div className="sw-fade flex items-center gap-4 mb-6 sm:mb-8">
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-                Submit Your Work
+                {t('text01', "Submit Your Work")}
               </span>
-              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">— join the kissa</span>
+              <span className="hidden sm:inline font-master-heading italic text-base text-[#8C7F76]">{t('text02', "— join the kissa")}</span>
             </div>
 
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[3rem] sm:text-6xl md:text-[clamp(3.5rem,5vw,5.25rem)]">
               <span className="block overflow-hidden pb-[0.08em]">
-                <span className="sw-line block">Have a kissa</span>
+                <span className="sw-line block">{t('text03', "Have a kissa")}</span>
               </span>
               <span className="block overflow-hidden pb-[0.08em] pl-[0.9em]">
                 <span className="sw-line block">
-                  worth <span className="italic font-medium text-[#904528]">sharing</span>
+                  {t('text04', "worth ")}<span className="italic font-medium text-[#904528]">{t('text05', "sharing")}</span>
                   <span className="text-[#D48D3B]">?</span>
                 </span>
               </span>
@@ -159,13 +171,13 @@ export default function SubmitWork() {
           </div>
 
           <p className="sw-fade max-w-sm lg:text-right lg:pb-3 font-master-body text-sm sm:text-[15px] leading-relaxed text-[#5C534D]">
-            Whether you make the art or make space for it — this is where your work begins its journey.
+            {t('text06', "Whether you make the art or make space for it — this is where your work begins its journey.")}
           </p>
         </div>
 
         {/* ================= Expanding panels ================= */}
         <div className="sw-panels flex flex-col lg:flex-row gap-6 lg:gap-7">
-          {PANELS.map((p, i) => (
+          {panels.map((p, i) => (
             <article
               key={p.key}
               className={`sw-panel-${i} group relative flex flex-col sm:flex-row lg:h-[330px] lg:flex-1 lg:hover:flex-[1.3] transition-[flex-grow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] rounded-[26px] overflow-hidden border border-[#E8DDCF] shadow-[0_24px_50px_-32px_rgba(34,28,25,0.45)]`}
@@ -229,7 +241,7 @@ export default function SubmitWork() {
         <div className="mt-20 sm:mt-24">
           <div className="sw-fade flex items-center gap-6 mb-10 sm:mb-14">
             <h3 className="font-master-heading text-3xl sm:text-4xl text-[#1C1613] shrink-0">
-              How it <span className="italic text-[#904528]">works</span>
+              {t('text07', "How it ")}<span className="italic text-[#904528]">{t('text08', "works")}</span>
             </h3>
             <span className="h-px flex-1 bg-[#221C19]/15" />
           </div>
@@ -241,7 +253,7 @@ export default function SubmitWork() {
             <span aria-hidden="true" className="absolute hidden md:block top-7 left-[calc(100%/6)] right-[calc(100%/6)] h-px bg-[#221C19]/12" />
             <span aria-hidden="true" className="sw-track absolute hidden md:block top-7 left-[calc(100%/6)] right-[calc(100%/6)] h-[2px] -mt-px bg-[#904528] origin-left" />
 
-            {STEPS.map((s, i) => (
+            {steps.map((s, i) => (
               <li key={s.title} className="sw-step relative flex md:flex-col items-start md:items-center gap-5 md:gap-6 md:text-center">
                 <span className="sw-dot relative z-10 shrink-0 grid place-items-center w-14 h-14 rounded-full bg-[#904528] text-white shadow-[0_12px_28px_-10px_rgba(144,69,40,0.7)] ring-8 ring-[#F4EFE6]">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -250,7 +262,7 @@ export default function SubmitWork() {
                 </span>
                 <div className="sw-step-text pt-1 md:pt-0">
                   <p className="font-master-body text-[10px] font-bold tracking-[0.26em] uppercase text-[#904528]">
-                    Step {String(i + 1).padStart(2, '0')}
+                    {t('text09', "Step ")}{String(i + 1).padStart(2, '0')}
                   </p>
                   <p className="mt-1.5 font-master-heading text-2xl sm:text-[1.75rem] text-[#1C1613]">{s.title}</p>
                   <p className="mt-2 max-w-xs md:mx-auto font-master-body text-sm leading-relaxed text-[#5C534D]">{s.text}</p>

@@ -4,6 +4,8 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
 import { CONTACT, ENQUIRY_ROLES, ENQUIRY_TOPICS } from '../../constants/contact'
+import { submitEnquiry } from '../../api/forms'
+import { useSection } from '../../context/useSiteContent'
 
 const EMPTY = { name: '', email: '', phone: '', role: '', topic: '', message: '', consent: false }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -93,6 +95,7 @@ const inputCls = (err) =>
  * e.g. /enquire?topic=Events%20%26%20workshops#enquiry-form
  */
 export default function EnquiryForm() {
+  const cms = useSection('page-enquire-enquiry-form')
   const sectionRef = useRef(null)
   const [searchParams] = useSearchParams()
   const rawTopic = searchParams.get('topic')
@@ -101,6 +104,8 @@ export default function EnquiryForm() {
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
   const [status, setStatus] = useState('idle') // idle | sending | sent
+  const [serverError, setServerError] = useState('')
+  const [reference, setReference] = useState('')
 
   // A topic card was clicked while already on this page → switch the selected chip
   const [syncedTopic, setSyncedTopic] = useState(paramTopic)
@@ -134,9 +139,16 @@ export default function EnquiryForm() {
       return
     }
     setStatus('sending')
-    // TODO: send `values` to the enquiry API / email service once the backend exists.
-    await new Promise((r) => setTimeout(r, 1200))
-    setStatus('sent')
+    setServerError('')
+    try {
+      // POST /api/enquiries → appears in Admin → Enquiries
+      const result = await submitEnquiry(values)
+      setReference(result.reference || '')
+      setStatus('sent')
+    } catch (error) {
+      setServerError(error.message)
+      setStatus('idle')
+    }
   }
 
   const reset = () => {
@@ -144,6 +156,8 @@ export default function EnquiryForm() {
     setErrors({})
     setTouched({})
     setStatus('idle')
+    setServerError('')
+    setReference('')
   }
 
   const err = (f) => (touched[f] ? errors[f] : undefined)
@@ -180,28 +194,27 @@ export default function EnquiryForm() {
           <div className="eq-fade flex items-center gap-4 mb-6 sm:mb-8">
             <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
             <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-              Write to us
+              {cms('text01', "Write to us")}
               <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">
-                — the form
+                {cms('text02', "— the form")}
               </span>
             </span>
           </div>
 
           <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.75rem] sm:text-6xl lg:text-[3.1rem] xl:text-[4.1rem]">
             <span className="block overflow-hidden pb-[0.08em]">
-              <span className="eq-line block">Tell us your</span>
+              <span className="eq-line block">{cms('text03', "Tell us your")}</span>
             </span>
             <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
               <span className="eq-line block">
-                <span className="italic font-medium text-[#904528]">kissa</span>
+                <span className="italic font-medium text-[#904528]">{cms('text04', "kissa")}</span>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h2>
 
           <p className="eq-fade mt-6 max-w-md font-master-body text-[15px] sm:text-base leading-relaxed text-[#5C534D]">
-            Buying a painting, commissioning a piece, hosting a workshop or partnering with us — tell us a little,
-            and the right person from our team will get back to you.
+            {cms('text05', "Buying a painting, commissioning a piece, hosting a workshop or partnering with us — tell us a little, and the right person from our team will get back to you.")}
           </p>
 
           <ul className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
@@ -248,27 +261,31 @@ export default function EnquiryForm() {
                   </Icon>
                 </span>
                 <h3 className="mt-7 font-master-heading text-[2.2rem] sm:text-5xl leading-tight text-[#1C1613]">
-                  Thank you, <span className="italic text-[#904528]">{values.name.trim().split(' ')[0]}</span>.
+                  {cms('text06', "Thank you, ")}<span className="italic text-[#904528]">{values.name.trim().split(' ')[0]}</span>.
                 </h3>
                 <p className="mt-3 max-w-sm font-master-body text-[15px] leading-relaxed text-[#5C534D]">
-                  Your enquiry about <span className="font-semibold text-[#221C19]">{values.topic.toLowerCase()}</span> has reached
-                  us. We&apos;ll reply to <span className="font-semibold text-[#221C19]">{values.email}</span> within 1–2 working days.
+                  {cms('text07', "Your enquiry about ")}<span className="font-semibold text-[#221C19]">{values.topic.toLowerCase()}</span>{cms('text08', " has reached us. We'll reply to ")}<span className="font-semibold text-[#221C19]">{values.email}</span>{cms('text09', " within 1–2 working days.")}
                 </p>
+                {reference && (
+                  <p className="mt-3 font-master-body text-xs text-[#8C7F76]">
+                    Reference: <span className="font-semibold text-[#4F4640] break-all">{reference}</span>
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={reset}
                   className="mt-8 inline-flex items-center h-12 px-7 rounded-full border border-[#221C19]/20 font-master-body text-[13px] font-semibold text-[#221C19] hover:bg-[#221C19] hover:text-white transition-colors cursor-pointer"
                 >
-                  Send another enquiry
+                  {cms('text10', "Send another enquiry")}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate aria-label="Enquiry form">
                 <div className="eq-field flex items-center justify-between gap-4 pb-6 mb-7 border-b border-[#EDE6DA]">
                   <div>
-                    <h3 className="font-master-heading text-2xl sm:text-[1.75rem] text-[#1C1613]">Send an enquiry</h3>
+                    <h3 className="font-master-heading text-2xl sm:text-[1.75rem] text-[#1C1613]">{cms('text11', "Send an enquiry")}</h3>
                     <p className="mt-1 font-master-body text-[13px] text-[#8C7F76]">
-                      Fields marked <span className="text-[#904528]">*</span> are required.
+                      {cms('text12', "Fields marked ")}<span className="text-[#904528]">*</span>{cms('text13', " are required.")}
                     </p>
                   </div>
                   <span className="hidden sm:grid place-items-center w-12 h-12 rounded-full bg-[#F5EFE6] text-[#904528]">
@@ -282,7 +299,7 @@ export default function EnquiryForm() {
                   {/* Name */}
                   <div className="eq-field">
                     <label htmlFor="eq-name" className={labelCls}>
-                      Full name <span className="text-[#904528]">*</span>
+                      {cms('text14', "Full name ")}<span className="text-[#904528]">*</span>
                     </label>
                     <input
                       id="eq-name"
@@ -302,7 +319,7 @@ export default function EnquiryForm() {
                   {/* Email */}
                   <div className="eq-field">
                     <label htmlFor="eq-email" className={labelCls}>
-                      Email <span className="text-[#904528]">*</span>
+                      {cms('text15', "Email ")}<span className="text-[#904528]">*</span>
                     </label>
                     <input
                       id="eq-email"
@@ -322,7 +339,7 @@ export default function EnquiryForm() {
                   {/* Phone */}
                   <div className="eq-field">
                     <label htmlFor="eq-phone" className={labelCls}>
-                      Phone <span className="normal-case tracking-normal font-medium text-[#9E948D]">(optional)</span>
+                      {cms('text16', "Phone ")}<span className="normal-case tracking-normal font-medium text-[#9E948D]">{cms('text17', "(optional)")}</span>
                     </label>
                     <input
                       id="eq-phone"
@@ -343,7 +360,7 @@ export default function EnquiryForm() {
                   {/* Role */}
                   <div className="eq-field">
                     <label htmlFor="eq-role" className={labelCls}>
-                      I am a <span className="text-[#904528]">*</span>
+                      {cms('text18', "I am a ")}<span className="text-[#904528]">*</span>
                     </label>
                     <div className="relative">
                       <select
@@ -356,7 +373,7 @@ export default function EnquiryForm() {
                         className={`${inputCls(err('role'))} appearance-none pr-11 cursor-pointer ${values.role ? '' : 'text-[#ADA29A]'}`}
                       >
                         <option value="" disabled>
-                          Select one
+                          {cms('text19', "Select one")}
                         </option>
                         {ENQUIRY_ROLES.map((r) => (
                           <option key={r} value={r} className="text-[#221C19]">
@@ -376,7 +393,7 @@ export default function EnquiryForm() {
                   {/* Topic chips */}
                   <fieldset className="eq-field sm:col-span-2" aria-describedby={err('topic') ? 'eq-topic-err' : undefined}>
                     <legend className={labelCls}>
-                      Enquiry about <span className="text-[#904528]">*</span>
+                      {cms('text20', "Enquiry about ")}<span className="text-[#904528]">*</span>
                     </legend>
                     <div className="flex flex-wrap gap-2">
                       {ENQUIRY_TOPICS.map((t) => {
@@ -419,7 +436,7 @@ export default function EnquiryForm() {
                   <div className="eq-field sm:col-span-2">
                     <div className="flex items-end justify-between">
                       <label htmlFor="eq-message" className={labelCls}>
-                        Your message <span className="text-[#904528]">*</span>
+                        {cms('text21', "Your message ")}<span className="text-[#904528]">*</span>
                       </label>
                       <span className={`mb-2 font-master-body text-[11px] tabular-nums ${values.message.length > MAX_MESSAGE * 0.9 ? 'text-[#904528]' : 'text-[#ADA29A]'}`}>
                         {values.message.length} / {MAX_MESSAGE}
@@ -466,12 +483,18 @@ export default function EnquiryForm() {
                         )}
                       </span>
                       <span className="font-master-body text-[13px] leading-relaxed text-[#5C534D]">
-                        I agree that Kala Ka Kissa may use these details to respond to my enquiry.
+                        {cms('text22', "I agree that Kala Ka Kissa may use these details to respond to my enquiry.")}
                       </span>
                     </label>
                     <FieldError id="eq-consent-err" msg={err('consent')} />
                   </div>
                 </div>
+
+                {serverError && (
+                  <p role="alert" className="mt-6 rounded-2xl border border-[#B4362F]/30 bg-[#FDF3F1] px-4 py-3 font-master-body text-sm text-[#B4362F]">
+                    {serverError}
+                  </p>
+                )}
 
                 {/* Submit */}
                 <div className="eq-field mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -480,7 +503,7 @@ export default function EnquiryForm() {
                       <rect x="5" y="11" width="14" height="9" rx="2" />
                       <path d="M8 11V8a4 4 0 0 1 8 0v3" />
                     </Icon>
-                    Your details stay private. We never share them.
+                    {cms('text23', "Your details stay private. We never share them.")}
                   </p>
                   <button
                     type="submit"
@@ -490,11 +513,11 @@ export default function EnquiryForm() {
                     {status === 'sending' ? (
                       <>
                         <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-                        Sending…
+                        {cms('text24', "Sending…")}
                       </>
                     ) : (
                       <>
-                        Send enquiry
+                        {cms('text25', "Send enquiry")}
                         <span className="transition-transform duration-300 group-hover:translate-x-1">
                           <Icon size={16}>
                             <path d="M5 12h14M13 6l6 6-6 6" />

@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import { DISCIPLINES, OPPORTUNITY_TYPES, coverFor, formatDeadline } from '../../../../data/opportunities'
 import DisciplineIcon from '../../DisciplineIcon'
+import { useSection } from '../../../../context/useSiteContent'
 
 const disciplineLabel = (key) => DISCIPLINES.find((d) => d.key === key)?.label ?? key
 
@@ -31,6 +32,7 @@ const Tick = () => (
  * Right (sticky): countdown, key facts, Apply now (scrolls to #apply), Save.
  */
 export default function OpportunityOverview({ opp }) {
+  const cms = useSection('page-opportunities-opportunity-overview')
   const sectionRef = useRef(null)
   const [saved, setSaved] = useState(false)
   const closed = opp.left < 0
@@ -60,9 +62,9 @@ export default function OpportunityOverview({ opp }) {
         {/* ================= Main ================= */}
         <div className="lg:col-span-8">
           <nav aria-label="Breadcrumb" className="od-in text-[12px] text-[#8C7F76]">
-            <Link to="/" className="hover:text-[#904528]">Home</Link>
+            <Link to="/" className="hover:text-[#904528]">{cms('text01', "Home")}</Link>
             <span className="mx-2">/</span>
-            <Link to="/opportunities" className="hover:text-[#904528]">Opportunities</Link>
+            <Link to="/opportunities" className="hover:text-[#904528]">{cms('text02', "Opportunities")}</Link>
             <span className="mx-2">/</span>
             <span className="text-[#221C19]">{OPPORTUNITY_TYPES[opp.type]}</span>
           </nav>
@@ -80,7 +82,7 @@ export default function OpportunityOverview({ opp }) {
             <span className="text-[#D48D3B]">.</span>
           </h1>
           <p className="od-in mt-3 text-[15px] text-[#5C534D]">
-            by <span className="font-semibold text-[#221C19]">{opp.organiser}</span> · {opp.location} · {opp.mode}
+            {cms('text03', "by ")}<span className="font-semibold text-[#221C19]">{opp.organiser}</span> · {opp.location} · {opp.mode}
           </p>
 
           {/* Quick apply on phones (the sidebar sits below the details there) */}
@@ -89,7 +91,7 @@ export default function OpportunityOverview({ opp }) {
               href="#apply"
               className="od-in lg:hidden mt-6 flex items-center justify-between gap-3 h-14 pl-6 pr-2 rounded-full bg-[#904528] text-white text-[14px] font-semibold"
             >
-              Apply now
+              {cms('text04', "Apply now")}
               <span className="px-3 py-1.5 rounded-full bg-white/15 text-[12px]">{opp.left === 0 ? 'Closes today' : `${opp.left} days left`}</span>
             </a>
           )}
@@ -155,13 +157,13 @@ export default function OpportunityOverview({ opp }) {
             </dl>
 
             {closed ? (
-              <p className="mt-6 text-[14px] text-[#6B615B]">This call has closed. Browse other open calls below.</p>
+              <p className="mt-6 text-[14px] text-[#6B615B]">{cms('text05', "This call has closed. Browse other open calls below.")}</p>
             ) : (
               <a
                 href="#apply"
                 className="group mt-6 flex items-center justify-center gap-3 h-14 rounded-full bg-[#904528] text-white text-[14px] font-semibold shadow-[0_16px_32px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] transition-colors"
               >
-                Apply now
+                {cms('text06', "Apply now")}
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-hover:translate-x-1">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
@@ -177,7 +179,7 @@ export default function OpportunityOverview({ opp }) {
             >
               {saved ? 'Saved ✓' : 'Save for later'}
             </button>
-            <p className="mt-4 text-center text-[12px] text-[#8C7F76]">Free to apply · Checked by Kala Ka Kissa</p>
+            <p className="mt-4 text-center text-[12px] text-[#8C7F76]">{cms('text07', "Free to apply · Checked by Kala Ka Kissa")}</p>
           </div>
         </aside>
       </div>

@@ -4,6 +4,7 @@ import { gsap } from '../../../animations'
 import { canvasTextureStyle } from '../../../constants/canvasTexture'
 import { ART_FORMS, ARTIST_DIRECTORY } from '../../../data/artistProfiles'
 import ArtistCard from './ArtistCard'
+import { useSection } from '../../../context/useSiteContent'
 
 const ALL = 'All'
 
@@ -20,6 +21,7 @@ const SearchIcon = () => (
  * Filters: art-form tabs and a search line.
  */
 export default function ArtistsDirectory() {
+  const t = useSection('page-artists-artists-directory')
   const sectionRef = useRef(null)
   const [query, setQuery] = useState('')
   const [form, setForm] = useState(ALL)
@@ -63,17 +65,17 @@ export default function ArtistsDirectory() {
         <div className="ad-fade flex items-center gap-4 mb-6">
           <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
           <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-            Our artists
-            <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {ARTIST_DIRECTORY.length} makers</span>
+            {t('text01', "Our artists")}
+            <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {ARTIST_DIRECTORY.length}{t('text02', " makers")}</span>
           </span>
         </div>
         <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
           <span className="block overflow-hidden pb-[0.08em]">
-            <span className="ad-line block">Meet the</span>
+            <span className="ad-line block">{t('text03', "Meet the")}</span>
           </span>
           <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
             <span className="ad-line block">
-              <span className="italic font-medium text-[#904528]">makers</span>
+              <span className="italic font-medium text-[#904528]">{t('text04', "makers")}</span>
               <span className="text-[#D48D3B]">.</span>
             </span>
           </span>
@@ -101,7 +103,7 @@ export default function ArtistsDirectory() {
             })}
           </ul>
           <label className="relative sm:w-64">
-            <span className="sr-only">Search artists</span>
+            <span className="sr-only">{t('text05', "Search artists")}</span>
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8C7F76]">
               <SearchIcon />
             </span>
@@ -127,7 +129,7 @@ export default function ArtistsDirectory() {
         ) : (
           <div className="py-20 text-center">
             <h3 className="font-master-heading text-3xl text-[#1C1613]">
-              No artists found<span className="text-[#D48D3B]">.</span>
+              {t('text06', "No artists found")}<span className="text-[#D48D3B]">.</span>
             </h3>
             <button
               type="button"
@@ -137,7 +139,7 @@ export default function ArtistsDirectory() {
               }}
               className="mt-5 text-[13px] font-semibold text-[#904528] underline underline-offset-4 cursor-pointer"
             >
-              Show all artists
+              {t('text07', "Show all artists")}
             </button>
           </div>
         )}
