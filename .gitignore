@@ -24,3 +24,12 @@ dist-ssr
 *.sw?
 *.dist.zip
 *dist.zip
+git
+.env
+.env.*
+!.env.example
+src/components/admin/uploads/*
+src/components/admin/private-uploads/
+outputs/
+node_modules/
+.env
