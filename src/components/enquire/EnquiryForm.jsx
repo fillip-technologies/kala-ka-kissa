@@ -1,9 +1,12 @@
+import { PUBLIC_ENDPOINTS } from '@kala/api-contract';
+import { useSection } from '../../context/usePublicData.js'
 import { useRef, useState } from 'react'
+import { post } from '../../services/api.js'
 import { useSearchParams } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
-import { CONTACT, ENQUIRY_ROLES, ENQUIRY_TOPICS } from '../../constants/contact'
+import { ENQUIRY_ROLES, ENQUIRY_TOPICS } from '../../constants/contact'
 
 const EMPTY = { name: '', email: '', phone: '', role: '', topic: '', message: '', consent: false }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -28,7 +31,37 @@ const Icon = ({ children, size = 18 }) => (
   </svg>
 )
 
-const DETAILS = [
+
+
+function FieldError({ id, msg }) {
+  if (!msg) return null
+  return (
+    <p id={id} role="alert" className="mt-1.5 flex items-center gap-1.5 font-master-body text-xs text-[#B4362F]">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5v.01" />
+      </svg>
+      {msg}
+    </p>
+  )
+}
+
+const labelCls = 'block mb-2 font-master-body text-[11px] font-bold tracking-[0.18em] uppercase text-[#4F4640]'
+const inputCls = (err) =>
+  `w-full h-[52px] px-4 rounded-2xl bg-[#FAF6F0] border font-master-body text-[15px] text-[#221C19] placeholder:text-[#ADA29A] outline-none transition-all duration-200 focus:bg-white focus:border-[#904528] focus:ring-4 focus:ring-[#904528]/10 ${
+    err ? 'border-[#B4362F]/70 bg-[#FDF3F1]' : 'border-[#E6DDD0] hover:border-[#D4C7B6]'
+  }`
+
+/**
+ * Enquire page — the full enquiry form.
+ * Anchor: #enquiry-form. `?topic=<ENQUIRY_TOPICS value>` preselects the topic chip,
+ * e.g. /enquire?topic=Events%20%26%20workshops#enquiry-form
+ */
+export default function EnquiryForm() {
+  // Editable page content; markup, classes and animation stay below.
+  const { copy: pageCopy } = useSection('page-enquire-enquiry-form')
+  const { CONTACT } = useSection('contact-content').content
+  const DETAILS = [
   {
     label: 'Email us',
     value: CONTACT.email,
@@ -68,31 +101,6 @@ const DETAILS = [
   },
 ]
 
-function FieldError({ id, msg }) {
-  if (!msg) return null
-  return (
-    <p id={id} role="alert" className="mt-1.5 flex items-center gap-1.5 font-master-body text-xs text-[#B4362F]">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 8v5M12 16.5v.01" />
-      </svg>
-      {msg}
-    </p>
-  )
-}
-
-const labelCls = 'block mb-2 font-master-body text-[11px] font-bold tracking-[0.18em] uppercase text-[#4F4640]'
-const inputCls = (err) =>
-  `w-full h-[52px] px-4 rounded-2xl bg-[#FAF6F0] border font-master-body text-[15px] text-[#221C19] placeholder:text-[#ADA29A] outline-none transition-all duration-200 focus:bg-white focus:border-[#904528] focus:ring-4 focus:ring-[#904528]/10 ${
-    err ? 'border-[#B4362F]/70 bg-[#FDF3F1]' : 'border-[#E6DDD0] hover:border-[#D4C7B6]'
-  }`
-
-/**
- * Enquire page — the full enquiry form.
- * Anchor: #enquiry-form. `?topic=<ENQUIRY_TOPICS value>` preselects the topic chip,
- * e.g. /enquire?topic=Events%20%26%20workshops#enquiry-form
- */
-export default function EnquiryForm() {
   const sectionRef = useRef(null)
   const [searchParams] = useSearchParams()
   const rawTopic = searchParams.get('topic')
@@ -101,6 +109,7 @@ export default function EnquiryForm() {
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
   const [status, setStatus] = useState('idle') // idle | sending | sent
+  const [sendError, setSendError] = useState('')
 
   // A topic card was clicked while already on this page → switch the selected chip
   const [syncedTopic, setSyncedTopic] = useState(paramTopic)
@@ -134,9 +143,14 @@ export default function EnquiryForm() {
       return
     }
     setStatus('sending')
-    // TODO: send `values` to the enquiry API / email service once the backend exists.
-    await new Promise((r) => setTimeout(r, 1200))
-    setStatus('sent')
+    setSendError('')
+    try {
+      await post(PUBLIC_ENDPOINTS.ENQUIRIES, values)
+      setStatus('sent')
+    } catch (error) {
+      setSendError(error.message)
+      setStatus('idle')
+    }
   }
 
   const reset = () => {
@@ -179,30 +193,23 @@ export default function EnquiryForm() {
         <div className="lg:col-span-5 lg:sticky lg:top-28 self-start">
           <div className="eq-fade flex items-center gap-4 mb-6 sm:mb-8">
             <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
-            <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
-              Write to us
-              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">
-                — the form
-              </span>
+            <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">{pageCopy('text01', "Write to us")}<span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{pageCopy('text02', "— the form")}</span>
             </span>
           </div>
 
           <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.75rem] sm:text-6xl lg:text-[3.1rem] xl:text-[4.1rem]">
             <span className="block overflow-hidden pb-[0.08em]">
-              <span className="eq-line block">Tell us your</span>
+              <span className="eq-line block">{pageCopy('text03', "Tell us your")}</span>
             </span>
             <span className="block overflow-hidden pb-[0.08em] pl-[0.6em]">
               <span className="eq-line block">
-                <span className="italic font-medium text-[#904528]">kissa</span>
+                <span className="italic font-medium text-[#904528]">{pageCopy('text04', "kissa")}</span>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h2>
 
-          <p className="eq-fade mt-6 max-w-md font-master-body text-[15px] sm:text-base leading-relaxed text-[#5C534D]">
-            Buying a painting, commissioning a piece, hosting a workshop or partnering with us — tell us a little,
-            and the right person from our team will get back to you.
-          </p>
+          <p className="eq-fade mt-6 max-w-md font-master-body text-[15px] sm:text-base leading-relaxed text-[#5C534D]">{pageCopy('text05', "Buying a painting, commissioning a piece, hosting a workshop or partnering with us — tell us a little, and the right person from our team will get back to you.")}</p>
 
           <ul className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
             {DETAILS.map((d) => {
@@ -247,29 +254,21 @@ export default function EnquiryForm() {
                     <path d="m5 12.5 4.5 4.5L19 7.5" />
                   </Icon>
                 </span>
-                <h3 className="mt-7 font-master-heading text-[2.2rem] sm:text-5xl leading-tight text-[#1C1613]">
-                  Thank you, <span className="italic text-[#904528]">{values.name.trim().split(' ')[0]}</span>.
+                <h3 className="mt-7 font-master-heading text-[2.2rem] sm:text-5xl leading-tight text-[#1C1613]">{pageCopy('text06', "Thank you, ")}<span className="italic text-[#904528]">{values.name.trim().split(' ')[0]}</span>.
                 </h3>
-                <p className="mt-3 max-w-sm font-master-body text-[15px] leading-relaxed text-[#5C534D]">
-                  Your enquiry about <span className="font-semibold text-[#221C19]">{values.topic.toLowerCase()}</span> has reached
-                  us. We&apos;ll reply to <span className="font-semibold text-[#221C19]">{values.email}</span> within 1–2 working days.
-                </p>
+                <p className="mt-3 max-w-sm font-master-body text-[15px] leading-relaxed text-[#5C534D]">{pageCopy('text07', "Your enquiry about ")}<span className="font-semibold text-[#221C19]">{values.topic.toLowerCase()}</span>{pageCopy('text08', " has reached us. We'll reply to ")}<span className="font-semibold text-[#221C19]">{values.email}</span>{pageCopy('text09', " within 1–2 working days.")}</p>
                 <button
                   type="button"
                   onClick={reset}
                   className="mt-8 inline-flex items-center h-12 px-7 rounded-full border border-[#221C19]/20 font-master-body text-[13px] font-semibold text-[#221C19] hover:bg-[#221C19] hover:text-white transition-colors cursor-pointer"
-                >
-                  Send another enquiry
-                </button>
+                >{pageCopy('text10', "Send another enquiry")}</button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate aria-label="Enquiry form">
                 <div className="eq-field flex items-center justify-between gap-4 pb-6 mb-7 border-b border-[#EDE6DA]">
                   <div>
-                    <h3 className="font-master-heading text-2xl sm:text-[1.75rem] text-[#1C1613]">Send an enquiry</h3>
-                    <p className="mt-1 font-master-body text-[13px] text-[#8C7F76]">
-                      Fields marked <span className="text-[#904528]">*</span> are required.
-                    </p>
+                    <h3 className="font-master-heading text-2xl sm:text-[1.75rem] text-[#1C1613]">{pageCopy('text11', "Send an enquiry")}</h3>
+                    <p className="mt-1 font-master-body text-[13px] text-[#8C7F76]">{pageCopy('text12', "Fields marked ")}<span className="text-[#904528]">*</span>{pageCopy('text13', " are required.")}</p>
                   </div>
                   <span className="hidden sm:grid place-items-center w-12 h-12 rounded-full bg-[#F5EFE6] text-[#904528]">
                     <Icon size={20}>
@@ -281,8 +280,7 @@ export default function EnquiryForm() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
                   {/* Name */}
                   <div className="eq-field">
-                    <label htmlFor="eq-name" className={labelCls}>
-                      Full name <span className="text-[#904528]">*</span>
+                    <label htmlFor="eq-name" className={labelCls}>{pageCopy('text14', "Full name ")}<span className="text-[#904528]">*</span>
                     </label>
                     <input
                       id="eq-name"
@@ -301,8 +299,7 @@ export default function EnquiryForm() {
 
                   {/* Email */}
                   <div className="eq-field">
-                    <label htmlFor="eq-email" className={labelCls}>
-                      Email <span className="text-[#904528]">*</span>
+                    <label htmlFor="eq-email" className={labelCls}>{pageCopy('text15', "Email ")}<span className="text-[#904528]">*</span>
                     </label>
                     <input
                       id="eq-email"
@@ -321,8 +318,7 @@ export default function EnquiryForm() {
 
                   {/* Phone */}
                   <div className="eq-field">
-                    <label htmlFor="eq-phone" className={labelCls}>
-                      Phone <span className="normal-case tracking-normal font-medium text-[#9E948D]">(optional)</span>
+                    <label htmlFor="eq-phone" className={labelCls}>{pageCopy('text16', "Phone ")}<span className="normal-case tracking-normal font-medium text-[#9E948D]">{pageCopy('text17', "(optional)")}</span>
                     </label>
                     <input
                       id="eq-phone"
@@ -342,8 +338,7 @@ export default function EnquiryForm() {
 
                   {/* Role */}
                   <div className="eq-field">
-                    <label htmlFor="eq-role" className={labelCls}>
-                      I am a <span className="text-[#904528]">*</span>
+                    <label htmlFor="eq-role" className={labelCls}>{pageCopy('text18', "I am a ")}<span className="text-[#904528]">*</span>
                     </label>
                     <div className="relative">
                       <select
@@ -355,9 +350,7 @@ export default function EnquiryForm() {
                         aria-describedby={err('role') ? 'eq-role-err' : undefined}
                         className={`${inputCls(err('role'))} appearance-none pr-11 cursor-pointer ${values.role ? '' : 'text-[#ADA29A]'}`}
                       >
-                        <option value="" disabled>
-                          Select one
-                        </option>
+                        <option value="" disabled>{pageCopy('text19', "Select one")}</option>
                         {ENQUIRY_ROLES.map((r) => (
                           <option key={r} value={r} className="text-[#221C19]">
                             {r}
@@ -375,8 +368,7 @@ export default function EnquiryForm() {
 
                   {/* Topic chips */}
                   <fieldset className="eq-field sm:col-span-2" aria-describedby={err('topic') ? 'eq-topic-err' : undefined}>
-                    <legend className={labelCls}>
-                      Enquiry about <span className="text-[#904528]">*</span>
+                    <legend className={labelCls}>{pageCopy('text20', "Enquiry about ")}<span className="text-[#904528]">*</span>
                     </legend>
                     <div className="flex flex-wrap gap-2">
                       {ENQUIRY_TOPICS.map((t) => {
@@ -418,8 +410,7 @@ export default function EnquiryForm() {
                   {/* Message */}
                   <div className="eq-field sm:col-span-2">
                     <div className="flex items-end justify-between">
-                      <label htmlFor="eq-message" className={labelCls}>
-                        Your message <span className="text-[#904528]">*</span>
+                      <label htmlFor="eq-message" className={labelCls}>{pageCopy('text21', "Your message ")}<span className="text-[#904528]">*</span>
                       </label>
                       <span className={`mb-2 font-master-body text-[11px] tabular-nums ${values.message.length > MAX_MESSAGE * 0.9 ? 'text-[#904528]' : 'text-[#ADA29A]'}`}>
                         {values.message.length} / {MAX_MESSAGE}
@@ -465,9 +456,7 @@ export default function EnquiryForm() {
                           </Icon>
                         )}
                       </span>
-                      <span className="font-master-body text-[13px] leading-relaxed text-[#5C534D]">
-                        I agree that Kala Ka Kissa may use these details to respond to my enquiry.
-                      </span>
+                      <span className="font-master-body text-[13px] leading-relaxed text-[#5C534D]">{pageCopy('text22', "I agree that Kala Ka Kissa may use these details to respond to my enquiry.")}</span>
                     </label>
                     <FieldError id="eq-consent-err" msg={err('consent')} />
                   </div>
@@ -479,9 +468,7 @@ export default function EnquiryForm() {
                     <Icon size={14}>
                       <rect x="5" y="11" width="14" height="9" rx="2" />
                       <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                    </Icon>
-                    Your details stay private. We never share them.
-                  </p>
+                    </Icon>{pageCopy('text23', "Your details stay private. We never share them.")}</p>
                   <button
                     type="submit"
                     disabled={status === 'sending'}
@@ -489,13 +476,9 @@ export default function EnquiryForm() {
                   >
                     {status === 'sending' ? (
                       <>
-                        <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-                        Sending…
-                      </>
+                        <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />{pageCopy('text24', "Sending…")}</>
                     ) : (
-                      <>
-                        Send enquiry
-                        <span className="transition-transform duration-300 group-hover:translate-x-1">
+                      <>{pageCopy('text25', "Send enquiry")}<span className="transition-transform duration-300 group-hover:translate-x-1">
                           <Icon size={16}>
                             <path d="M5 12h14M13 6l6 6-6 6" />
                           </Icon>
@@ -504,6 +487,7 @@ export default function EnquiryForm() {
                     )}
                   </button>
                 </div>
+                {sendError && <p role="alert" className="mt-4 text-sm text-[#B4362F]">{sendError}</p>}
               </form>
             )}
           </div>

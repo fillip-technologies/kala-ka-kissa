@@ -1,12 +1,17 @@
+import { usePublicData } from '../../context/usePublicData.js'
 import { Link, useParams } from 'react-router-dom'
 import { CraftDetail, CraftSuggestions } from '../../components/explore/crafts/detail'
-import { getCraftBySlug, getRelatedCrafts } from '../../data/crafts'
+
 
 /**
  * Craft product page (/crafts/:slug) — one page per craft, generated from data/crafts.js.
  * Sections are keyed by product so state (quantity, photo) resets when another craft is opened.
  */
 export default function CraftDetailPage() {
+  // Live API records; the visual markup below is unchanged.
+  const { getCraftBySlug, getRelatedCrafts } = usePublicData()
+
+
   const { slug } = useParams()
   const product = getCraftBySlug(slug)
 

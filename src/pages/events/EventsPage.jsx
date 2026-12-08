@@ -1,4 +1,5 @@
 import { EventsHero, EventsListing } from '../../components/discover/events'
+import DataSection from '../../components/common/DataSection.jsx'
 
 /**
  * Exhibitions & Events page (/events).
@@ -7,7 +8,7 @@ import { EventsHero, EventsListing } from '../../components/discover/events'
 export default function EventsPage({ isHeroReady }) {
   return (
     <main className="w-full">
-      <EventsHero isReady={isHeroReady} />
+      <DataSection resource="events"><EventsHero isReady={isHeroReady} /></DataSection>
       <EventsListing />
     </main>
   )

@@ -1,3 +1,4 @@
+import { useSection } from '../../../context/usePublicData.js'
 import { useEffect, useRef, useState } from 'react'
 import { categoryLabel } from '../../../data/podcasts'
 import { formatDate } from '../../../data/stories'
@@ -8,6 +9,10 @@ import { formatDate } from '../../../data/stories'
  * episode has a `youtubeId`; otherwise a "video coming soon" note shows for a moment.
  */
 export default function EpisodeCard({ episode, className = '' }) {
+  // Editable page content; markup, classes and animation stay below.
+  const { copy: pageCopy } = useSection('page-podcasts-episode-card')
+
+
   const [playing, setPlaying] = useState(false)
   const [soon, setSoon] = useState(false)
   const timer = useRef(null)
@@ -35,8 +40,7 @@ export default function EpisodeCard({ episode, className = '' }) {
           <button type="button" onClick={onPlay} className="absolute inset-0 w-full h-full cursor-pointer" aria-label={`Play episode ${episode.number}: ${episode.title}`}>
             <img src={episode.thumbnail} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
             <span className="absolute inset-0 bg-gradient-to-t from-[#1C1613]/40 via-transparent to-transparent" />
-            <span className="absolute top-3 left-3 inline-flex items-center h-7 px-3 rounded-full bg-[#FFFDF9]/95 text-[#904528] text-[10px] font-bold tracking-[0.18em] uppercase">
-              Ep. {String(episode.number).padStart(2, '0')}
+            <span className="absolute top-3 left-3 inline-flex items-center h-7 px-3 rounded-full bg-[#FFFDF9]/95 text-[#904528] text-[10px] font-bold tracking-[0.18em] uppercase">{pageCopy('text01', "Ep. ")}{String(episode.number).padStart(2, '0')}
             </span>
             <span className="absolute bottom-3 right-3 inline-flex items-center h-7 px-3 rounded-full bg-[#1C1613]/55 backdrop-blur-sm text-white text-[11px] font-semibold">{episode.duration}</span>
             <span className="absolute inset-0 grid place-items-center">

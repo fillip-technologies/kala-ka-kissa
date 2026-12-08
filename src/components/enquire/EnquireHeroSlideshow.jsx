@@ -1,9 +1,10 @@
+import { useSection } from '../../context/usePublicData.js'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
-import { CONTACT } from '../../constants/contact'
-import { ENQUIRE_PATHS } from '../../data/enquire'
+
+
 
 const BG = '#FFFDF9'
 const SLIDE_SECONDS = 6
@@ -26,6 +27,12 @@ const prefersReducedMotion = () =>
  * its topic in the form below (/enquire?topic=…#enquiry-form).
  */
 export default function EnquireHeroSlideshow({ isReady = true }) {
+  // Editable page content; markup, classes and animation stay below.
+  const { copy: pageCopy } = useSection('page-enquire-enquire-hero-slideshow')
+  const { CONTACT } = useSection('contact-content').content
+  const { ENQUIRE_PATHS } = useSection('enquire-content').content
+
+
   const sectionRef = useRef(null)
   const frameRef = useRef(null)
   const layerRefs = useRef([])
@@ -130,19 +137,16 @@ export default function EnquireHeroSlideshow({ isReady = true }) {
         <div className="lg:col-span-8">
           <div className="flex items-center gap-3 mb-5 sm:mb-7">
             <span className="eh-eyebrow-line block w-10 sm:w-14 h-px bg-[#904528]" />
-            <span className="eh-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
-              Enquire
-              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— let&apos;s talk</span>
+            <span className="eh-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">{pageCopy('text01', "Enquire")}<span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{pageCopy('text02', "— let's talk")}</span>
             </span>
           </div>
 
           <h1 className="font-master-heading font-semibold tracking-tight text-[#1C1613] leading-[1.02] text-[2.75rem] sm:text-6xl md:text-7xl xl:text-[5.75rem]">
             <span className="block overflow-hidden pb-2">
-              <span className="eh-line inline-block">Let&apos;s talk about</span>
+              <span className="eh-line inline-block">{pageCopy('text03', "Let's talk about")}</span>
             </span>
             <span className="block overflow-hidden pb-2 pl-[8%] sm:pl-[12%]">
-              <span className="eh-line inline-block">
-                your <em className="italic font-bold text-[#904528]">kissa</em>
+              <span className="eh-line inline-block">{pageCopy('text04', "your ")}<em className="italic font-bold text-[#904528]">{pageCopy('text05', "kissa")}</em>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
@@ -150,10 +154,7 @@ export default function EnquireHeroSlideshow({ isReady = true }) {
         </div>
 
         <div className="lg:col-span-4 lg:pb-4">
-          <p className="eh-copy text-[15px] sm:text-base leading-relaxed text-[#6B615B] max-w-md">
-            Buying, commissioning, hosting or collaborating — choose what brings you here and a real person from our team
-            will write back.
-          </p>
+          <p className="eh-copy text-[15px] sm:text-base leading-relaxed text-[#6B615B] max-w-md">{pageCopy('text06', "Buying, commissioning, hosting or collaborating — choose what brings you here and a real person from our team will write back.")}</p>
           <div className="eh-copy mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-semibold">
             <a href={`mailto:${CONTACT.email}`} className="text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors">
               {CONTACT.email}
@@ -194,17 +195,14 @@ export default function EnquireHeroSlideshow({ isReady = true }) {
           {/* Top bar */}
           <div className="absolute z-[4] top-0 inset-x-0 flex items-center justify-between p-5 sm:p-8 text-white">
             <span className="eh-tab inline-flex items-center gap-2 h-9 px-4 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D48D3B]" />
-              What brings you here?
-            </span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D48D3B]" />{pageCopy('text07', "What brings you here?")}</span>
           </div>
 
           {/* Bottom: active topic + tabs */}
           <div className="absolute z-[4] inset-x-0 bottom-0 text-white">
             <div key={active} className="px-5 sm:px-10 lg:px-14 pb-7 sm:pb-10 max-w-3xl">
               <p className="overflow-hidden">
-                <span className="eh-slide-line block text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#F0B877]">
-                  Enquiry · No. 0{active + 1}
+                <span className="eh-slide-line block text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#F0B877]">{pageCopy('text08', "Enquiry · No. 0")}{active + 1}
                 </span>
               </p>
               <h2 className="mt-3 font-master-heading font-semibold leading-[1] tracking-tight text-[2.6rem] sm:text-6xl lg:text-[5.25rem]">
@@ -262,10 +260,10 @@ export default function EnquireHeroSlideshow({ isReady = true }) {
               <path id="eh-circle" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0" />
             </defs>
             <text className="fill-[#904528]" style={{ fontSize: 9.5, letterSpacing: 2.4, fontWeight: 700 }}>
-              <textPath href="#eh-circle">REPLY IN 1–2 DAYS • REPLY IN 1–2 DAYS •</textPath>
+              <textPath href="#eh-circle">{pageCopy('text09', "REPLY IN 1–2 DAYS • REPLY IN 1–2 DAYS •")}</textPath>
             </text>
           </svg>
-          <span className="relative font-devanagari font-semibold text-sm sm:text-lg text-[#D48D3B]">नमस्ते</span>
+          <span className="relative font-devanagari font-semibold text-sm sm:text-lg text-[#D48D3B]">{pageCopy('text10', "नमस्ते")}</span>
         </div>
       </div>
     </section>

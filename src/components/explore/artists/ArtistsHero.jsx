@@ -1,8 +1,10 @@
+import { useSection } from '../../../context/usePublicData.js'
+import { usePublicData } from '../../../context/usePublicData.js'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
-import { ARTISTS_HERO_RING, ARTISTS_STATS } from '../../../data/artistProfiles'
+
 
 const BG = '#FFFDF9'
 
@@ -14,7 +16,7 @@ const Arrow = ({ size = 16 }) => (
 
 // Deal artists into columns: col 0 gets 0,3,6 … col 1 gets 1,4,7 … col 2 gets 2,5
 const columnsOf = (list, n) => Array.from({ length: n }, (_, c) => list.filter((_, i) => i % n === c))
-const COLUMNS = columnsOf(ARTISTS_HERO_RING, 3)
+
 // Each column: direction + speed (seconds for one full loop)
 const COLUMN_MOTION = [
   { dir: 'up', speed: 38 },
@@ -73,6 +75,14 @@ function PortraitColumn({ items, dir, speed, delay = 0, className = '' }) {
  * other way). Hover pauses a column; columns rise in on load. Mobile: two columns under the text.
  */
 export default function ArtistsHero({ isReady = true }) {
+  // Editable page content; markup, classes and animation stay below.
+  const { copy: pageCopy } = useSection('page-artists-artists-hero')
+
+
+  // Live API records; the visual markup below is unchanged.
+  const { ARTISTS_HERO_RING, ARTISTS_STATS } = usePublicData()
+  const COLUMNS = columnsOf(ARTISTS_HERO_RING, 3)
+
   const sectionRef = useRef(null)
 
   useGSAP(
@@ -101,44 +111,35 @@ export default function ArtistsHero({ isReady = true }) {
         <div className="lg:col-span-5 relative z-10">
           <div className="flex items-center gap-3 mb-5 sm:mb-7">
             <span className="ah3-eyebrow-line block w-10 sm:w-14 h-px bg-[#904528]" />
-            <span className="ah3-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
-              Artist Profiles
-              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— the makers</span>
+            <span className="ah3-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">{pageCopy('text01', "Artist Profiles")}<span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{pageCopy('text02', "— the makers")}</span>
             </span>
           </div>
 
           <h1 className="font-master-heading font-semibold tracking-tight text-[#1C1613] leading-[1.02] text-[2.75rem] sm:text-6xl lg:text-[3.8rem] xl:text-[4.6rem]">
             <span className="block overflow-hidden pb-2">
-              <span className="ah3-line inline-block">The hands</span>
+              <span className="ah3-line inline-block">{pageCopy('text03', "The hands")}</span>
             </span>
             <span className="block overflow-hidden pb-2 pl-[8%] sm:pl-[12%]">
-              <span className="ah3-line inline-block">
-                behind the <em className="italic font-bold text-[#904528]">kissa</em>
+              <span className="ah3-line inline-block">{pageCopy('text04', "behind the ")}<em className="italic font-bold text-[#904528]">{pageCopy('text05', "kissa")}</em>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h1>
 
-          <p className="ah3-copy mt-6 max-w-md text-[15px] sm:text-base leading-relaxed text-[#6B615B]">
-            Painters, potters, dancers and singers from across India. Meet them, follow their work and buy straight from the people who make it.
-          </p>
+          <p className="ah3-copy mt-6 max-w-md text-[15px] sm:text-base leading-relaxed text-[#6B615B]">{pageCopy('text06', "Painters, potters, dancers and singers from across India. Meet them, follow their work and buy straight from the people who make it.")}</p>
 
           <div className="ah3-copy mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <a
               href="#directory"
               className="group inline-flex items-center gap-3 h-12 px-7 rounded-full bg-[#904528] text-white text-[13px] font-semibold tracking-wide shadow-[0_14px_28px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] transition-colors"
-            >
-              Meet the artists
-              <span className="transition-transform duration-300 group-hover:translate-x-1">
+            >{pageCopy('text07', "Meet the artists")}<span className="transition-transform duration-300 group-hover:translate-x-1">
                 <Arrow />
               </span>
             </a>
             <Link
               to="/signup"
               className="text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors"
-            >
-              Join as an artist
-            </Link>
+            >{pageCopy('text08', "Join as an artist")}</Link>
           </div>
 
           <dl className="ah3-copy mt-10 flex items-center divide-x divide-[#221C19]/15">

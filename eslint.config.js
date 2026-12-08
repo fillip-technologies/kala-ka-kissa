@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
-  { ignores: ['dist'] },
+  { ignores: ['dist', 'outputs'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
@@ -29,6 +29,12 @@ export default [
         { allowConstantExport: true },
       ],
     },
+  },
+  // Build config and automated tests run in Node.
+  {
+    files: ['vite.config.js', 'tests/**/*.js'],
+    ignores: [],
+    languageOptions: { globals: globals.node },
   },
 ]
 

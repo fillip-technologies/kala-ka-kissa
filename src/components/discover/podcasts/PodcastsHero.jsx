@@ -1,17 +1,15 @@
+import { useSection } from '../../../context/usePublicData.js'
+import { usePublicData } from '../../../context/usePublicData.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
-import { podcasts, PODCAST_CATEGORIES, categoryLabel } from '../../../data/podcasts'
+import { PODCAST_CATEGORIES, categoryLabel } from '../../../data/podcasts'
 
 const BG = '#FFFDF9'
-const EPISODES = [...podcasts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-const TOTAL_MIN = EPISODES.reduce((s, e) => s + parseInt(e.duration, 10), 0)
-const STATS = [
-  { value: String(EPISODES.length), label: 'Episodes' },
-  { value: `${(TOTAL_MIN / 60).toFixed(1)}h`, label: 'Of talk' },
-  { value: String(PODCAST_CATEGORIES.length - 1), label: 'Series' },
-]
+
+
+
 const BARS = Array.from({ length: 36 }, (_, i) => 30 + ((i * 37) % 70)) // pseudo-random bar heights
 
 const Arrow = ({ size = 16 }) => (
@@ -35,6 +33,20 @@ const Play = ({ size = 12 }) => (
  * another episode slides the record back into the sleeve, swaps it, and slides it out again.
  */
 export default function PodcastsHero({ isReady = true }) {
+  // Editable page content; markup, classes and animation stay below.
+  const { copy: pageCopy } = useSection('page-podcasts-podcasts-hero')
+
+
+  // Live API records; the visual markup below is unchanged.
+  const { podcasts } = usePublicData()
+  const EPISODES = [...podcasts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  const TOTAL_MIN = EPISODES.reduce((s, e) => s + parseInt(e.duration, 10), 0)
+  const STATS = [
+  { value: String(EPISODES.length), label: 'Episodes' },
+  { value: `${(TOTAL_MIN / 60).toFixed(1)}h`, label: 'Of talk' },
+  { value: String(PODCAST_CATEGORIES.length - 1), label: 'Series' },
+]
+
   const sectionRef = useRef(null)
   const [active, setActive] = useState(0)
   const [out, setOut] = useState(true) // record pulled out of the sleeve
@@ -91,44 +103,35 @@ export default function PodcastsHero({ isReady = true }) {
         <div className="lg:col-span-5 relative z-10">
           <div className="flex items-center gap-3 mb-5 sm:mb-7">
             <span className="ph-eyebrow-line block w-10 sm:w-14 h-px bg-[#904528]" />
-            <span className="ph-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
-              Street Podcasts
-              <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— press play</span>
+            <span className="ph-eyebrow-text text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">{pageCopy('text01', "Street Podcasts")}<span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">{pageCopy('text02', "— press play")}</span>
             </span>
           </div>
 
           <h1 className="font-master-heading font-semibold tracking-tight text-[#1C1613] leading-[1.02] text-[2.75rem] sm:text-6xl lg:text-[3.9rem] xl:text-[4.5rem]">
             <span className="block overflow-hidden pb-2">
-              <span className="ph-line inline-block">Hear it from</span>
+              <span className="ph-line inline-block">{pageCopy('text03', "Hear it from")}</span>
             </span>
             <span className="block overflow-hidden pb-2 pl-[8%] sm:pl-[12%]">
-              <span className="ph-line inline-block">
-                the <em className="italic font-bold text-[#904528]">street</em>
+              <span className="ph-line inline-block">{pageCopy('text04', "the ")}<em className="italic font-bold text-[#904528]">{pageCopy('text05', "street")}</em>
                 <span className="text-[#D48D3B]">.</span>
               </span>
             </span>
           </h1>
 
-          <p className="ph-copy mt-6 max-w-md text-[15px] sm:text-base leading-relaxed text-[#6B615B]">
-            Long conversations with artists, recorded where they work — on street corners, in studios and backstage. Watch on YouTube or listen along.
-          </p>
+          <p className="ph-copy mt-6 max-w-md text-[15px] sm:text-base leading-relaxed text-[#6B615B]">{pageCopy('text06', "Long conversations with artists, recorded where they work — on street corners, in studios and backstage. Watch on YouTube or listen along.")}</p>
 
           <div className="ph-copy mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <a
               href="#episodes"
               className="group inline-flex items-center gap-3 h-12 px-7 rounded-full bg-[#904528] text-white text-[13px] font-semibold tracking-wide shadow-[0_14px_28px_-14px_rgba(144,69,40,0.8)] hover:bg-[#7b381e] transition-colors"
-            >
-              Browse episodes
-              <span className="transition-transform duration-300 group-hover:translate-x-1">
+            >{pageCopy('text07', "Browse episodes")}<span className="transition-transform duration-300 group-hover:translate-x-1">
                 <Arrow />
               </span>
             </a>
             <Link
               to="/enquire?topic=Collaboration#enquiry-form"
               className="text-[13px] font-semibold text-[#221C19] underline decoration-[#D48D3B] decoration-2 underline-offset-[6px] hover:text-[#904528] transition-colors"
-            >
-              Suggest a guest
-            </Link>
+            >{pageCopy('text08', "Suggest a guest")}</Link>
           </div>
 
           <ul className="ph-copy mt-10 flex flex-wrap gap-2" aria-label="Series">
@@ -182,8 +185,7 @@ export default function PodcastsHero({ isReady = true }) {
                 <div key={ep.id} className="relative w-full h-full rounded-[22px] overflow-hidden bg-[#EDE7DC] shadow-[0_40px_70px_-36px_rgba(34,28,25,0.7)]">
                   <img src={ep.thumbnail} alt={ep.title} className="w-full h-full object-cover" />
                   <span className="absolute inset-0 bg-gradient-to-t from-[#1C1613]/70 via-transparent to-transparent" />
-                  <span className="absolute top-4 left-4 inline-flex items-center h-7 px-3 rounded-full bg-[#FFFDF9]/95 text-[#904528] text-[10px] font-bold tracking-[0.2em] uppercase">
-                    Ep. {String(ep.number).padStart(2, '0')}
+                  <span className="absolute top-4 left-4 inline-flex items-center h-7 px-3 rounded-full bg-[#FFFDF9]/95 text-[#904528] text-[10px] font-bold tracking-[0.2em] uppercase">{pageCopy('text09', "Ep. ")}{String(ep.number).padStart(2, '0')}
                   </span>
                   <span className="absolute left-4 right-4 bottom-4 text-white">
                     <span className="block text-[9.5px] font-semibold tracking-[0.22em] uppercase text-[#F0B877]">{categoryLabel(ep.category)}</span>
@@ -208,8 +210,7 @@ export default function PodcastsHero({ isReady = true }) {
                 </a>
                 <div key={ep.id} className="ph-swap min-w-0 flex-1">
                   <p className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.22em] uppercase text-[#904528]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#D48D3B] animate-pulse" />
-                    Now playing · Ep. {String(ep.number).padStart(2, '0')}
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#D48D3B] animate-pulse" />{pageCopy('text10', "Now playing · Ep. ")}{String(ep.number).padStart(2, '0')}
                   </p>
                   <p className="mt-1 font-master-heading text-[1.15rem] sm:text-[1.3rem] leading-tight text-[#1C1613] truncate">{ep.title}</p>
                   <p className="mt-0.5 text-[12.5px] text-[#6B615B] truncate">
@@ -226,7 +227,7 @@ export default function PodcastsHero({ isReady = true }) {
 
               {/* mini sleeves */}
               <div className="mt-4 pt-4 border-t border-[#221C19]/8 flex items-center gap-2 sm:gap-3">
-                <span className="hidden sm:block text-[10px] font-semibold tracking-[0.22em] uppercase text-[#8C7F76] mr-1">Episodes</span>
+                <span className="hidden sm:block text-[10px] font-semibold tracking-[0.22em] uppercase text-[#8C7F76] mr-1">{pageCopy('text11', "Episodes")}</span>
                 {EPISODES.map((e, i) => {
                   const on = i === active
                   return (

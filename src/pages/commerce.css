@@ -1,0 +1,124 @@
+.shop-commerce {
+  width: min(1140px, 92%);
+  margin: 140px auto 70px;
+  min-height: 50vh;
+}
+.shop-heading,
+.shop-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.shop-heading h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  font-family: serif;
+}
+.shop-heading nav {
+  display: flex;
+  gap: 18px;
+}
+.shop-panel {
+  display: block;
+  background: #fff;
+  border: 1px solid #e8ddcf;
+  border-radius: 16px;
+  padding: 26px;
+  margin: 22px 0;
+}
+.shop-panel h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+.shop-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.shop-commerce label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.shop-commerce input,
+.shop-commerce select {
+  display: block;
+  background: white;
+  border: 1px solid #cbbeb4;
+  border-radius: 6px;
+  padding: 10px;
+  width: 100%;
+  margin-top: 5px;
+}
+.shop-button {
+  display: inline-block;
+  border: 0;
+  background: #904528;
+  color: white;
+  border-radius: 30px;
+  padding: 12px 25px;
+  margin-top: 14px;
+  cursor: pointer;
+}
+.shop-commerce button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.shop-line {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid #eee;
+}
+.shop-line img {
+  width: 70px;
+  height: 85px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.shop-line > div {
+  flex: 1;
+}
+.shop-line input {
+  max-width: 85px;
+}
+.shop-line button,
+.shop-payment button {
+  color: #904528;
+  text-decoration: underline;
+}
+.shop-total {
+  font-size: 20px;
+  border-top: 1px solid #e8ddcf;
+  padding-top: 18px;
+  margin-top: 20px;
+}
+.shop-error {
+  background: #fff1ef;
+  color: #9c2720;
+  padding: 16px;
+  border-radius: 8px;
+}
+.shop-order {
+  display: flex;
+  gap: 15px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.shop-payment {
+  padding: 18px 0;
+  border-bottom: 1px solid #eee;
+}
+@media (max-width: 700px) {
+  .shop-columns {
+    grid-template-columns: 1fr;
+  }
+  .shop-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+  .shop-line {
+    flex-wrap: wrap;
+  }
+}
