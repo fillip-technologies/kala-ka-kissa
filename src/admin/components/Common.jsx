@@ -57,6 +57,34 @@ export function Message({ error, message }) {
     </>
   );
 }
+export function ImagePreview({ src, label = '', className = '' }) {
+  const [failedSrc, setFailedSrc] = useState('');
+  if (!src || failedSrc === src) {
+    return (
+      <span
+        className={`admin-preview-fallback ${className}`.trim()}
+        role="img"
+        aria-label={label ? `${label} (no image)` : 'No image'}
+        title={label || 'No image'}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="8.5" cy="9.5" r="1.5" />
+          <path d="m21 16-5-5L5 20" />
+        </svg>
+      </span>
+    );
+  }
+  return (
+    <img
+      className={`admin-preview ${className}`.trim()}
+      src={src}
+      alt={label || 'Preview'}
+      onError={() => setFailedSrc(src)}
+    />
+  );
+}
+
 export function Pagination({ page, total, pages, onPage }) {
   const last = pages || Math.max(1, Math.ceil(total / 10));
   return (

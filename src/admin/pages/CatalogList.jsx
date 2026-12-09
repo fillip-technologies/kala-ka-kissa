@@ -6,6 +6,7 @@ import {
   useData,
   Loading,
   Message,
+  ImagePreview,
   Pagination,
 } from "../components/Common.jsx";
 
@@ -43,22 +44,30 @@ export default function CatalogList({ module }) {
   const product = data.config.nameField === "product_name";
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h1 className="admin-title mb-0">{data.title}</h1>
-        {data.canCreate !== false && <Link to={`/${module}/create`} className="btn btn-primary">
-          + Create new
-        </Link>}
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h1 className="admin-title mb-0">{data.title}</h1>
+        </div>
+        {data.canCreate !== false && (
+          <Link to={`/${module}/create`} className="btn btn-primary">
+            + Create new
+          </Link>
+        )}
       </div>
       <Message error={actionError} message={message} />
-      {data.canCreate === false && <p className="text-secondary">Your account already has an artist profile. Use Edit to update it.</p>}
+      {data.canCreate === false && (
+        <p className="text-secondary">
+          Your account already has an artist profile. Use Edit to update it.
+        </p>
+      )}
       <div className="card">
         <div className="table-responsive">
-          <table className="table table-striped align-middle mb-0">
+          <table className="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th>ID</th>
+                <th style={{ width: 80 }}>ID</th>
                 <th>Name</th>
-                <th>Image</th>
+                <th style={{ width: 96 }}>Image</th>
                 {product && (
                   <>
                     <th>SKU</th>
@@ -66,58 +75,58 @@ export default function CatalogList({ module }) {
                     <th>Stock</th>
                   </>
                 )}
-                <th>Status</th>
-                <th>Actions</th>
+                <th style={{ width: 120 }}>Status</th>
+                <th className="text-end" style={{ width: 190 }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {data.rows.map((row) => (
                 <tr key={row.id}>
-                  <td>{row.id}</td>
-                  <td>{row[data.config.nameField]}</td>
+                  <td className="admin-table-id">#{row.id}</td>
+                  <td className="fw-semibold">{row[data.config.nameField]}</td>
                   <td>
-                    {(row.image_one || row.portrait) && (
-                      <img
-                        className="admin-preview"
-                        src={row.image_one || row.portrait}
-                        alt="Preview"
-                      />
-                    )}
+                    <ImagePreview
+                      src={row.image_one || row.portrait}
+                      label={row[data.config.nameField]}
+                    />
                   </td>
                   {product && (
                     <>
-                      <td>{row.sku}</td>
-                      <td>₹{row.price}</td>
+                      <td className="text-secondary small">{row.sku}</td>
+                      <td className="fw-medium">₹{row.price}</td>
                       <td>{row.stock}</td>
                     </>
                   )}
                   <td>
                     <span
-                      className={`badge text-bg-${row.status ? "success" : "secondary"}`}
+                      className={`admin-status-pill ${row.status ? "admin-status-pill--success" : "admin-status-pill--muted"}`}
                     >
                       {row.status ? "Active" : "Inactive"}
                     </span>
                   </td>
-                  <td className="admin-table-actions">
-                    <Link
-                      className="btn btn-sm btn-primary me-2"
-                      to={`/${module}/${row.id}/edit`}
-                    >
-                      Edit
-                    </Link>
-                    <button
-                      className="btn btn-sm btn btn-danger"
-                      disabled={busy}
-                      onClick={() => changeStatus(row)}
-                    >
-                      {row.status ? "Deactivate" : "Activate"}
-                    </button>
+                  <td className="admin-table-actions text-end">
+                    <div className="d-inline-flex align-items-center gap-2">
+                      <Link
+                        className="btn btn-sm btn-outline-primary"
+                        to={`/${module}/${row.id}/edit`}
+                      >
+                        Edit
+                      </Link>
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${row.status ? "btn-outline-danger" : "btn-outline-success"}`}
+                        disabled={busy}
+                        onClick={() => changeStatus(row)}
+                      >
+                        {row.status ? "Deactivate" : "Activate"}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
               {!data.rows.length && (
                 <tr>
-                  <td colSpan={product ? 8 : 5} className="text-center py-4">
+                  <td colSpan={product ? 8 : 5} className="text-center text-secondary py-5">
                     No records found.
                   </td>
                 </tr>

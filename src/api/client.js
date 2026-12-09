@@ -2,7 +2,7 @@
 // - Same-origin `/api` (Vite proxies it to the backend in development).
 // - Cookies are sent (`kkk_user` login cookie is HTTP-only).
 // - Errors are thrown as ApiError with the server's message, status and field errors.
-import { PUBLIC_ENDPOINTS, endpoint, publicApiUrl } from '../admin/shared/apiEndpoints.js'
+import { PUBLIC_ENDPOINTS, endpoint, publicApiUrl, resolveAssetUrls } from '../admin/shared/apiEndpoints.js'
 
 export { PUBLIC_ENDPOINTS, endpoint }
 
@@ -47,5 +47,5 @@ export async function apiRequest(path, { method = 'GET', body, headers = {}, tim
     const fallback = response.status === 429 ? 'Too many attempts. Please wait a few minutes and try again.' : 'Something went wrong. Please try again.'
     throw new ApiError(data?.message || fallback, response.status, data?.errors)
   }
-  return data ?? {}
+  return resolveAssetUrls(data ?? {})
 }

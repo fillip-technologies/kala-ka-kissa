@@ -300,9 +300,15 @@ body {
   align-items: center;
   gap: 10px;
   color: #cfd8e6;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.sidebar-menu .nav-link:hover,
+.sidebar-menu .nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
 .sidebar-menu .nav-link.active {
+  background: #304665;
+  box-shadow: inset 3px 0 #a6c6f1;
   color: #fff;
 }
 .sidebar-icon {
@@ -318,35 +324,203 @@ body {
   text-align: left;
   cursor: pointer;
 }
+.sidebar-menu .sidebar-group:focus-visible {
+  outline: 2px solid #a6c6f1;
+  outline-offset: -2px;
+}
+.sidebar-menu .sidebar-group[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
 .sidebar-menu .sidebar-group.has-active {
+  background: #304665;
+  box-shadow: inset 3px 0 #a6c6f1;
   color: #fff;
   font-weight: 600;
 }
 .sidebar-caret {
   margin-left: auto;
-  font-size: 18px;
-  line-height: 1;
-  transition: transform 0.18s ease;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.75;
+  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 .sidebar-caret.open {
   transform: rotate(90deg);
+  opacity: 1;
 }
 .sidebar-sub {
   list-style: none;
-  margin: 0 0 4px 23px;
-  padding: 0 0 0 6px;
-  border-left: 1px solid #ffffff22;
+  margin: 2px 6px 6px 22px;
+  padding: 2px 0 2px 10px;
+  border-left: 1px solid #ffffff26;
 }
 .sidebar-sub[hidden] {
   display: none;
 }
 .sidebar-menu .sidebar-sub .nav-link {
   padding: 7px 12px;
-  margin: 2px 6px 2px 0;
+  margin: 2px 0;
   font-size: 13.5px;
   color: #aebbd0;
+  border-radius: 6px;
 }
-.sidebar-menu .sidebar-sub .nav-link:hover,
-.sidebar-menu .sidebar-sub .nav-link.active {
+.sidebar-menu .sidebar-sub .nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
   color: #fff;
+}
+.sidebar-menu .sidebar-sub .nav-link.active {
+  background: #304665;
+  box-shadow: inset 3px 0 #a6c6f1;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Tables, image previews, status pills, and Opportunities inbox/forms */
+.admin-preview {
+  width: 60px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e0e7ef;
+  background: #f1f5f9;
+  display: block;
+}
+.admin-preview-fallback {
+  width: 60px;
+  height: 46px;
+  border-radius: 8px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+.admin-preview-cover {
+  width: 112px;
+  height: 84px;
+  flex-shrink: 0;
+}
+.admin-table-id {
+  color: #64748b;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.admin-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.admin-status-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.admin-status-pill--success {
+  background: #e6f4ea;
+  color: #137333;
+}
+.admin-status-pill--muted {
+  background: #f1f5f9;
+  color: #475569;
+}
+.admin-status-pill--warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+.admin-status-pill--danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.admin-status-pill--info {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+.admin-inbox-card {
+  overflow: hidden;
+}
+.admin-inbox-card .card-body {
+  padding: 20px 22px;
+}
+.admin-inbox-card .card-footer {
+  border-top: 1px solid #edf0f5;
+  padding: 14px 22px;
+}
+.admin-inbox-card--pending {
+  border-color: #93c5fd;
+  box-shadow: 0 3px 14px rgba(37, 99, 235, 0.08);
+}
+.admin-inbox-note {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: #334155;
+}
+.admin-inbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.admin-inbox-field {
+  background: #f8fafc;
+  border: 1px solid #edf2f7;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.admin-inbox-field-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 3px;
+}
+.admin-inbox-field-value {
+  font-size: 13.5px;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+.admin-form-section {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #577393;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-top: 8px;
 }

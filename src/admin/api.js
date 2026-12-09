@@ -1,5 +1,5 @@
 import { ADMIN_ENDPOINTS } from './shared/apiEndpoints.js';
-import { adminApiUrl } from './shared/apiEndpoints.js';
+import { adminApiUrl, resolveAssetUrls } from './shared/apiEndpoints.js';
 // All admin requests go through one function. JWT stays in an HTTP-only cookie.
 export async function api(path, method = "GET", body) {
   const options = { method, credentials: "include" };
@@ -21,5 +21,5 @@ export async function api(path, method = "GET", body) {
     error.status = response.status;
     throw error;
   }
-  return data;
+  return resolveAssetUrls(data);
 }

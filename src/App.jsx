@@ -13,7 +13,8 @@ import { CraftsPage, CraftDetailPage } from './pages/crafts'
 import { OpportunitiesPage, OpportunityDetailPage, SubmitOpportunityPage } from './pages/opportunities'
 import { PaintingsPage, PaintingDetailPage } from './pages/paintings'
 import { StoriesPage, StoryDetailPage } from './pages/stories'
-import { EventsPage } from './pages/events'
+import { EventsPage, EventDetailPage } from './pages/events'
+import { NewsPage, NewsDetailPage } from './pages/news'
 import { PodcastsPage } from './pages/podcasts'
 import { CartPage, CheckoutPage, OrdersPage, OrderDetailPage } from './pages/shop'
 import { ScrollTrigger } from './animations'
@@ -96,6 +97,9 @@ export default function App() {
         <Route path="/stories" element={<StoriesPage isHeroReady={isHeroReady} />} />
         <Route path="/stories/:slug" element={<StoryDetailPage />} />
         <Route path="/events" element={<EventsPage isHeroReady={isHeroReady} />} />
+        <Route path="/events/:slug" element={<EventDetailPage />} />
+        <Route path="/news" element={<NewsPage />} />
+        <Route path="/news/:slug" element={<NewsDetailPage />} />
         <Route path="/podcasts" element={<PodcastsPage isHeroReady={isHeroReady} />} />
         <Route path="/opportunities" element={<OpportunitiesPage isHeroReady={isHeroReady} />} />
         <Route path="/opportunities/submit" element={<SubmitOpportunityPage isHeroReady={isHeroReady} />} />

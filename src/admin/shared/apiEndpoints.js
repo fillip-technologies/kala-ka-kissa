@@ -206,3 +206,17 @@ const browserBase = import.meta.env?.VITE_API_BASE_URL || defaultApiBase();
 export const apiConfig = createApiConfig(browserBase);
 export const publicApiUrl = path => apiConfig.publicBaseUrl + path;
 export const adminApiUrl = path => apiConfig.adminBaseUrl + path;
+
+// Uploaded files live on the backend host. When the API is on another origin,
+// rewrite "/uploads/..." and "/admin-assets/..." paths so images load from there.
+const assetOrigin = /^https?:\/\//.test(apiConfig.publicBaseUrl) ? new URL(apiConfig.publicBaseUrl).origin : '';
+const assetPath = /^\/(uploads|admin-assets)\//;
+export function resolveAssetUrls(value) {
+  if (!assetOrigin) return value;
+  if (typeof value === 'string') return assetPath.test(value) ? assetOrigin + value : value;
+  if (Array.isArray(value)) return value.map(resolveAssetUrls);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, resolveAssetUrls(item)]));
+  }
+  return value;
+}
