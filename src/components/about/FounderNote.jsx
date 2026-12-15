@@ -1,7 +1,8 @@
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
-import { founder, team } from '../../data/about'
+// `team` is used by "The people behind" strip below — hidden for now; restore with it.
+import { founder /* , team */ } from '../../data/about'
 import { useSection } from '../../context/useSiteContent'
 
 const BG = '#F8ECE3' // soft blush paper — light, sits between the canvas and warm-white sections
@@ -102,15 +103,15 @@ export default function FounderNote() {
         { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.8, ease: 'power1.inOut', scrollTrigger: { trigger: '.fn-sign', start: 'top 88%' } }
       )
 
-      // Team strip
-      gsap.from('.fn-member', {
-        y: 50,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.1,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.fn-team', start: 'top 85%' },
-      })
+      // Team strip — hidden for now (see "The people behind" below)
+      // gsap.from('.fn-member', {
+      //   y: 50,
+      //   opacity: 0,
+      //   duration: 0.9,
+      //   stagger: 0.1,
+      //   ease: 'power3.out',
+      //   scrollTrigger: { trigger: '.fn-team', start: 'top 85%' },
+      // })
 
       // 3D mouse tilt on the photo stack (mouse devices only)
       if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
@@ -255,7 +256,7 @@ export default function FounderNote() {
               <div className="fn-sign mt-10 flex flex-wrap items-end justify-between gap-6">
                 <div>
                   <p className="fn-para font-master-body text-sm text-[#6B615B]">{founder.closing}</p>
-                  <p className="fn-signature font-master-hand font-bold text-5xl sm:text-6xl leading-none text-[#1C1613] -rotate-2 mt-2 pb-2">
+                  <p className="fn-signature font-master-signature font-bold text-5xl sm:text-6xl leading-[1.15] text-[#1C1613] -rotate-2 mt-2 pb-2 pr-4">
                     {founder.name}
                   </p>
                   <p className="fn-para mt-2 font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#904528]">
@@ -267,7 +268,9 @@ export default function FounderNote() {
           </div>
         </div>
 
-        {/* ================= The people behind ================= */}
+        {/* ================= The people behind — HIDDEN FOR NOW =================
+            To show it again: remove this comment wrapper (down to "END people behind"),
+            restore `team` in the import at the top and the "Team strip" animation.
         <div className="fn-team mt-20 sm:mt-28">
           <div className="fn-fade flex items-center gap-4 mb-10 sm:mb-12">
             <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528] shrink-0">
@@ -299,6 +302,7 @@ export default function FounderNote() {
             ))}
           </ul>
         </div>
+        ================= END people behind ================= */}
       </div>
     </section>
   )

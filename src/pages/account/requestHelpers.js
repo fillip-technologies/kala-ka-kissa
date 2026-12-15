@@ -9,7 +9,7 @@ export const REQUEST_STATUS_META = {
 
 export const KIND_LABEL = {
   SELL: 'Artwork sale',
-  SECOND_HAND: 'Second-hand sale',
+  SECOND_HAND: 'Pre-loved sale',
   BOOK_ARTIST: 'Artist booking',
   COLLABORATION: 'Collaboration',
   OTHER: 'General request',

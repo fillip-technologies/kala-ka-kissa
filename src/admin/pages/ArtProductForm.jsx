@@ -335,6 +335,25 @@ export default function ArtProductForm() {
                 </select>
               </div>
 
+              {/* Condition: saved inside additional_information.condition. Pre-owned paintings
+                  are listed on the public "Pre-loved Paintings" page (/paintings/pre-loved). */}
+              <div className="col-md-6">
+                <label htmlFor="condition" className="form-label">
+                  Condition
+                </label>
+                <select
+                  id="condition"
+                  name="condition"
+                  className="form-select"
+                  defaultValue={['USED_GOOD', 'USED_FAIR', 'RESTORED'].includes(row?.additional_information?.condition) ? row.additional_information.condition : ''}
+                >
+                  <option value="">Original (new from the artist)</option>
+                  <option value="USED_GOOD">Pre-loved: good condition</option>
+                  <option value="USED_FAIR">Pre-loved: fair condition</option>
+                  <option value="RESTORED">Pre-loved: restored</option>
+                </select>
+              </div>
+
               <div className="col-12">
                 <SellingPricePreview price={enteredPrice ?? row?.price ?? ''} admin />
               </div>

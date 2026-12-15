@@ -5,6 +5,7 @@ import { gsap, ScrollTrigger } from '../../animations'
 import { canvasTextureStyle } from '../../constants/canvasTexture'
 import logoImg from '../../assets/logo.png'
 import { fromSite } from '../../api/contentStore'
+import { CONTACT } from '../../constants/contact'
 
 const DEMO_COLUMNS = [
   {
@@ -22,6 +23,7 @@ const DEMO_COLUMNS = [
       { label: 'Exhibitions & Events', to: '/events' },
       { label: 'Artist Opportunities', to: '/opportunities' },
       { label: 'Artists', to: '/artists' },
+      { label: 'Collaborate', to: '/collaborate' },
     ],
   },
   {
@@ -34,11 +36,10 @@ const DEMO_COLUMNS = [
   },
 ]
 
-// ⚠️ Replace '#' with the client's real profile URLs.
 const DEMO_SOCIALS = [
   {
     label: 'Instagram',
-    href: '#',
+    href: 'https://www.instagram.com/kalakakissa/',
     icon: (
       <>
         <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
@@ -49,7 +50,7 @@ const DEMO_SOCIALS = [
   },
   {
     label: 'YouTube',
-    href: '#',
+    href: 'https://www.youtube.com/@kalakakissa',
     icon: (
       <>
         <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
@@ -59,7 +60,7 @@ const DEMO_SOCIALS = [
   },
   {
     label: 'Facebook',
-    href: '#',
+    href: 'https://www.facebook.com/profile.php?id=61596844951411',
     icon: <path d="M14 8.5h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3.5h2.5V21H14v-6.5h2.5L17 11h-3V9a.5.5 0 0 1 .5-.5Z" />,
   },
   {
@@ -74,12 +75,21 @@ const COLUMNS = fromSite('footer', 'columns', DEMO_COLUMNS)
 // Icons stay in code; the admin sets each network's link (matched by label)
 const SOCIALS = DEMO_SOCIALS.map((s) => {
   const saved = fromSite('footer', 'socials', []).find((x) => x.label?.toLowerCase() === s.label.toLowerCase())
-  return saved?.href ? { ...s, href: saved.href } : s
-})
+  const href = saved?.href?.trim()
+  return href && href !== '#' ? { ...s, href } : s
+}).filter((s) => s.href && s.href !== '#')
 const WORDMARK = fromSite('footer', 'wordmark', 'Kala Ka Kissa')
 const DESCRIPTION = fromSite('footer', 'description', "A home for India's artists — their work, their stories and the stages waiting for them.")
 const COPYRIGHT = fromSite('footer', 'copyright', 'Kala Ka Kissa. All rights reserved.')
 const CREDIT = fromSite('footer', 'credit', 'Fillip Technologies')
+
+// Shares the admin-editable "contact-content" section with the Enquire page
+const CONTACT_ITEMS = [
+  { label: 'Visit us', value: CONTACT.location, href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.location)}`, external: true, span: 'sm:col-span-2 lg:col-span-4' },
+  { label: 'Email', value: CONTACT.email, href: `mailto:${CONTACT.email}`, span: 'lg:col-span-3' },
+  { label: 'Call', value: CONTACT.phone, href: `tel:${CONTACT.phoneHref}`, span: 'lg:col-span-2' },
+  { label: 'YouTube', value: CONTACT.youtubeLabel, href: CONTACT.youtube, external: true, span: 'lg:col-span-3' },
+]
 
 export default function Footer() {
   const footerRef = useRef(null)
@@ -157,6 +167,7 @@ export default function Footer() {
                 <a
                   key={s.label}
                   href={s.href}
+                  {...(s.href && s.href !== '#' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   aria-label={s.label}
                   className="grid place-items-center w-11 h-11 rounded-full border border-[#221C19]/15 text-[#221C19] hover:bg-[#904528] hover:border-[#904528] hover:text-white hover:-translate-y-1 transition-all duration-300"
                 >
@@ -191,6 +202,22 @@ export default function Footer() {
             </nav>
           ))}
         </div>
+
+        {/* ================= Contact details ================= */}
+        <address className="ft-col not-italic grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-6 py-8 border-t border-[#221C19]/12">
+          {CONTACT_ITEMS.map((c) => (
+            <div key={c.label} className={c.span}>
+              <p className="font-master-body text-[11px] font-bold tracking-[0.26em] uppercase text-[#904528]">{c.label}</p>
+              <a
+                href={c.href}
+                {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="mt-2 block font-master-body text-[15px] leading-relaxed text-[#3A302B] hover:text-[#904528] transition-colors break-words"
+              >
+                {c.value}
+              </a>
+            </div>
+          ))}
+        </address>
       </div>
 
       {/* ================= Giant wordmark ================= */}

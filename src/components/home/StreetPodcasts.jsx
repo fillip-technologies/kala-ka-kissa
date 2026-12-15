@@ -314,7 +314,7 @@ export default function StreetPodcasts() {
             {/* Subscribe */}
             <div className="mt-6 lg:mt-auto lg:pt-8">
               <a
-                href={t('subscribeUrl', '#')}
+                href={t('subscribeUrl', 'https://www.youtube.com/@kalakakissa')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-center justify-between gap-4 p-4 pl-5 rounded-2xl bg-[#F7F2EA] border border-[#E8E1D5] hover:border-[#904528]/40 transition-colors"

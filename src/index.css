@@ -29,6 +29,8 @@
   --font-master-devanagari: 'Noto Serif Devanagari', Georgia, serif;
   --font-master-mono: 'Space Mono', monospace;
   --font-master-hand: 'Caveat', 'Segoe Script', cursive;
+  /* Founder signature (About page) — readable signature script */
+  --font-master-signature: 'Dancing Script', 'Segoe Script', cursive;
 }
 
 /* Global resets and master typography defaults */

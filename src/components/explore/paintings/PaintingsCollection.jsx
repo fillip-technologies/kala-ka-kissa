@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
-import { PAINTINGS, PAINTING_SORTS, PAINTING_STYLES } from '../../../data/paintings'
+import { ORIGINAL_PAINTINGS, PAINTING_SORTS, PAINTING_STYLES } from '../../../data/paintings'
 import PaintingCard from './PaintingCard'
 import { useSection } from '../../../context/useSiteContent'
 
@@ -46,9 +46,19 @@ function sortPaintings(list, sort) {
  * Sticky filter bar (style chips with counts, search, sort, available-only) over a
  * staggered masonry wall of matted paintings. `?style=Madhubani` (from the hero chips)
  * preselects a style. Anchor: #collection.
+ *
+ * Reused by the Pre-loved Paintings page: pass `items`, its own CMS `section` key and
+ * default `copy` (text01…text17), and `hideEmptyStyles` to drop chips with no paintings.
  */
-export default function PaintingsCollection() {
-  const t = useSection('page-paintings-paintings-collection')
+export default function PaintingsCollection({
+  items = ORIGINAL_PAINTINGS,
+  section = 'page-paintings-paintings-collection',
+  copy = {},
+  hideEmptyStyles = false,
+}) {
+  const cms = useSection(section)
+  const t = (key, fallback) => cms(key, copy[key] ?? fallback)
+  const PAINTINGS = items
   const sectionRef = useRef(null)
   const cols = useColumnCount()
   const [searchParams] = useSearchParams()
@@ -71,7 +81,8 @@ export default function PaintingsCollection() {
     const c = { [ALL]: PAINTINGS.length }
     PAINTING_STYLES.forEach((s) => (c[s] = PAINTINGS.filter((p) => p.category === s).length))
     return c
-  }, [])
+  }, [PAINTINGS])
+  const styles = hideEmptyStyles ? PAINTING_STYLES.filter((s) => counts[s] > 0) : PAINTING_STYLES
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -82,7 +93,7 @@ export default function PaintingsCollection() {
       return [p.title, p.artist.name, p.artist.location, p.category, p.medium].some((f) => f.toLowerCase().includes(q))
     })
     return sortPaintings(list, sort)
-  }, [style, query, sort, availableOnly])
+  }, [PAINTINGS, style, query, sort, availableOnly])
 
   // Deal results round-robin into columns so reading order stays left → right
   const columns = useMemo(() => Array.from({ length: cols }, (_, c) => results.filter((_, i) => i % cols === c)), [results, cols])
@@ -159,7 +170,7 @@ export default function PaintingsCollection() {
                 aria-label="Painting styles"
                 className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pr-6"
               >
-                {[ALL, ...PAINTING_STYLES].map((s) => {
+                {[ALL, ...styles].map((s) => {
                   const active = style === s
                   const empty = counts[s] === 0
                   return (

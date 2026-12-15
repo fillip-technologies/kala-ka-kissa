@@ -1,3 +1,5 @@
 export { default as PaintingsHero } from './PaintingsHero'
 export { default as PaintingsCollection } from './PaintingsCollection'
 export { default as PaintingCard } from './PaintingCard'
+export { default as SecondhandHero } from './SecondhandHero'
+export { default as SecondhandTeaser } from './SecondhandTeaser'

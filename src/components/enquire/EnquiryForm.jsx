@@ -30,6 +30,8 @@ const Icon = ({ children, size = 18 }) => (
   </svg>
 )
 
+const whatsappDigits = String(CONTACT.whatsappNumber || CONTACT.phoneHref || CONTACT.phone || '').replace(/\D/g, '')
+
 const DETAILS = [
   {
     label: 'Email us',
@@ -48,15 +50,66 @@ const DETAILS = [
     href: `tel:${CONTACT.phoneHref}`,
     icon: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
   },
+  ...(whatsappDigits
+    ? [
+        {
+          label: 'WhatsApp',
+          value: CONTACT.phone,
+          href: `https://wa.me/${whatsappDigits}`,
+          external: true,
+          icon: (
+            <>
+              <path d="M20 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.5-4.4A8.5 8.5 0 1 1 20 11.5Z" />
+              <path d="M9.5 9.2c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.4.5c-.1.1-.2.3 0 .5.4.7 1.1 1.4 1.8 1.8.2.1.4.1.5 0l.6-.4c.2-.1.4-.1.6 0l1.5.7c.3.1.4.3.4.5 0 .6-.4 1.2-1 1.4-.5.2-1.2.2-2.2-.2-1.8-.7-3.4-2.3-4.1-4.1-.4-1-.4-1.7-.2-2.2Z" />
+            </>
+          ),
+        },
+      ]
+    : []),
   {
     label: 'Visit us',
     value: CONTACT.location,
+    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.location)}`,
+    external: true,
+    wrap: true,
     icon: (
       <>
         <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
         <circle cx="12" cy="9.5" r="2.5" />
       </>
     ),
+  },
+  {
+    label: 'Watch us',
+    value: CONTACT.youtubeLabel,
+    href: CONTACT.youtube,
+    external: true,
+    icon: (
+      <>
+        <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
+        <path d="m10.5 9.5 4 2.5-4 2.5v-5Z" fill="currentColor" />
+      </>
+    ),
+  },
+  {
+    label: 'Instagram',
+    value: CONTACT.instagramLabel,
+    href: CONTACT.instagram,
+    external: true,
+    icon: (
+      <>
+        <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
+      </>
+    ),
+  },
+  {
+    label: 'Facebook',
+    value: CONTACT.facebookLabel,
+    href: CONTACT.facebook,
+    external: true,
+    icon: <path d="M14 8.5h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3.5h2.5V21H14v-6.5h2.5L17 11h-3V9a.5.5 0 0 1 .5-.5Z" />,
   },
   {
     label: 'Working hours',
@@ -226,14 +279,14 @@ export default function EnquiryForm() {
                   </span>
                   <span className="min-w-0">
                     <span className="block font-master-body text-[10px] font-bold tracking-[0.2em] uppercase text-[#9E948D]">{d.label}</span>
-                    <span className="block font-master-body text-[15px] font-medium text-[#221C19] truncate">{d.value}</span>
+                    <span className={`block font-master-body text-[15px] font-medium text-[#221C19] ${d.wrap ? 'leading-snug' : 'truncate'}`}>{d.value}</span>
                   </span>
                 </>
               )
               return (
                 <li key={d.label} className="eq-fade">
                   {d.href ? (
-                    <a href={d.href} className="group flex items-center gap-4 p-3 pr-5 rounded-2xl hover:bg-[#FFFDF9]/80 transition-colors">
+                    <a href={d.href} {...(d.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="group flex items-center gap-4 p-3 pr-5 rounded-2xl hover:bg-[#FFFDF9]/80 transition-colors">
                       {content}
                     </a>
                   ) : (

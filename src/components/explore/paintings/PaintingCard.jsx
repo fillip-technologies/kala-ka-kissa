@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../../../context/useCart'
 import { formatPrice } from '../../../data/artworks'
+import { CONDITION_LABELS } from '../../../data/paintings'
 import { useSection } from '../../../context/useSiteContent'
 
 const CartIcon = () => (
@@ -47,6 +48,7 @@ export default function PaintingCard({ art }) {
 
   let badge = null
   if (soldOut) badge = { text: 'Sold', cls: 'bg-[#221C19] text-white' }
+  else if (art.secondHand) badge = { text: 'Pre-loved', cls: 'bg-[#2F5D50] text-white' }
   else if (art.stock === 1) badge = { text: 'One of one', cls: 'bg-[#904528] text-white' }
   else if (art.year >= 2026) badge = { text: 'New', cls: 'bg-[#FFFDF9] text-[#221C19]' }
 
@@ -109,6 +111,12 @@ export default function PaintingCard({ art }) {
         </p>
         <p className="mt-2 flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.18em] uppercase text-[#904528]">
           {art.category}
+          {art.secondHand && CONDITION_LABELS[art.condition] && (
+            <>
+              <span className="w-1 h-1 rounded-full bg-[#D48D3B]" />
+              <span className="text-[#2F5D50] tracking-[0.12em] shrink-0">{CONDITION_LABELS[art.condition]}</span>
+            </>
+          )}
           <span className="w-1 h-1 rounded-full bg-[#D48D3B]" />
           <span className="text-[#9E948D] tracking-[0.12em] truncate">{art.size}</span>
         </p>

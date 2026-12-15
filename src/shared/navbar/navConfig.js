@@ -10,6 +10,7 @@ const DEMO_NAV_ITEMS = [
     label: 'Explore',
     items: [
       { label: 'Shop Paintings', desc: 'Original handmade paintings', to: '/paintings', icon: 'palette' },
+      { label: 'Pre-loved Paintings', desc: 'Paintings ready for a second home', to: '/paintings/pre-loved', icon: 'tag' },
       { label: 'Shop Crafts', desc: 'Handmade crafts and art products', to: '/crafts', icon: 'bag' },
       { label: 'Artist Profiles', desc: 'Meet the makers behind the work', to: '/artists', icon: 'user' },
     ],
@@ -29,6 +30,7 @@ const DEMO_NAV_ITEMS = [
     items: [
       { label: 'Artist Opportunities', desc: 'Open calls, auditions & competitions', to: '/opportunities', icon: 'star' },
       { label: 'Submit an Opportunity', desc: 'List an event or open call', to: '/opportunities/submit', icon: 'plus' },
+      { label: 'Collaborate with Us', desc: 'Brands, venues, schools & media', to: '/collaborate', icon: 'handshake' },
     ],
   },
 ]

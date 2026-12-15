@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../context/useAuth'
 import SellingPricePreview from '../../components/common/SellingPricePreview'
 import { resolveAssetUrls } from '../../admin/shared/apiEndpoints.js'
@@ -81,6 +82,22 @@ export default function RequestFormSection({
   // Stores { key, bodyText } for idempotent retries of an unchanged failed submission.
   const idempotencyRef = useRef(null)
   const fileInputRef = useRef(null)
+
+  // `?request=BOOK_ARTIST` / `?request=COLLABORATION` (from the Opportunities "Book an artist"
+  // section or the /collaborate page) preselects the first active type of that kind once the
+  // types have loaded; an optional `&title=` prefills the request title.
+  const [searchParams] = useSearchParams()
+  const requestedKind = searchParams.get('request')
+  const requestedTitle = (searchParams.get('title') || '').slice(0, 191)
+  const [preselectDone, setPreselectDone] = useState(false)
+  if (!preselectDone && !selectedTypeId && requestedKind && types.length) {
+    setPreselectDone(true)
+    const match = types.find((t) => t.kind === requestedKind)
+    if (match) {
+      setSelectedTypeId(String(match.id))
+      setDraft({ ...createInitialDraft(match.kind, profilePhone), ...(requestedTitle ? { title: requestedTitle } : {}) })
+    }
+  }
 
   // Select the matching active type or fall back to the first active type.
   const activeType = types.find((t) => String(t.id) === String(selectedTypeId)) || types[0] || null

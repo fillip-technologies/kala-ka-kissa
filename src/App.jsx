@@ -4,15 +4,17 @@ import { Preloader } from './components/common'
 import { Navbar } from './shared/navbar'
 import { Footer } from './shared/footer'
 import CartToast from './shared/CartToast'
+import WhatsAppButton from './shared/WhatsAppButton'
 import { HomePage } from './pages/home'
 import { AboutPage } from './pages/about'
 import { EnquirePage } from './pages/enquire'
+import { CollaboratePage } from './pages/collaborate'
 import { LoginPage, SignupPage } from './pages/auth'
 import PhonePromptModal from './components/auth/PhonePromptModal'
 import { ArtistsPage, ArtistDetailPage } from './pages/artists'
 import { CraftsPage, CraftDetailPage } from './pages/crafts'
 import { OpportunitiesPage, OpportunityDetailPage, SubmitOpportunityPage } from './pages/opportunities'
-import { PaintingsPage, PaintingDetailPage } from './pages/paintings'
+import { PaintingsPage, PaintingDetailPage, SecondhandPaintingsPage } from './pages/paintings'
 import { StoriesPage, StoryDetailPage } from './pages/stories'
 import { EventsPage, EventDetailPage } from './pages/events'
 import { NewsPage, NewsDetailPage } from './pages/news'
@@ -88,6 +90,8 @@ export default function App() {
         <Route path="/" element={<HomePage isHeroReady={isHeroReady} />} />
         <Route path="/about" element={<AboutPage isHeroReady={isHeroReady} />} />
         <Route path="/paintings" element={<PaintingsPage isHeroReady={isHeroReady} />} />
+        <Route path="/paintings/pre-loved" element={<SecondhandPaintingsPage isHeroReady={isHeroReady} />} />
+        <Route path="/paintings/secondhand" element={<Navigate to="/paintings/pre-loved" replace />} />
         <Route path="/paintings/:slug" element={<PaintingDetailPage />} />
         {/* Old /gallery links → /paintings */}
         <Route path="/gallery" element={<LegacyGalleryRedirect />} />
@@ -107,6 +111,7 @@ export default function App() {
         <Route path="/opportunities/submit" element={<SubmitOpportunityPage isHeroReady={isHeroReady} />} />
         <Route path="/opportunities/:slug" element={<OpportunityDetailPage />} />
         <Route path="/enquire" element={<EnquirePage isHeroReady={isHeroReady} />} />
+        <Route path="/collaborate" element={<CollaboratePage isHeroReady={isHeroReady} />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/cart" element={<CartPage />} />
@@ -118,6 +123,7 @@ export default function App() {
       </Routes>
 
       <Footer />
+      <WhatsAppButton />
       <CartToast />
       <PhonePromptModal />
     </div>

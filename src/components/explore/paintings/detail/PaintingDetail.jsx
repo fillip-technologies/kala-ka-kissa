@@ -4,7 +4,7 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import { useCart } from '../../../../context/useCart'
 import { formatPrice } from '../../../../data/artworks'
-import { PAINTING_CARE, PAINTING_SHIPPING, parseSize } from '../../../../data/paintings'
+import { CONDITION_LABELS, PAINTING_CARE, PAINTING_SHIPPING, parseSize } from '../../../../data/paintings'
 import { useSection } from '../../../../context/useSiteContent'
 
 const WALL = '#F3EEE6'
@@ -174,8 +174,15 @@ export default function PaintingDetail({ art }) {
     ['Size', art.size],
     ['Year', art.year],
     ['Framing', art.framed ? 'Framed, ready to hang' : 'Unframed, ships rolled'],
-    ['Authenticity', 'Signed original with certificate'],
+    ...(art.secondHand
+      ? [
+          ['Condition', `Pre-loved · ${CONDITION_LABELS[art.condition] || 'Good condition'}`],
+          ['Authenticity', art.authenticity || 'Pre-loved, reviewed before listing'],
+        ]
+      : [['Authenticity', 'Signed original with certificate']]),
   ]
+  // Pre-loved paintings link back to their own listing page
+  const listUrl = art.secondHand ? '/paintings/pre-loved' : '/paintings'
 
   return (
     <section ref={sectionRef} className="w-full font-master-body bg-[#FFFDF9] pt-28 sm:pt-32 lg:pt-36 pb-20 sm:pb-24">
@@ -225,7 +232,13 @@ export default function PaintingDetail({ art }) {
             <span className="mx-2">/</span>
             <Link to="/paintings" className="hover:text-[#904528]">{t('text02', "Paintings")}</Link>
             <span className="mx-2">/</span>
-            <Link to={`/paintings?style=${encodeURIComponent(art.category)}#collection`} className="hover:text-[#904528]">{art.category}</Link>
+            {art.secondHand && (
+              <>
+                <Link to="/paintings/pre-loved" className="hover:text-[#904528]">Pre-loved</Link>
+                <span className="mx-2">/</span>
+              </>
+            )}
+            <Link to={`${listUrl}?style=${encodeURIComponent(art.category)}#collection`} className="hover:text-[#904528]">{art.category}</Link>
           </nav>
 
           <h1 className="pd-in mt-5 font-master-heading font-semibold text-[2.5rem] sm:text-5xl leading-[1.05] tracking-tight text-[#1C1613]">
@@ -242,7 +255,11 @@ export default function PaintingDetail({ art }) {
 
           <p className="pd-in mt-5 flex items-center gap-2 text-[14px] text-[#221C19]">
             <span className={`w-2 h-2 rounded-full ${soldOut ? 'bg-[#9E948D]' : 'bg-[#3E9B5B]'}`} />
-            {soldOut ? 'Sold — this painting has found its home' : art.stock === 1 ? 'Available · one of a kind original' : `${art.stock} available`}
+            {soldOut
+              ? 'Sold — this painting has found its home'
+              : art.secondHand
+                ? `Available · pre-loved${art.stock > 1 ? ` · ${art.stock} in stock` : ''}`
+                : art.stock === 1 ? 'Available · one of a kind original' : `${art.stock} available`}
           </p>
 
           {/* Actions */}
@@ -318,7 +335,11 @@ export default function PaintingDetail({ art }) {
             />
           </div>
 
-          <p className="pd-in mt-6 text-[13px] text-[#8C7F76]">{t('text10', "Certificate of authenticity · Insured delivery · 7-day returns")}</p>
+          <p className="pd-in mt-6 text-[13px] text-[#8C7F76]">
+            {art.secondHand
+              ? 'Pre-loved · Reviewed by Kala Ka Kissa before listing · Insured delivery'
+              : t('text10', "Certificate of authenticity · Insured delivery · 7-day returns")}
+          </p>
         </div>
       </div>
     </section>

@@ -56,9 +56,26 @@ const DEMO_PAINTINGS = [...paintings, ...EXTRA_PAINTINGS].map((p, i) => ({
   ratio: RATIOS[i % RATIOS.length],
 }))
 
-export const PAINTINGS = fromApi('paintings', DEMO_PAINTINGS, (p, i) => ({ ...p, ratio: p.ratio || RATIOS[i % RATIOS.length] }))
+// Pre-owned (secondhand) conditions — set on approved "Sell a secondhand artwork" requests,
+// or by the admin in Admin → Art Products → Condition.
+const PRE_OWNED = ['USED_GOOD', 'USED_FAIR', 'RESTORED']
+export const CONDITION_LABELS = {
+  USED_GOOD: 'Good condition',
+  USED_FAIR: 'Fair condition',
+  RESTORED: 'Restored',
+}
 
-const HERO_POOL = (PAINTINGS.length ? PAINTINGS : DEMO_PAINTINGS).slice(0, HERO_POOL_SIZE)
+export const PAINTINGS = fromApi('paintings', DEMO_PAINTINGS, (p, i) => ({
+  ...p,
+  ratio: p.ratio || RATIOS[i % RATIOS.length],
+  secondHand: p.secondHand ?? PRE_OWNED.includes(p.condition),
+}))
+
+// /paintings shows originals from artists; /paintings/pre-loved shows pre-owned pieces
+export const ORIGINAL_PAINTINGS = PAINTINGS.filter((p) => !p.secondHand)
+export const SECONDHAND_PAINTINGS = PAINTINGS.filter((p) => p.secondHand)
+
+const HERO_POOL = (ORIGINAL_PAINTINGS.length ? ORIGINAL_PAINTINGS : DEMO_PAINTINGS).slice(0, HERO_POOL_SIZE)
 export const PAINTINGS_HERO_FRAMES = buildHeroFrames()
 
 export const PAINTING_STYLES = [
@@ -122,12 +139,13 @@ export const getPaintingBySlug = (slug) => {
   }
 }
 
-// "You may also like": same style first, then same artist, then closest price.
+// "You may also like": same kind (original / secondhand) first, then same style, same artist, closest price.
 export const getSuggestions = (painting, limit = 4) =>
   PAINTINGS.filter((p) => p.id !== painting.id)
     .map((p) => ({
       p,
       score:
+        (Boolean(p.secondHand) === Boolean(painting.secondHand) ? 200 : 0) +
         (p.category === painting.category ? 100 : 0) +
         (p.artist.name === painting.artist.name ? 60 : 0) +
         (p.stock > 0 ? 20 : 0) -
