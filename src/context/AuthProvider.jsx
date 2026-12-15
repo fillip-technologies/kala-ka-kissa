@@ -88,14 +88,18 @@ export default function AuthProvider({ children }) {
     }
   }, [])
 
+  const clearSession = useCallback(() => {
+    setUser(null)
+  }, [])
+
   // The backend has no password-reset endpoint yet; this keeps the UI flow working.
   const requestPasswordReset = useCallback(async () => {
     await new Promise((r) => setTimeout(r, 700))
   }, [])
 
   const value = useMemo(
-    () => ({ user, ready, isLoggedIn: !!user, signUp, logIn, logOut, requestPasswordReset }),
-    [user, ready, signUp, logIn, logOut, requestPasswordReset]
+    () => ({ user, ready, isLoggedIn: !!user, signUp, logIn, logOut, clearSession, requestPasswordReset }),
+    [user, ready, signUp, logIn, logOut, clearSession, requestPasswordReset]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

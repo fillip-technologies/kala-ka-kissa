@@ -197,10 +197,10 @@ export default function ExhibitionsEvents() {
             {/* Actions */}
             <div className="ev-feat-item mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <Link
-                to={featured.cta === 'register' ? `/events/${featured.slug}` : '/enquire?topic=Events%20%26%20workshops#enquiry-form'}
+                to={featured.bookingEnabled || featured.cta === 'register' ? `/events/${featured.slug}` : '/enquire?topic=Events%20%26%20workshops#enquiry-form'}
                 className="inline-flex items-center gap-3 h-12 px-7 rounded-full bg-[#221C19] text-white font-master-body text-[13px] font-semibold tracking-wide shadow-[0_12px_24px_-12px_rgba(34,28,25,0.7)] hover:bg-[#904528] transition-colors duration-300"
               >
-                {featured.cta === 'register' ? 'Register now' : 'Enquire'}
+                {featured.bookingEnabled ? 'Book tickets' : featured.cta === 'register' ? 'Register now' : 'Enquire'}
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>

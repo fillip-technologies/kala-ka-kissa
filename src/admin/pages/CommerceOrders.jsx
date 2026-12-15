@@ -94,11 +94,11 @@ export default function CommerceOrders() {
                     {item.quantity} × ₹{item.selling_price} · {item.status}
                   </p>
                   <small>
-                    Entered ₹{item.entered_price} · Commission ₹{item.commission} · Fee GST ₹
+                    Entered ₹{item.entered_price} · Commission ₹{item.commission} · GST ₹
                     {item.commission_gst} · Vendor payable ₹{item.vendor_payable} / unit
                   </small>
                 </div>
-                {order.paymentStatus === 'SUCCESS' &&
+                {item.product_type !== 'event' && order.paymentStatus === 'SUCCESS' &&
                   order.inventoryState === 'COMMITTED' &&
                   order.status !== 'PAYMENT_REVIEW' &&
                   item.status !== 'DELIVERED' && (

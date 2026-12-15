@@ -77,20 +77,37 @@ export default function AccountMenu() {
           </div>
           <Link
             role="menuitem"
-            to="/orders"
+            to="/account"
             onClick={() => setOpen(false)}
-            className="block px-3 py-2.5 mt-1 rounded-xl text-[14px] text-[#221C19] hover:bg-[#F5EFE6] transition-colors"
+            className="block px-3 py-2.5 mt-1 rounded-xl text-[14px] font-semibold text-[#221C19] hover:bg-[#F5EFE6] transition-colors"
           >
-            My orders
+            My Account
           </Link>
           <Link
             role="menuitem"
-            to="/paintings"
+            to="/account?tab=submit"
             onClick={() => setOpen(false)}
-            className="block px-3 py-2.5 rounded-xl text-[14px] text-[#221C19] hover:bg-[#F5EFE6] transition-colors"
+            className="block px-3 py-2 rounded-xl text-[14px] text-[#221C19] hover:bg-[#F5EFE6] transition-colors"
           >
-            Shop paintings
+            Submit a request
           </Link>
+          <Link
+            role="menuitem"
+            to="/account?tab=requests"
+            onClick={() => setOpen(false)}
+            className="block px-3 py-2 rounded-xl text-[14px] text-[#221C19] hover:bg-[#F5EFE6] transition-colors"
+          >
+            My requests
+          </Link>
+          <Link
+            role="menuitem"
+            to="/account?tab=orders"
+            onClick={() => setOpen(false)}
+            className="block px-3 py-2 rounded-xl text-[14px] text-[#221C19] hover:bg-[#F5EFE6] transition-colors"
+          >
+            My orders
+          </Link>
+          <Link role="menuitem" to="/account?tab=events" onClick={() => setOpen(false)} className="block px-3 py-2 rounded-xl text-[14px] text-[#221C19] hover:bg-[#F5EFE6]">My event bookings</Link>
           <button
             role="menuitem"
             type="button"

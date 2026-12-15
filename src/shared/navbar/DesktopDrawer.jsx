@@ -155,8 +155,22 @@ export default function DesktopDrawer({ open, onClose, isActive, returnFocusRef 
         {/* Footer: CTA + account */}
         <div className="shrink-0 px-8 py-3.5 border-t border-[#EDE6DA]">
           {isLoggedIn ? (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <p className="min-w-0 flex-1 text-[14px] font-semibold text-[#221C19] truncate">{user.name}</p>
+              <Link
+                to="/account"
+                onClick={onClose}
+                className="shrink-0 inline-flex items-center h-9 px-4 rounded-full border border-[#904528]/35 text-[13px] font-semibold text-[#904528] hover:bg-[#904528]/10 transition-colors"
+              >
+                My Account
+              </Link>
+              <Link
+                to="/account?tab=events"
+                onClick={onClose}
+                className="shrink-0 inline-flex items-center h-9 px-4 rounded-full border border-[#221C19]/15 text-[13px] font-semibold text-[#221C19] hover:border-[#904528] hover:text-[#904528] transition-colors"
+              >
+                Event bookings
+              </Link>
               <Link
                 to={NAV_CTA.to}
                 onClick={onClose}

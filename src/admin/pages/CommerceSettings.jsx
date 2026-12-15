@@ -110,7 +110,35 @@ export default function CommerceSettings() {
       {message && <p className="alert alert-success">{message}</p>}
       <form onSubmit={save}>
         <section className="card p-4 my-4">
-          <h2 className="h5">Commission & GST</h2>
+          <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <h2 className="h5 mb-1">Commission & GST</h2>
+              <p className="text-secondary mb-0">
+                For base price + commission, then GST on (price + commission) + delivery: choose{' '}
+                <strong>GST exclusive</strong> and <strong>Product + commission</strong>.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-primary"
+              onClick={() => {
+                const updated = {
+                  ...(vendor ? data.pricing.vendorOverrides?.[vendor] : data.pricing),
+                  enteredIncludesGst: false,
+                  taxScope: 'product_and_commission',
+                };
+                const next = vendor
+                  ? {
+                      ...data.pricing,
+                      vendorOverrides: { ...data.pricing.vendorOverrides, [vendor]: updated },
+                    }
+                  : { ...data.pricing, enteredIncludesGst: false, taxScope: 'product_and_commission' };
+                setData({ ...data, pricing: next });
+              }}
+            >
+              Use (Price + Commission) + GST formula
+            </button>
+          </div>
           <label className="mb-3">
             Apply to
             <select

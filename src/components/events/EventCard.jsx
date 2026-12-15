@@ -33,7 +33,7 @@ export function DateBadge({ iso, className = '' }) {
  */
 export default function EventCard({ event }) {
   const url = `/events/${event.slug}`
-  const isRegister = event.cta === 'register'
+  const isRegister = event.bookingEnabled || event.cta === 'register'
 
   return (
     <article className="group h-full flex flex-col">
@@ -83,7 +83,7 @@ export default function EventCard({ event }) {
             to={isRegister ? url : '/enquire?topic=Events%20%26%20workshops#enquiry-form'}
             className="group/cta inline-flex items-center gap-2 font-master-body text-[11px] font-semibold tracking-[0.24em] uppercase text-[#221C19] hover:text-[#904528] transition-colors"
           >
-            {isRegister ? 'Register' : 'Enquire'}
+            {event.bookingEnabled ? 'Book tickets' : isRegister ? 'Register' : 'Enquire'}
             <span className="grid place-items-center w-8 h-8 rounded-full border border-[#221C19]/20 transition-all duration-300 group-hover/cta:bg-[#904528] group-hover/cta:border-[#904528] group-hover/cta:text-white">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />

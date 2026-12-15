@@ -8,6 +8,11 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  // Both apps load dynamically from main.jsx. Prepare their shared libraries at
+  // startup, so switching between website and admin does not leave missing chunks.
+  optimizeDeps: {
+    include: ['react', 'react-dom/client', 'react-router-dom', '@gsap/react', 'gsap', 'gsap/ScrollTrigger'],
+  },
   // Forward API and server-hosted files to the backend during development.
   server: {
     port: 5173,

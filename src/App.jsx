@@ -16,7 +16,8 @@ import { StoriesPage, StoryDetailPage } from './pages/stories'
 import { EventsPage, EventDetailPage } from './pages/events'
 import { NewsPage, NewsDetailPage } from './pages/news'
 import { PodcastsPage } from './pages/podcasts'
-import { CartPage, CheckoutPage, OrdersPage, OrderDetailPage } from './pages/shop'
+import { CartPage, CheckoutPage, OrderDetailPage } from './pages/shop'
+import { AccountDashboardPage } from './pages/account'
 import { ScrollTrigger } from './animations'
 import useScrollToHash from './hooks/useScrollToHash'
 
@@ -109,8 +110,10 @@ export default function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/orders" element={<Navigate to="/account?tab=orders" replace />} />
         <Route path="/orders/:id" element={<OrderDetailPage />} />
+        <Route path="/account" element={<AccountDashboardPage />} />
+        <Route path="/dashboard" element={<Navigate to="/account" replace />} />
       </Routes>
 
       <Footer />

@@ -74,7 +74,7 @@ export default function CommerceReports({ account }) {
               ['Collected for products', money(data.totals.gross)],
               ['Entered price total', money(data.totals.entered)],
               ['Commission', money(data.totals.commission)],
-              ['Commission GST', money(data.totals.commissionGst)],
+              ['GST collected', money(data.totals.commissionGst)],
               ['Vendor payable', money(data.totals.payable)],
               ['Paid out · all time', money(data.lifetime.paidOut)],
               ['Outstanding · all time', money(data.lifetime.outstanding)],

@@ -1,15 +1,15 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
+import { apiRequest, PUBLIC_ENDPOINTS } from '../../../api/client'
 import { canvasTextureStyle } from '../../../constants/canvasTexture'
 import { EVENTS_BY_DATE, EVENT_TYPES } from '../../../data/events'
 import EventCard from '../../events/EventCard'
 import { useSection } from '../../../context/useSiteContent'
 
 const ALL = 'all'
-const CITIES = [...new Set(EVENTS_BY_DATE.map((e) => e.city))].sort()
-const isFree = (e) => /free/i.test(e.price)
-const monthKey = (iso) => iso.slice(0, 7)
+const isFree = (e) => (e.bookingEnabled ? Number(e.ticketPrice) === 0 : /free/i.test(e.price || ''))
+const monthKey = (iso) => String(iso || '').slice(0, 7)
 const monthLabel = (key) => new Date(`${key}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
 
 const SearchIcon = () => (
@@ -28,27 +28,42 @@ const SearchIcon = () => (
 export default function EventsListing() {
   const cms = useSection('page-events-events-listing')
   const sectionRef = useRef(null)
+  const [eventsList, setEventsList] = useState(EVENTS_BY_DATE)
   const [type, setType] = useState(ALL)
   const [city, setCity] = useState(ALL)
   const [freeOnly, setFreeOnly] = useState(false)
   const [query, setQuery] = useState('')
 
-  const counts = useMemo(() => {
-    const c = { [ALL]: EVENTS_BY_DATE.length }
-    EVENT_TYPES.forEach((t) => t.key !== ALL && (c[t.key] = EVENTS_BY_DATE.filter((e) => e.type === t.key).length))
-    return c
+  useEffect(() => {
+    let live = true
+    apiRequest(PUBLIC_ENDPOINTS.EVENTS)
+      .then((res) => {
+        if (live && Array.isArray(res.data)) {
+          setEventsList([...res.data].sort((a, b) => String(a.startDate).localeCompare(String(b.startDate))))
+        }
+      })
+      .catch(() => {})
+    return () => { live = false }
   }, [])
+
+  const cities = useMemo(() => [...new Set(eventsList.map((e) => e.city).filter(Boolean))].sort(), [eventsList])
+
+  const counts = useMemo(() => {
+    const c = { [ALL]: eventsList.length }
+    EVENT_TYPES.forEach((t) => t.key !== ALL && (c[t.key] = eventsList.filter((e) => e.type === t.key).length))
+    return c
+  }, [eventsList])
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return EVENTS_BY_DATE.filter((e) => {
+    return eventsList.filter((e) => {
       if (type !== ALL && e.type !== type) return false
       if (city !== ALL && e.city !== city) return false
       if (freeOnly && !isFree(e)) return false
       if (!q) return true
-      return [e.title, e.description, e.venue, e.city].some((f) => f.toLowerCase().includes(q))
+      return [e.title, e.description, e.venue, e.city].some((f) => String(f || '').toLowerCase().includes(q))
     })
-  }, [type, city, freeOnly, query])
+  }, [eventsList, type, city, freeOnly, query])
 
   // Group by the month each event starts in
   const groups = useMemo(() => {
@@ -101,7 +116,7 @@ export default function EventsListing() {
               <span className="w-10 sm:w-14 h-[1.5px] bg-[#904528]" />
               <span className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528]">
                 {cms('text01', "All events")}
-                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {EVENTS_BY_DATE.length}{cms('text02', " coming up")}</span>
+                <span className="ml-2 normal-case tracking-normal italic font-master-heading font-medium text-[#6B615B] text-sm">— {eventsList.length}{cms('text02', " coming up")}</span>
               </span>
             </div>
             <h2 className="font-master-heading font-normal text-[#1C1613] tracking-[-0.02em] leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[4.2rem]">
@@ -145,7 +160,7 @@ export default function EventsListing() {
                 className="w-full h-10 pl-4 pr-10 rounded-full bg-[#FFFDF9] border border-[#E3D7C6] text-[14px] text-[#221C19] outline-none appearance-none cursor-pointer focus:border-[#904528]/50 focus:ring-4 focus:ring-[#904528]/10 transition"
               >
                 <option value={ALL}>{cms('text07', "All cities")}</option>
-                {CITIES.map((c) => (
+                {cities.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>

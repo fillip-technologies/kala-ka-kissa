@@ -2,10 +2,12 @@ import { ADMIN_ENDPOINTS, endpoint as endpointPath } from '../shared/apiEndpoint
 // ArtProductForm: create/edit inputs for this page are written directly below.
 // Change a label/input here. Backend validation/save: controllers/artProductController.js.
 import { PricingResult } from './CommercePricing.jsx';
+import SellingPricePreview from '../../components/common/SellingPricePreview.jsx';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData, Loading, Message } from '../components/Common.jsx';
+import { KeyValueListField } from '../components/JsonFieldsEditor.jsx';
 
 export default function ArtProductForm() {
   // 1. Read the record. No ID means the Create page.
@@ -16,6 +18,7 @@ export default function ArtProductForm() {
   const [saveError, setSaveError] = useState('');
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(null);
+  const [enteredPrice, setEnteredPrice] = useState(null);
   async function previewPrice(event) {
     const form = event.currentTarget.form;
     try {
@@ -291,6 +294,7 @@ export default function ArtProductForm() {
                   type="number"
                   className="form-control"
                   defaultValue={row?.price ?? ''}
+                  onChange={(event) => setEnteredPrice(event.target.value)}
                   min={0}
                   step="0.01"
                   required
@@ -313,17 +317,16 @@ export default function ArtProductForm() {
                 </select>
               </div>
 
-              {/* Additional information (JSON object): name matches the backend/database field. */}
               <div className="col-12">
-                <label htmlFor="additional_information" className="form-label">
-                  Additional information (JSON object)
-                </label>
-                <textarea
-                  id="additional_information"
+                <SellingPricePreview price={enteredPrice ?? row?.price ?? ''} admin />
+              </div>
+
+              {/* Additional specifications: stored as JSON for backend compatibility without exposing raw JSON to admin users. */}
+              <div className="col-12">
+                <KeyValueListField
                   name="additional_information"
-                  rows={4}
-                  className="form-control"
-                  defaultValue={JSON.stringify(row?.additional_information || {}, null, 2)}
+                  label="Additional details (optional)"
+                  defaultValue={row?.additional_information}
                 />
               </div>
 

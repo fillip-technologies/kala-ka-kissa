@@ -1,5 +1,3 @@
-import { websitePages } from './pageRegistry.js';
-
 // Admin sidebar structure.
 //   { label, url, icon }          → a single link
 //   { key, label, icon, items }   → a dropdown group; items are [label, url]
@@ -58,6 +56,7 @@ export const sidebarMenu = [
     superadmin: true,
     items: [
       ['Exhibitions & events', '/site/events'],
+      ['Event bookings & payments', '/event-bookings'],
       ['Street podcasts', '/site/podcasts'],
       ['Art news', '/site/news'],
     ],
@@ -70,15 +69,15 @@ export const sidebarMenu = [
     items: [
       ['Banners', '/content/banners'],
       ['Craft strip', '/content/crafts'],
-      ['Sections & navbar', '/site/sections'],
     ],
   },
   {
-    key: 'pages',
-    label: 'Website Pages',
-    icon: 'pages',
-    superadmin: true,
-    items: websitePages.map((page) => [page.label, `/pages/${page.key}`]),
+    key: 'requests', label: 'Customer Requests', icon: 'mail', superadmin: true,
+    items: [['All requests', '/requests']],
+  },
+  {
+    key: 'request-types', label: 'Request Types', icon: 'pages', superadmin: true,
+    items: [['Manage request types', '/request-types'], ['Create request type', '/request-types/create']],
   },
   {
     key: 'settings',
@@ -89,7 +88,6 @@ export const sidebarMenu = [
       ['User approval', '/users'],
       ['Commerce settings', '/commerce/settings'],
       ['Media library', '/media'],
-      ['My Page (code example)', '/my-page'],
     ],
   },
 ];

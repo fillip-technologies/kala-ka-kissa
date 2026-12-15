@@ -1,13 +1,13 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
-import { EVENTS_BY_DATE, EVENTS_STATS, dateRange, eventTypeLabel, isOnNow } from '../../../data/events'
+import { apiRequest, PUBLIC_ENDPOINTS } from '../../../api/client'
+import { EVENTS_BY_DATE, dateRange, eventTypeLabel, isOnNow } from '../../../data/events'
 import { useSection } from '../../../context/useSiteContent'
 
 const BG = '#FFFDF9'
 const ENQUIRE = '/enquire?topic=Events%20%26%20workshops#enquiry-form'
-const EVENTS = EVENTS_BY_DATE
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -18,21 +18,24 @@ const todayIso = () => {
 }
 const endOf = (e) => e.endDate ?? e.startDate
 
-// Months that have events (from the first event's month to the last one's)
-const MONTHS = (() => {
-  const first = new Date(`${EVENTS[0].startDate}T00:00:00`)
-  const last = new Date(`${EVENTS.reduce((a, e) => (endOf(e) > a ? endOf(e) : a), EVENTS[0].startDate)}T00:00:00`)
+function buildMonths(list) {
+  if (!list.length) {
+    const now = new Date()
+    return [{ y: now.getFullYear(), m: now.getMonth() }]
+  }
+  const first = new Date(`${list[0].startDate}T00:00:00`)
+  const last = new Date(`${list.reduce((a, e) => (endOf(e) > a ? endOf(e) : a), list[0].startDate)}T00:00:00`)
   const out = []
   for (let d = new Date(first.getFullYear(), first.getMonth(), 1); d <= last; d.setMonth(d.getMonth() + 1)) {
     out.push({ y: d.getFullYear(), m: d.getMonth() })
   }
-  return out
-})()
+  return out.length ? out : [{ y: first.getFullYear(), m: first.getMonth() }]
+}
 
 const monthName = ({ y, m }, style = 'long') => new Date(y, m, 1).toLocaleDateString('en-IN', { month: style, ...(style === 'long' ? { year: 'numeric' } : {}) })
 
 /** Calendar cells (Monday first) for one month; blanks are null. */
-const cellsFor = ({ y, m }) => {
+const cellsFor = ({ y, m }, list) => {
   const lead = (new Date(y, m, 1).getDay() + 6) % 7
   const days = new Date(y, m + 1, 0).getDate()
   const cells = Array.from({ length: lead }, () => null)
@@ -41,8 +44,8 @@ const cellsFor = ({ y, m }) => {
     cells.push({
       d,
       iso,
-      starts: EVENTS.filter((e) => e.startDate === iso),
-      running: EVENTS.filter((e) => e.startDate < iso && endOf(e) >= iso),
+      starts: list.filter((e) => e.startDate === iso),
+      running: list.filter((e) => e.startDate < iso && endOf(e) >= iso),
     })
   }
   while (cells.length % 7) cells.push(null)
@@ -73,20 +76,43 @@ export default function EventsHero({ isReady = true }) {
   const cms = useSection('page-events-events-hero')
   const sectionRef = useRef(null)
   const today = todayIso()
+  const [eventsList, setEventsList] = useState(EVENTS_BY_DATE)
 
-  // Select the event that's on now (else the next one); open on the busiest month
-  const first = EVENTS.find((e) => isOnNow(e)) ?? EVENTS[0]
-  const [selectedId, setSelectedId] = useState(first.id)
+  useEffect(() => {
+    let live = true
+    apiRequest(PUBLIC_ENDPOINTS.EVENTS)
+      .then((res) => {
+        if (live && Array.isArray(res.data)) {
+          setEventsList([...res.data].sort((a, b) => String(a.startDate).localeCompare(String(b.startDate))))
+        }
+      })
+      .catch(() => {})
+    return () => { live = false }
+  }, [])
+
+  const months = useMemo(() => buildMonths(eventsList), [eventsList])
+  const stats = useMemo(
+    () => [
+      { value: String(eventsList.length), label: 'Upcoming' },
+      { value: String(new Set(eventsList.map((e) => e.city)).size), label: 'Cities' },
+      { value: String(new Set(eventsList.map((e) => e.type)).size), label: 'Kinds' },
+    ],
+    [eventsList],
+  )
+
+  const [selectedId, setSelectedId] = useState(() => (EVENTS_BY_DATE.find((e) => isOnNow(e)) ?? EVENTS_BY_DATE[0])?.id ?? null)
   const [monthIdx, setMonthIdx] = useState(() => {
-    const busy = MONTHS.map((mo) => cellsFor(mo).filter((c) => c && (c.starts.length || c.running.length)).length)
-    return busy.indexOf(Math.max(...busy))
+    const initialMonths = buildMonths(EVENTS_BY_DATE)
+    const busy = initialMonths.map((mo) => cellsFor(mo, EVENTS_BY_DATE).filter((c) => c && (c.starts.length || c.running.length)).length)
+    return Math.max(0, busy.indexOf(Math.max(...busy)))
   })
 
-  const month = MONTHS[monthIdx]
-  const cells = useMemo(() => cellsFor(month), [month])
-  const selected = EVENTS.find((e) => e.id === selectedId)
-  const live = isOnNow(selected)
-  const monthCount = EVENTS.filter((e) => {
+  const safeMonthIdx = Math.min(monthIdx, Math.max(0, months.length - 1))
+  const month = months[safeMonthIdx]
+  const cells = useMemo(() => cellsFor(month, eventsList), [month, eventsList])
+  const selected = eventsList.find((e) => e.id === selectedId) || eventsList.find((e) => isOnNow(e)) || eventsList[0] || null
+  const live = selected ? isOnNow(selected) : false
+  const monthCount = eventsList.filter((e) => {
     const s = e.startDate.slice(0, 7)
     const en = endOf(e).slice(0, 7)
     const key = `${month.y}-${pad(month.m + 1)}`
@@ -165,42 +191,46 @@ export default function EventsHero({ isReady = true }) {
           {/* Selected event */}
           <div className="eh-copy mt-10">
             <p className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#8C7F76]">{cms('text09', "Selected date")}</p>
-            <div key={selected.id} className="eh-swap mt-3 flex gap-4 p-3 pr-4 rounded-[22px] bg-[#FFFDF9] border border-[#EADFCF] shadow-[0_24px_50px_-36px_rgba(34,28,25,0.5)]">
-              <div className="relative shrink-0 w-[104px] sm:w-[120px] aspect-[4/5] rounded-[16px] overflow-hidden bg-[#EDE7DC]">
-                <img src={selected.cover} alt="" className="w-full h-full object-cover" />
-                {(live || selected.status) && (
-                  <span className="absolute left-1.5 right-1.5 bottom-1.5 flex items-center justify-center gap-1 h-6 rounded-full bg-[#FFFDF9]/95 text-[9.5px] font-bold text-[#221C19] truncate px-2">
-                    <span className={`shrink-0 w-1.5 h-1.5 rounded-full animate-pulse ${live ? 'bg-[#3E9B57]' : 'bg-[#D48D3B]'}`} />
-                    <span className="truncate">{live ? 'On now' : selected.status}</span>
-                  </span>
-                )}
-              </div>
-              <div className="min-w-0 flex-1 flex flex-col py-1">
-                <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#904528]">{eventTypeLabel(selected.type)}</p>
-                <h2 className="mt-1 font-master-heading text-[1.3rem] sm:text-[1.45rem] leading-[1.12] text-[#1C1613]">{selected.title}</h2>
-                <p className="mt-1.5 text-[12.5px] text-[#6B615B]">
-                  {dateRange(selected.startDate, selected.endDate)} · {selected.time}
-                </p>
-                <p className="mt-0.5 inline-flex items-center gap-1.5 text-[12.5px] text-[#6B615B] truncate">
-                  <span className="text-[#904528] shrink-0">
-                    <Pin />
-                  </span>
-                  <span className="truncate">{selected.venue}, {selected.city}</span>
-                </p>
-                <div className="mt-auto pt-3 flex items-center justify-between gap-3">
-                  <span className="text-[12.5px] font-semibold text-[#221C19]">{selected.price}</span>
-                  <Link
-                    to={selected.cta === 'register' ? `/events/${selected.slug}` : ENQUIRE}
-                    className="group inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#221C19] text-white text-[12.5px] font-semibold hover:bg-[#904528] transition-colors"
-                  >
-                    {selected.cta === 'register' ? 'Register' : 'Enquire'}
-                    <span className="transition-transform group-hover:translate-x-0.5">
-                      <Arrow size={13} />
+            {selected ? (
+              <div key={selected.id} className="eh-swap mt-3 flex gap-4 p-3 pr-4 rounded-[22px] bg-[#FFFDF9] border border-[#EADFCF] shadow-[0_24px_50px_-36px_rgba(34,28,25,0.5)]">
+                <div className="relative shrink-0 w-[104px] sm:w-[120px] aspect-[4/5] rounded-[16px] overflow-hidden bg-[#EDE7DC]">
+                  <img src={selected.cover} alt="" className="w-full h-full object-cover" />
+                  {(live || selected.status) && (
+                    <span className="absolute left-1.5 right-1.5 bottom-1.5 flex items-center justify-center gap-1 h-6 rounded-full bg-[#FFFDF9]/95 text-[9.5px] font-bold text-[#221C19] truncate px-2">
+                      <span className={`shrink-0 w-1.5 h-1.5 rounded-full animate-pulse ${live ? 'bg-[#3E9B57]' : 'bg-[#D48D3B]'}`} />
+                      <span className="truncate">{live ? 'On now' : selected.status}</span>
                     </span>
-                  </Link>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 flex flex-col py-1">
+                  <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#904528]">{eventTypeLabel(selected.type)}</p>
+                  <h2 className="mt-1 font-master-heading text-[1.3rem] sm:text-[1.45rem] leading-[1.12] text-[#1C1613]">{selected.title}</h2>
+                  <p className="mt-1.5 text-[12.5px] text-[#6B615B]">
+                    {dateRange(selected.startDate, selected.endDate)} · {selected.time}
+                  </p>
+                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-[12.5px] text-[#6B615B] truncate">
+                    <span className="text-[#904528] shrink-0">
+                      <Pin />
+                    </span>
+                    <span className="truncate">{selected.venue}, {selected.city}</span>
+                  </p>
+                  <div className="mt-auto pt-3 flex items-center justify-between gap-3">
+                    <span className="text-[12.5px] font-semibold text-[#221C19]">{selected.price}</span>
+                    <Link
+                      to={selected.bookingEnabled || selected.cta === 'register' ? `/events/${selected.slug}` : ENQUIRE}
+                      className="group inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#221C19] text-white text-[12.5px] font-semibold hover:bg-[#904528] transition-colors"
+                    >
+                      {selected.bookingEnabled ? 'Book tickets' : selected.cta === 'register' ? 'Register' : 'Enquire'}
+                      <span className="transition-transform group-hover:translate-x-0.5">
+                        <Arrow size={13} />
+                      </span>
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <p className="mt-3 text-sm text-[#6B615B]">New exhibitions &amp; workshops will appear here soon.</p>
+            )}
           </div>
         </div>
 
@@ -219,7 +249,7 @@ export default function EventsHero({ isReady = true }) {
                 <button
                   type="button"
                   onClick={() => setMonthIdx((i) => Math.max(0, i - 1))}
-                  disabled={monthIdx === 0}
+                  disabled={safeMonthIdx === 0}
                   aria-label="Previous month"
                   className="grid place-items-center w-10 h-10 rounded-full border border-[#221C19]/15 text-[#221C19] hover:border-[#904528] hover:text-[#904528] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
                 >
@@ -227,8 +257,8 @@ export default function EventsHero({ isReady = true }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setMonthIdx((i) => Math.min(MONTHS.length - 1, i + 1))}
-                  disabled={monthIdx === MONTHS.length - 1}
+                  onClick={() => setMonthIdx((i) => Math.min(months.length - 1, i + 1))}
+                  disabled={safeMonthIdx === months.length - 1}
                   aria-label="Next month"
                   className="grid place-items-center w-10 h-10 rounded-full bg-[#221C19] text-white hover:bg-[#904528] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
                 >
@@ -239,13 +269,13 @@ export default function EventsHero({ isReady = true }) {
 
             {/* Month tabs */}
             <div className="mt-5 flex gap-1.5 p-1 rounded-full bg-[#F4EFE6] w-fit">
-              {MONTHS.map((mo, i) => (
+              {months.map((mo, i) => (
                 <button
                   key={`${mo.y}-${mo.m}`}
                   type="button"
                   onClick={() => setMonthIdx(i)}
-                  aria-pressed={i === monthIdx}
-                  className={`h-8 px-4 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${i === monthIdx ? 'bg-[#FFFDF9] text-[#904528] shadow-sm' : 'text-[#6B615B] hover:text-[#221C19]'}`}
+                  aria-pressed={i === safeMonthIdx}
+                  className={`h-8 px-4 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${i === safeMonthIdx ? 'bg-[#FFFDF9] text-[#904528] shadow-sm' : 'text-[#6B615B] hover:text-[#221C19]'}`}
                 >
                   {monthName(mo, 'short')}
                 </button>
@@ -345,7 +375,7 @@ export default function EventsHero({ isReady = true }) {
                 </span>
               </div>
               <dl className="flex items-center divide-x divide-[#221C19]/12">
-                {EVENTS_STATS.map((s, i) => (
+                {stats.map((s, i) => (
                   <div key={s.label} className={`flex items-baseline gap-1.5 ${i === 0 ? 'pr-4' : 'px-4'}`}>
                     <dt className="sr-only">{s.label}</dt>
                     <dd className="font-master-heading text-xl text-[#1C1613]">{s.value}</dd>

@@ -336,13 +336,22 @@ export default function Navbar() {
               Your bag
             </Link>
             {isLoggedIn && (
-              <Link
-                to="/orders"
-                onClick={closeMobile}
-                className="block px-3 py-3 rounded-xl text-base font-semibold text-[#221C19] hover:bg-black/5 transition-colors"
-              >
-                My orders
-              </Link>
+              <>
+                <Link
+                  to="/account"
+                  onClick={closeMobile}
+                  className="block px-3 py-3 rounded-xl text-base font-semibold text-[#904528] hover:bg-black/5 transition-colors"
+                >
+                  My Account
+                </Link>
+                <Link
+                  to="/account?tab=events"
+                  onClick={closeMobile}
+                  className="block px-3 py-2.5 rounded-xl text-[15px] font-medium text-[#221C19] hover:bg-black/5 transition-colors"
+                >
+                  My event bookings
+                </Link>
+              </>
             )}
           </div>
 

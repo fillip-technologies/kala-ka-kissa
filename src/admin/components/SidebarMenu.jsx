@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { sidebarMenu } from '../config/sidebarMenu.js';
-
-const STORAGE_KEY = 'kkk-admin-menu';
+import { api } from '../api.js';
+import { ADMIN_ENDPOINTS } from '../shared/apiEndpoints.js';
 
 const ICONS = {
   home: 'M3 11 12 4l9 7M5 10v10h14V10',
@@ -27,42 +27,64 @@ function Icon({ name }) {
 
 const matches = (pathname, url) => pathname === url || pathname.startsWith(url + '/');
 
-const readOpen = () => {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-  } catch {
-    return {};
-  }
-};
-
-// Sidebar with category dropdowns. The group holding the current page is open by default;
-// what the admin opens or closes is remembered in this browser.
+// Sidebar with single-open accordion dropdowns and auto-scroll to the selected item.
 export default function SidebarMenu({ role, onNavigate }) {
-  const { pathname } = useLocation();
-  const entries = sidebarMenu.filter((entry) => !entry.superadmin || role === 'superadmin');
-  const activeKey = entries.find((entry) => entry.items?.some(([, url]) => matches(pathname, url)))?.key;
+  const { pathname, search, key: locationKey } = useLocation();
+  const routeKey = pathname + search;
+  const navKey = locationKey || routeKey;
+  const menuRef = useRef(null);
+  const [requestTypes, setRequestTypes] = useState([]);
+  // Read names from the existing API, so newly created request types appear here too.
+  useEffect(() => {
+    if (role !== 'superadmin') return;
+    let live = true;
+    const load = () => api(ADMIN_ENDPOINTS.REQUEST_TYPES)
+      .then(data => { if (live) setRequestTypes(data.rows); })
+      .catch(() => { /* The request page displays API errors; other menu links still work. */ });
+    load();
+    window.addEventListener('kkk-request-types-updated', load);
+    return () => {
+      live = false;
+      window.removeEventListener('kkk-request-types-updated', load);
+    };
+  }, [role]);
+  const entries = sidebarMenu
+    .filter((entry) => !entry.superadmin || role === 'superadmin')
+    .map(entry => entry.key === 'requests' ? {
+      ...entry,
+      items: [...entry.items, ...requestTypes.map(type => [type.name, '/requests?typeId=' + type.id])],
+    } : entry);
+  const activeKey = entries.find((entry) => entry.items?.some(([, url]) => matches(pathname, url.split('?')[0])))?.key ?? null;
 
-  const [saved, setSaved] = useState(readOpen);
-  // Moving to a page in another group opens that group, even if it was closed earlier
-  const [override, setOverride] = useState({ path: pathname, closed: false });
-  const closedHere = override.path === pathname && override.closed;
+  // Keep only one group open at a time; each navigation focuses the active item's group.
+  const [manual, setManual] = useState({ navKey, openKey: activeKey });
+  const openKey = manual.navKey === navKey ? manual.openKey : activeKey;
 
-  const isOpen = (key) => (key === activeKey ? !closedHere : Boolean(saved[key]));
+  const isOpen = (key) => openKey === key;
 
   const toggle = (key) => {
-    const next = !isOpen(key);
-    if (key === activeKey) setOverride({ path: pathname, closed: !next });
-    const updated = { ...saved, [key]: next };
-    setSaved(updated);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      /* storage unavailable — menu still works */
-    }
+    setManual({ navKey, openKey: openKey === key ? null : key });
   };
 
+  // Auto-scroll the sidebar so the selected link (or opened group) stays visible.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const container = menuRef.current;
+      if (!container) return;
+      const activeLink = Array.from(container.querySelectorAll('.nav-link.active')).find(
+        (el) => !el.closest('[hidden]')
+      );
+      const target =
+        activeLink ||
+        container.querySelector('.sidebar-group[aria-expanded="true"]')?.closest('.nav-item') ||
+        container.querySelector('.sidebar-group.has-active');
+      target?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [navKey, routeKey, openKey, requestTypes.length]);
+
   return (
-    <ul className="nav sidebar-menu flex-column" role="list">
+    <ul ref={menuRef} className="nav sidebar-menu flex-column" role="list">
       {entries.map((entry) => {
         if (!entry.items) {
           return (
@@ -95,7 +117,7 @@ export default function SidebarMenu({ role, onNavigate }) {
             <ul id={`menu-${entry.key}`} className="sidebar-sub" hidden={!open}>
               {entry.items.map(([label, url]) => (
                 <li key={url}>
-                  <NavLink to={url} className="nav-link" onClick={onNavigate}>
+                  <NavLink to={url} className={() => 'nav-link' + (pathname + search === url ? ' active' : '')} onClick={onNavigate}>
                     {label}
                   </NavLink>
                 </li>

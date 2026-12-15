@@ -300,6 +300,7 @@ body {
   align-items: center;
   gap: 10px;
   color: #cfd8e6;
+  scroll-margin-block: 24px;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 .sidebar-menu .nav-link:hover {

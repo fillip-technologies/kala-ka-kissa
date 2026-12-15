@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData, Loading, Message } from '../components/Common.jsx';
+import { SocialLinksField, StringListField } from '../components/JsonFieldsEditor.jsx';
 
 export default function ArtistProfileForm() {
   // 1. Read the record. No ID means the Create page.
@@ -163,16 +164,21 @@ export default function ArtistProfileForm() {
                 <small className="text-secondary">JPG, PNG or WebP · max 5 MB</small>
               </div>
               
-              {/* Achievements (JSON array): name matches the backend/database field. */}
+              {/* Achievements & Social links: structured inputs serialized cleanly for backend compatibility. */}
               <div className="col-12">
-                <label htmlFor="achievements" className="form-label">Achievements (JSON array)</label>
-                <textarea id="achievements" name="achievements" rows={4} className="form-control" defaultValue={JSON.stringify(row?.achievements || [], null, 2)} />
+                <StringListField
+                  name="achievements"
+                  label="Achievements & recognitions"
+                  defaultValue={row?.achievements}
+                />
               </div>
-              
-              {/* Social links (JSON object): name matches the backend/database field. */}
+
               <div className="col-12">
-                <label htmlFor="socials" className="form-label">Social links (JSON object)</label>
-                <textarea id="socials" name="socials" rows={4} className="form-control" defaultValue={JSON.stringify(row?.socials || {}, null, 2)} />
+                <SocialLinksField
+                  name="socials"
+                  label="Social links"
+                  defaultValue={row?.socials}
+                />
               </div>
 
               <div className="col-md-6">

@@ -1,17 +1,25 @@
 import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { apiRequest, PUBLIC_ENDPOINTS, endpoint } from '../../api/client'
+import EventBookingPanel from '../../components/events/EventBookingPanel'
 import { events, eventTypeLabel, dateRange } from '../../data/events'
 
 const ENQUIRE = '/enquire?topic=Events%20%26%20workshops#enquiry-form'
 
 const todayIso = () => {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
 }
 
 /** /events/:slug — one exhibition / workshop / fair with its details and how to join. */
 export default function EventDetailPage() {
   const { slug } = useParams()
-  const event = events.find((e) => e.slug === slug)
+  const [liveEvent, setLiveEvent] = useState(null)
+  const event = liveEvent?.slug === slug ? liveEvent : events.find((e) => e.slug === slug)
+  useEffect(() => {
+    let live = true
+    apiRequest(endpoint(PUBLIC_ENDPOINTS.EVENTS_BY_SLUG, { slug })).then(result => { if (live) setLiveEvent(result.data) }).catch(() => {})
+    return () => { live = false }
+  }, [slug])
 
   if (!event) {
     return (
@@ -63,6 +71,8 @@ export default function EventDetailPage() {
                     See upcoming events
                   </Link>
                 </>
+              ) : event.bookingEnabled ? (
+                <EventBookingPanel key={event.id} event={event} />
               ) : register ? (
                 <a href={register} target="_blank" rel="noreferrer" className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#904528] text-sm font-semibold text-white hover:bg-[#7b381e]">
                   Register ↗

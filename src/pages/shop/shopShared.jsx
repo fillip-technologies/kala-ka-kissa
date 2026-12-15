@@ -2,7 +2,7 @@ import { ORDER_STATUS } from './shopUtils'
 
 export function StatusBadge({ status }) {
   const [label, cls] = ORDER_STATUS[status] || [status, 'bg-[#F3EEEA] text-[#7A6E66]']
-  return <span className={`inline-block px-2.5 py-1 rounded-full text-[12px] font-semibold ${cls}`}>{label}</span>
+  return <span className={`inline-block shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-[11.5px] font-semibold tracking-wide ${cls}`}>{label}</span>
 }
 
 export function ShopShell({ eyebrow, title, children }) {

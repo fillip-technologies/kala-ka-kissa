@@ -8,11 +8,11 @@ import Dashboard from './pages/Dashboard.jsx';
 import CatalogList from './pages/CatalogList.jsx';
 import { ContentList } from './pages/Content.jsx';
 import Users from './pages/Users.jsx';
-import { SiteList, SectionEditor, SiteInbox } from './pages/SiteContent.jsx';
-import PageContent from './pages/PageContent.jsx';
+import { SiteList, SiteInbox } from './pages/SiteContent.jsx';
 import EnquiryInbox from './pages/EnquiryInbox.jsx';
 import MediaLibrary from './pages/MediaLibrary.jsx';
-import MyPage from './pages/MyPage.jsx';
+import RequestManagement from './pages/RequestManagement.jsx';
+import EventBookings from './pages/EventBookings.jsx';
 import ArtCategoryForm from './pages/ArtCategoryForm.jsx';
 import ArtProductForm from './pages/ArtProductForm.jsx';
 import CraftCategoryForm from './pages/CraftCategoryForm.jsx';
@@ -176,10 +176,14 @@ export default function AdminApp() {
         <Route path="art_create" element={<Navigate to="/art_products/create" replace />} />
         {account.role === 'superadmin' && (
           <>
-            <Route path="pages/:page" element={<PageContent key={location.pathname} />} />
+            <Route path="pages/:page" element={<Navigate to="/" replace />} />
             <Route path="media" element={<MediaLibrary />} />
-            <Route path="my-page" element={<MyPage />} />
-            <Route path="site/sections" element={<SectionEditor />} />
+            <Route path="requests" element={<RequestManagement key={location.pathname + location.search} />} />
+            <Route path="event-bookings" element={<EventBookings />} />
+            <Route path="request-types" element={<RequestManagement key="request-types" section="types" />} />
+            <Route path="request-types/create" element={<RequestManagement key="create-request-type" section="types" create />} />
+            <Route path="my-page" element={<Navigate to="/requests" replace />} />
+            <Route path="site/sections" element={<Navigate to="/content/banners" replace />} />
             <Route path="site/inbox/enquiries" element={<EnquiryInbox />} />
             <Route path="site/inbox/:kind" element={<SiteInbox key={location.pathname} />} />
             <Route path="site/:section" element={<SiteList key={location.pathname} />} />

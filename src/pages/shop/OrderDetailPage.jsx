@@ -31,6 +31,7 @@ export default function OrderDetailPage() {
   if (!order) return <ShopShell eyebrow="Order" title={error ? 'Order not found' : 'Loading…'}>{error && <Alert>{error}</Alert>}</ShopShell>
 
   const awaitingPayment = order.status === 'PENDING_PAYMENT' && order.paymentStatus !== 'SUCCESS'
+  const eventBooking = order.items.some(item => item.type === 'event')
   const lastPayment = order.payments[0]
   const subtotal = order.items.reduce((s, it) => s + Number(it.unitPrice) * it.qty, 0)
 
@@ -65,7 +66,7 @@ export default function OrderDetailPage() {
     })
 
   const cancel = () => {
-    if (!window.confirm('Cancel this order? The pieces will be released for others to buy.')) return
+    if (!window.confirm(eventBooking ? 'Cancel this unpaid booking and release the seats?' : 'Cancel this order? The pieces will be released for others to buy.')) return
     run('cancel', async () => {
       await cancelOrder(order.id)
       setNotice('Your order has been cancelled.')
@@ -73,7 +74,7 @@ export default function OrderDetailPage() {
   }
 
   return (
-    <ShopShell eyebrow={`Order ${order.number}`} title="Order details">
+    <ShopShell eyebrow={`${eventBooking ? 'Booking' : 'Order'} ${order.number}`} title={eventBooking ? 'Event booking details' : 'Order details'}>
       <div className="flex flex-wrap items-center gap-3">
         <StatusBadge status={order.status} />
         <span className="text-[14px] text-[#8C7F76]">Placed {new Date(order.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
@@ -94,6 +95,7 @@ export default function OrderDetailPage() {
                 <div className="flex-1">
                   <p className="font-master-heading text-lg text-[#1C1613]">{it.title}</p>
                   <p className="text-[13px] text-[#8C7F76]">Qty {it.qty} · {inr(it.unitPrice)} each</p>
+                  {it.event && <p className="text-sm mt-2">{it.event.startDate}{it.event.endDate ? ` – ${it.event.endDate}` : ''} · {it.event.time}<br />{it.event.venue}, {it.event.city}</p>}
                   {it.tracking && typeof it.tracking === 'object' && (it.tracking.number || it.tracking.url) && (
                     <p className="mt-1 text-[13px]">
                       Tracking: {it.tracking.courier ? `${it.tracking.courier} · ` : ''}
@@ -113,7 +115,9 @@ export default function OrderDetailPage() {
         </section>
 
         <aside className="lg:col-span-5 space-y-6">
-          {order.address && (
+          {eventBooking && order.status === 'CONFIRMED' && <Alert tone="warn">Booking confirmed. Keep booking reference {order.number} for event entry.</Alert>}
+          {eventBooking && order.status === 'PAYMENT_REVIEW' && <Alert>Payment received but your booking needs admin review. This is not a confirmed entry ticket yet.</Alert>}
+          {order.address && !eventBooking && (
             <div className="rounded-2xl border border-[#E8DDCF] bg-white p-6 text-[14px] text-[#3D3531]">
               <h2 className="font-master-heading text-xl text-[#1C1613]">Delivering to</h2>
               <p className="mt-3 font-semibold">{order.address.full_name}</p>
@@ -136,7 +140,7 @@ export default function OrderDetailPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-[14px] text-[#8C7F76]">No payment yet.</p>
+              <p className="mt-3 text-[14px] text-[#8C7F76]">{eventBooking && Number(order.total) === 0 ? 'Free event booking — no payment required.' : 'No payment yet.'}</p>
             )}
 
             <div className="mt-5 flex flex-wrap gap-2">
@@ -155,7 +159,7 @@ export default function OrderDetailPage() {
             {awaitingPayment && !gateways.length && <p className="mt-3 text-[13px] text-[#8C7F76]">Online payment is not switched on yet.</p>}
           </div>
 
-          <Link to="/orders" className="block text-[14px] text-[#6B615B] hover:text-[#904528]">← All orders</Link>
+          <Link to={eventBooking ? '/account?tab=events' : '/account?tab=orders'} className="block text-[14px] text-[#6B615B] hover:text-[#904528]">← {eventBooking ? 'My event bookings' : 'All orders'}</Link>
         </aside>
       </div>
     </ShopShell>

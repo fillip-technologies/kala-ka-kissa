@@ -1,6 +1,7 @@
 import { ADMIN_ENDPOINTS } from '../shared/apiEndpoints.js';
 import { useState } from 'react';
 import { api } from '../api.js';
+import { PriceBreakdownView } from '../../components/common/SellingPricePreview.jsx';
 const money = (amount) =>
   (Number(amount || 0) / 100).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
 // This is an output component, not a reusable input builder. Native inputs stay below.
@@ -9,6 +10,7 @@ export function PricingResult({ result }) {
   if (!result.cases)
     return (
       <div className="alert alert-info">
+        <PriceBreakdownView result={result} />
         <p className="mb-1">
           Entered price {money(result.entered)} · Customer product price{' '}
           {money(result.selling)}.
@@ -29,6 +31,7 @@ export function PricingResult({ result }) {
     );
   return (
     <>
+      <PriceBreakdownView result={result} />
       <div className="commerce-pricing-grid">
         {result.cases.map((row, index) => (
           <article className="commerce-price-card" key={index}>
@@ -89,12 +92,18 @@ export function PricingResult({ result }) {
             <p className="small text-secondary mt-3">PAYMENT DISTRIBUTION</p>
             {[
               ['Vendor bank payable', row.vendorPayable],
-              ['Marketplace commission', row.commission],
-              ['Marketplace commission GST', row.commissionGst],
-              ['Courier payable', row.shipping],
+              ['Superadmin retained (Commission + GST + Transport)', row.customerTotal - row.vendorPayable],
+              ['  • Marketplace commission', row.commission],
+              [
+                row.settings.taxScope === 'commission'
+                  ? '  • Marketplace commission GST'
+                  : '  • GST payable (product + commission)',
+                row.gstPayable ?? row.addedTax,
+              ],
+              ['  • Transport / Courier payable', row.shipping],
             ].map(([label, amount]) => (
               <p className="d-flex justify-content-between gap-3" key={label}>
-                <span>{label}</span>
+                <span style={label.startsWith('  •') ? { paddingLeft: 10, color: '#5c6670' } : { fontWeight: 600 }}>{label}</span>
                 <strong>{money(amount)}</strong>
               </p>
             ))}
