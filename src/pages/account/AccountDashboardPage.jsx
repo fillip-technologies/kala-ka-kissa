@@ -4,15 +4,17 @@ import { listOrders } from '../../api/commerce'
 import { myEventBookings } from '../../api/eventBookings'
 import { getRequestOptions, getRequestTypes, listMyRequests } from '../../api/requests'
 import { useAuth } from '../../context/useAuth'
+import { getRoleRequest, requestRoleSwitch, uploadKycImage } from '../../api/creator'
 import { Alert, StatusBadge, btnGhost, btnPrimary } from '../shop/shopShared'
 import { inr } from '../shop/shopUtils'
+import CreatorStudioSection from './CreatorStudioSection'
 import MyRequestsSection from './MyRequestsSection'
 import RequestFormSection from './RequestFormSection'
 import EventBookingsSection from './EventBookingsSection'
 import { REQUEST_STATUS_META, formatIndiaDateTime } from './requestHelpers'
 
 const ROLE_LABEL = { buyer: 'Art lover', artist: 'Artist', organiser: 'Organiser' }
-const VALID_TABS = ['overview', 'submit', 'requests', 'orders', 'events', 'details']
+const VALID_TABS = ['overview', 'submit', 'studio', 'requests', 'orders', 'events', 'details']
 const PAGE_SIZE = 10
 
 const shortRef = (value = '') => {
@@ -28,9 +30,10 @@ const initialsOf = (name = '') =>
     .slice(0, 2)
     .join('') || 'U'
 
-const TAB_ITEMS = [
+const BASE_TAB_ITEMS = [
   { key: 'overview', label: 'Dashboard Overview', icon: 'M3 11 12 4l9 7M5 10v10h14V10' },
   { key: 'submit', label: 'Submit a Request', icon: 'M12 5v14M5 12h14' },
+  { key: 'studio', label: 'Creator Studio', creatorOnly: true, icon: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6l-4.9 2.6.9-5.5-4-3.9L9.5 8 12 3z' },
   { key: 'requests', label: 'My Requests', icon: 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2' },
   { key: 'orders', label: 'My Orders', icon: 'M6 7h12l1 12H5L6 7zM9 7a3 3 0 0 1 6 0' },
   { key: 'events', label: 'Event Bookings', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
@@ -68,7 +71,7 @@ function SummaryCard({ label, count, hint, accent = 'border-t-[#E8DDCF]', onClic
  * Sections: Overview, Submit New Request, My Requests, My Orders, Account Details.
  */
 export default function AccountDashboardPage() {
-  const { user, ready, isLoggedIn, logOut, clearSession } = useAuth()
+  const { user, phone, ready, isLoggedIn, logOut, clearSession, refreshUser, savePhone } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -79,6 +82,29 @@ export default function AccountDashboardPage() {
   const urlTypeId = searchParams.get('typeId') || ''
 
   const [sessionExpired, setSessionExpired] = useState(false)
+  const [phoneInput, setPhoneInput] = useState('')
+  const [phoneBusy, setPhoneBusy] = useState(false)
+  const [phoneError, setPhoneError] = useState('')
+  const [phoneMessage, setPhoneMessage] = useState('')
+
+  const [roleRequest, setRoleRequest] = useState(null)
+  const [roleSwitchForm, setRoleSwitchForm] = useState({
+    requestedRole: 'artist',
+    fullName: '',
+    aadharNumber: '',
+    panNumber: '',
+    companyName: '',
+    gstNumber: '',
+    phone: '',
+    address: '',
+    aadharImage: '',
+    panImage: '',
+    note: '',
+  })
+  const [kycUploadBusy, setKycUploadBusy] = useState({ aadharImage: false, panImage: false })
+  const [roleSwitchBusy, setRoleSwitchBusy] = useState(false)
+  const [roleSwitchError, setRoleSwitchError] = useState('')
+  const [roleSwitchMessage, setRoleSwitchMessage] = useState('')
   const [types, setTypes] = useState([])
   const [typesLoading, setTypesLoading] = useState(true)
   const [typesError, setTypesError] = useState('')
@@ -234,6 +260,32 @@ export default function AccountDashboardPage() {
     setRefreshToken((v) => v + 1)
   }, [])
 
+  const isCreatorRole = user?.role === 'artist' || user?.role === 'organiser'
+  const tabItems = useMemo(
+    () => BASE_TAB_ITEMS.filter((item) => !item.creatorOnly || isCreatorRole),
+    [isCreatorRole]
+  )
+
+  useEffect(() => {
+    setPhoneInput(phone || '')
+    setRoleSwitchForm((prev) => ({
+      ...prev,
+      fullName: prev.fullName || user?.name || '',
+      phone: prev.phone || phone || '',
+    }))
+  }, [phone, user?.name])
+
+  useEffect(() => {
+    if (!isLoggedIn) return
+    let active = true
+    getRoleRequest()
+      .then((res) => active && setRoleRequest(res.request || null))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [isLoggedIn, refreshToken, user?.role])
+
   if (!ready) {
     return (
       <main className="w-full font-master-body bg-[#FAFAF7] pt-36 sm:pt-44 pb-24 min-h-[75vh]">
@@ -252,6 +304,75 @@ export default function AccountDashboardPage() {
         state={{ from: location.pathname + location.search }}
       />
     )
+  }
+
+  async function handlePhoneSave(e) {
+    e.preventDefault()
+    setPhoneError('')
+    setPhoneMessage('')
+    setPhoneBusy(true)
+    try {
+      const res = await savePhone(phoneInput)
+      setPhoneMessage(res.message || 'Phone number updated.')
+    } catch (err) {
+      if (err.status === 401) {
+        handleUnauthorized()
+        return
+      }
+      setPhoneError(err.message || 'Could not save phone number.')
+    } finally {
+      setPhoneBusy(false)
+    }
+  }
+
+  async function handleKycFileUpload(field, file) {
+    if (!file) return
+    setRoleSwitchError('')
+    setKycUploadBusy((p) => ({ ...p, [field]: true }))
+    try {
+      const path = await uploadKycImage(field, file)
+      if (!path) throw new Error('Image upload failed')
+      setRoleSwitchForm((p) => ({ ...p, [field]: path }))
+    } catch (err) {
+      setRoleSwitchError(err.message || 'Could not upload document image.')
+    } finally {
+      setKycUploadBusy((p) => ({ ...p, [field]: false }))
+    }
+  }
+
+  async function handleRoleSwitchSubmit(e) {
+    e.preventDefault()
+    setRoleSwitchError('')
+    setRoleSwitchMessage('')
+    setRoleSwitchBusy(true)
+    try {
+      const res = await requestRoleSwitch(roleSwitchForm)
+      setRoleRequest(res.request || null)
+      setRoleSwitchMessage(res.message || 'Profile switch & KYC verification submitted.')
+    } catch (err) {
+      if (err.status === 401) {
+        handleUnauthorized()
+        return
+      }
+      setRoleSwitchError(err.message || 'Could not submit profile switch request.')
+    } finally {
+      setRoleSwitchBusy(false)
+    }
+  }
+
+  async function handleCheckApprovalStatus() {
+    setRoleSwitchError('')
+    setRoleSwitchMessage('')
+    const [freshUser, roleRes] = await Promise.all([
+      refreshUser(),
+      getRoleRequest().catch(() => ({ request: null })),
+    ])
+    setRoleRequest(roleRes.request || null)
+    if (freshUser?.role && freshUser.role !== 'buyer') {
+      setRoleSwitchMessage(`Your profile is now approved as ${ROLE_LABEL[freshUser.role] || freshUser.role}. Creator Studio is unlocked!`)
+    } else if (roleRes.request?.status === 'PENDING') {
+      setRoleSwitchMessage('Your profile switch request is still awaiting admin review.')
+    }
   }
 
   const ordersRows = ordersData?.rows || []
@@ -329,7 +450,7 @@ export default function AccountDashboardPage() {
 
         {/* Mobile / Tablet pill navigation */}
         <nav aria-label="Account sections mobile" className="lg:hidden mt-6 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {TAB_ITEMS.map(({ key, label }) => {
+          {tabItems.map(({ key, label }) => {
             const active = activeTab === key
             const count = countBadge[key]
             return (
@@ -359,7 +480,7 @@ export default function AccountDashboardPage() {
         <div className="mt-7 grid gap-8 lg:grid-cols-[250px_1fr] items-start">
           <aside className="hidden lg:block sticky top-28">
             <nav aria-label="Account sections" className="rounded-2xl border border-[#E8DDCF] bg-white p-3 space-y-1 shadow-[0_8px_24px_-20px_rgba(34,28,25,0.28)]">
-              {TAB_ITEMS.map(({ key, label, icon }) => {
+              {tabItems.map(({ key, label, icon }) => {
                 const active = activeTab === key
                 const count = countBadge[key]
                 return (
@@ -657,6 +778,23 @@ export default function AccountDashboardPage() {
           </div>
         )}
 
+        {activeTab === 'studio' && (
+          isCreatorRole ? (
+            <CreatorStudioSection userRole={user.role} onUnauthorized={handleUnauthorized} />
+          ) : (
+            <div className="rounded-2xl border border-[#E8DDCF] bg-white p-6 sm:p-8 max-w-2xl space-y-4">
+              <h2 className="font-master-body font-bold text-xl text-[#1C1613]">Creator Studio locked</h2>
+              <p className="text-[14px] text-[#6B615B]">
+                Only approved Artist and Organiser profiles can publish Artist Profiles, Stories, Street Podcasts, or Events.
+                You can request a profile switch from Account Details.
+              </p>
+              <button type="button" onClick={() => goToTab('details')} className={btnPrimary}>
+                Go to Account Details →
+              </button>
+            </div>
+          )
+        )}
+
         {activeTab === 'submit' && (
           <RequestFormSection
             types={types}
@@ -832,11 +970,273 @@ export default function AccountDashboardPage() {
                 <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#8C7F76]">Status</dt>
                 <dd className="mt-1 text-[15px] text-[#2E6B3A] font-semibold">{user.status}</dd>
               </div>
+              <div>
+                <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#8C7F76]">Phone number</dt>
+                <dd className="mt-1 text-[15px] text-[#221C19] font-medium">{phone || 'Not added yet'}</dd>
+              </div>
             </dl>
 
+            {/* Phone Number Form inside Account Details */}
+            <form onSubmit={handlePhoneSave} className="rounded-2xl border border-[#E8DDCF] bg-[#FAF6F0]/40 p-5 space-y-3">
+              <div>
+                <h3 className="font-master-body font-bold text-[15px] text-[#1C1613]">
+                  Contact phone number *
+                </h3>
+                <p className="text-[13px] text-[#6B615B]">
+                  Mandatory for all profiles — used for order delivery alerts and product verification.
+                </p>
+              </div>
+              {phoneError && <Alert>{phoneError}</Alert>}
+              {phoneMessage && <Alert tone="ok">{phoneMessage}</Alert>}
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  required
+                  placeholder="10–15 digit phone number"
+                  value={phoneInput}
+                  onChange={(e) => setPhoneInput(e.target.value)}
+                  className="flex-1 min-w-[200px] rounded-xl border border-[#DED4C5] bg-white px-3.5 py-2.5 text-[14px] text-[#1C1613] focus:outline-none focus:border-[#904528]"
+                />
+                <button type="submit" disabled={phoneBusy} className={btnPrimary}>
+                  {phoneBusy ? 'Saving…' : 'Save phone'}
+                </button>
+              </div>
+            </form>
+
+            {/* Profile Switch for Art Lovers -> Artist / Organiser */}
+            {user.role === 'buyer' ? (
+              <div className="rounded-2xl border border-[#E8DDCF] bg-[#FAF6F0]/60 p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-master-body font-bold text-[16px] text-[#1C1613]">
+                      Switch profile to Artist or Organiser
+                    </h3>
+                    <p className="text-[13px] text-[#6B615B]">
+                      Apply to upgrade your Art lover profile so you can publish Artist Profiles, Stories, Street Podcasts, or Exhibitions &amp; Events after admin approval.
+                    </p>
+                  </div>
+                  {roleRequest?.status && (
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-[11.5px] font-semibold ${
+                        roleRequest.status === 'PENDING'
+                          ? 'bg-[#FFF5DE] text-[#9A630A]'
+                          : roleRequest.status === 'APPROVED'
+                            ? 'bg-[#E8F3EA] text-[#2E6B3A]'
+                            : 'bg-[#FDECEA] text-[#B4362F]'
+                      }`}
+                    >
+                      {roleRequest.status}
+                    </span>
+                  )}
+                </div>
+
+                {roleSwitchError && <Alert>{roleSwitchError}</Alert>}
+                {roleSwitchMessage && <Alert tone="ok">{roleSwitchMessage}</Alert>}
+
+                {roleRequest?.status === 'PENDING' ? (
+                  <div className="space-y-3 text-[13.5px] text-[#4E4641]">
+                    <p>
+                      Requested role: <strong>{ROLE_LABEL[roleRequest.requestedRole] || roleRequest.requestedRole}</strong>
+                    </p>
+                    {roleRequest.kyc && (
+                      <div className="rounded-xl bg-white border border-[#EDE6DA] p-3 text-[13px] space-y-1">
+                        <p><strong>Full Name:</strong> {roleRequest.kyc.fullName}</p>
+                        <p><strong>Company / Shop:</strong> {roleRequest.kyc.companyName}</p>
+                        <p><strong>Aadhar / PAN:</strong> {roleRequest.kyc.aadharNumber} · {roleRequest.kyc.panNumber}</p>
+                        <p><strong>Phone:</strong> {roleRequest.kyc.phone}</p>
+                      </div>
+                    )}
+                    <p className="rounded-lg bg-white border border-[#EDE6DA] px-3 py-2 text-[13px]">
+                      {roleRequest.note}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={handleCheckApprovalStatus} className={btnGhost}>
+                        Check approval status
+                      </button>
+                      <a href="/admin/" className={btnGhost}>
+                        View Vendor Panel Status →
+                      </a>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleRoleSwitchSubmit} className="space-y-4">
+                    {roleRequest?.status === 'REJECTED' && roleRequest.adminNote && (
+                      <Alert tone="warn">Previous admin note: {roleRequest.adminNote}</Alert>
+                    )}
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { value: 'artist', label: 'Artist' },
+                        { value: 'organiser', label: 'Organiser' },
+                      ].map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setRoleSwitchForm((p) => ({ ...p, requestedRole: opt.value }))}
+                          className={`px-4 py-2 rounded-full text-[13px] font-semibold border cursor-pointer transition ${
+                            roleSwitchForm.requestedRole === opt.value
+                              ? 'bg-[#221C19] text-white border-[#221C19]'
+                              : 'bg-white text-[#221C19] border-[#DED4C5]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="grid gap-3.5 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-[12px] font-semibold uppercase tracking-wide text-[#6B615B] mb-1">
+                          Full Name *
+                        </label>
+                        <input
+                          required
+                          value={roleSwitchForm.fullName}
+                          onChange={(e) => setRoleSwitchForm((p) => ({ ...p, fullName: e.target.value }))}
+                          className="w-full rounded-xl border border-[#DED4C5] bg-white px-3.5 py-2 text-[14px]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[12px] font-semibold uppercase tracking-wide text-[#6B615B] mb-1">
+                          Phone Number *
+                        </label>
+                        <input
+                          required
+                          type="tel"
+                          value={roleSwitchForm.phone}
+                          onChange={(e) => setRoleSwitchForm((p) => ({ ...p, phone: e.target.value }))}
+                          placeholder="10–15 digit phone"
+                          className="w-full rounded-xl border border-[#DED4C5] bg-white px-3.5 py-2 text-[14px]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[12px] font-semibold uppercase tracking-wide text-[#6B615B] mb-1">
+                          Company / Shop / Studio Name *
+                        </label>
+                        <input
+                          required
+                          value={roleSwitchForm.companyName}
+                          onChange={(e) => setRoleSwitchForm((p) => ({ ...p, companyName: e.target.value }))}
+                          className="w-full rounded-xl border border-[#DED4C5] bg-white px-3.5 py-2 text-[14px]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[12px] font-semibold uppercase tracking-wide text-[#6B615B] mb-1">
+                          GST Number (optional)
+                        </label>
+                        <input
+                          value={roleSwitchForm.gstNumber}
+                          onChange={(e) => setRoleSwitchForm((p) => ({ ...p, gstNumber: e.target.value.toUpperCase() }))}
+                          placeholder="15-character GSTIN"
+                          className="w-full rounded-xl border border-[#DED4C5] bg-white px-3.5 py-2 text-[14px]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[12px] font-semibold uppercase tracking-wide text-[#6B615B] mb-1">
+                          Aadhar Number (12 digits) *
+                        </label>
+                        <input
+                          required
+                          maxLength={14}
+                          value={roleSwitchForm.aadharNumber}
+                          onChange={(e) => setRoleSwitchForm((p) => ({ ...p, aadharNumber: e.target.value }))}
+                          placeholder="12 digits"
+                          className="w-full rounded-xl border border-[#DED4C5] bg-white px-3.5 py-2 text-[14px]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[12px] font-semibold uppercase tracking-wide text-[#6B615B] mb-1">
+                          PAN Number *
+                        </label>
+                        <input
+                          required
+                          maxLength={10}
+                          value={roleSwitchForm.panNumber}
+                          onChange={(e) => setRoleSwitchForm((p) => ({ ...p, panNumber: e.target.value.toUpperCase() }))}
+                          placeholder="ABCDE1234F"
+                          className="w-full rounded-xl border border-[#DED4C5] bg-white px-3.5 py-2 text-[14px]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[12px] font-semibold uppercase tracking-wide text-[#6B615B] mb-1">
+                        Complete Address *
+                      </label>
+                      <textarea
+                        rows="2"
+                        required
+                        value={roleSwitchForm.address}
+                        onChange={(e) => setRoleSwitchForm((p) => ({ ...p, address: e.target.value }))}
+                        placeholder="Studio / shop street, city, state, pincode"
+                        className="w-full rounded-xl border border-[#DED4C5] bg-white px-3.5 py-2 text-[14px]"
+                      />
+                    </div>
+
+                    <div className="grid gap-3.5 sm:grid-cols-2">
+                      <div className="rounded-xl border border-[#DED4C5] bg-white p-3">
+                        <p className="text-[12px] font-semibold text-[#6B615B] mb-2">
+                          Aadhar Card Image * {roleSwitchForm.aadharImage ? '✓ Uploaded' : ''}
+                        </p>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          disabled={kycUploadBusy.aadharImage}
+                          onChange={(e) => handleKycFileUpload('aadharImage', e.target.files?.[0])}
+                          className="text-[12.5px] w-full"
+                        />
+                      </div>
+                      <div className="rounded-xl border border-[#DED4C5] bg-white p-3">
+                        <p className="text-[12px] font-semibold text-[#6B615B] mb-2">
+                          PAN Card Image * {roleSwitchForm.panImage ? '✓ Uploaded' : ''}
+                        </p>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          disabled={kycUploadBusy.panImage}
+                          onChange={(e) => handleKycFileUpload('panImage', e.target.files?.[0])}
+                          className="text-[12.5px] w-full"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[12px] font-semibold uppercase tracking-wide text-[#6B615B] mb-1.5">
+                        About your work / organisation (min 10 chars) *
+                      </label>
+                      <textarea
+                        rows="3"
+                        required
+                        value={roleSwitchForm.note}
+                        onChange={(e) => setRoleSwitchForm((p) => ({ ...p, note: e.target.value }))}
+                        placeholder="Describe your art practice, cultural group, or event organisation background..."
+                        className="w-full rounded-xl border border-[#DED4C5] bg-white px-3.5 py-2.5 text-[14px] text-[#1C1613] focus:outline-none focus:border-[#904528]"
+                      />
+                    </div>
+                    <button type="submit" disabled={roleSwitchBusy || kycUploadBusy.aadharImage || kycUploadBusy.panImage} className={btnPrimary}>
+                      {roleSwitchBusy ? 'Submitting…' : 'Submit KYC & Request Profile Switch'}
+                    </button>
+                  </form>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-[#D4E6D6] bg-[#F2FAF3] p-5 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="font-master-body font-bold text-[15px] text-[#221C19]">
+                    Creator Publishing Enabled ({ROLE_LABEL[user.role] || user.role})
+                  </p>
+                  <p className="text-[13px] text-[#5C6B5F]">
+                    Submit Artist Profiles, Stories, Street Podcasts, or Exhibitions &amp; Events for admin approval.
+                  </p>
+                </div>
+                <button type="button" onClick={() => goToTab('studio')} className={btnPrimary}>
+                  Open Creator Studio →
+                </button>
+              </div>
+            )}
+
             <Alert tone="warn">
-              Online profile and password editing are not supported by the current backend API. To update your
-              registered account information, please reach out via the{' '}
+              To change your registered name or email, please reach out via the{' '}
               <Link to="/enquire" className="font-semibold underline underline-offset-4">
                 Enquire page
               </Link>

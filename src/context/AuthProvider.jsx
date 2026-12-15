@@ -27,14 +27,23 @@ function friendly(error) {
 
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
+  const [phone, setPhone] = useState('')
   const [ready, setReady] = useState(false)
 
   // Restore the session from the cookie.
   useEffect(() => {
     let live = true
     request(PUBLIC_ENDPOINTS.AUTH_ME)
-      .then((data) => live && setUser(data.user))
-      .catch(() => live && setUser(null))
+      .then((data) => {
+        if (!live) return
+        setUser(data.user)
+        setPhone(data.phone || '')
+      })
+      .catch(() => {
+        if (!live) return
+        setUser(null)
+        setPhone('')
+      })
       .finally(() => live && setReady(true))
     return () => {
       live = false
@@ -49,6 +58,7 @@ export default function AuthProvider({ children }) {
         remember: remember === true,
       })
       setUser(data.user)
+      setPhone(data.phone || '')
       return data.user
     } catch (error) {
       throw friendly(error)
@@ -56,22 +66,29 @@ export default function AuthProvider({ children }) {
   }, [])
 
   // Buyers are approved immediately and logged in. Artists and organisers wait for
-  // admin approval, so they are not logged in: { pending: true, message } is returned.
+  // admin approval, so they are not logged in: { pending: true, redirectToAdmin, message } is returned.
   const signUp = useCallback(
-    async ({ name, email, password, role, agree }) => {
+    async ({ name, email, phone: inputPhone = '', password, role, agree }) => {
       try {
         const data = await request(PUBLIC_ENDPOINTS.AUTH_SIGNUP, 'POST', {
           name: name.trim(),
           email: email.trim(),
+          phone: inputPhone.trim(),
           password,
           role,
           agree: agree ? 'true' : 'false',
         })
         if (data.user?.status === 'APPROVED') {
           const loggedIn = await logIn({ email, password })
+          setPhone(data.phone || inputPhone.trim())
           return { user: loggedIn, pending: false, message: data.message }
         }
-        return { user: null, pending: true, message: data.message }
+        return {
+          user: null,
+          pending: true,
+          redirectToAdmin: data.redirectToAdmin || '',
+          message: data.message,
+        }
       } catch (error) {
         throw friendly(error)
       }
@@ -81,6 +98,7 @@ export default function AuthProvider({ children }) {
 
   const logOut = useCallback(async () => {
     setUser(null)
+    setPhone('')
     try {
       await request(PUBLIC_ENDPOINTS.AUTH_LOGOUT, 'POST')
     } catch {
@@ -90,6 +108,24 @@ export default function AuthProvider({ children }) {
 
   const clearSession = useCallback(() => {
     setUser(null)
+    setPhone('')
+  }, [])
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const data = await request(PUBLIC_ENDPOINTS.AUTH_ME)
+      setUser(data.user)
+      setPhone(data.phone || '')
+      return data.user
+    } catch {
+      return null
+    }
+  }, [])
+
+  const savePhone = useCallback(async (nextPhone) => {
+    const data = await request(PUBLIC_ENDPOINTS.AUTH_PHONE, 'POST', { phone: String(nextPhone || '').trim() })
+    setPhone(data.phone || '')
+    return data
   }, [])
 
   // The backend has no password-reset endpoint yet; this keeps the UI flow working.
@@ -98,8 +134,20 @@ export default function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, ready, isLoggedIn: !!user, signUp, logIn, logOut, clearSession, requestPasswordReset }),
-    [user, ready, signUp, logIn, logOut, clearSession, requestPasswordReset]
+    () => ({
+      user,
+      phone,
+      ready,
+      isLoggedIn: !!user,
+      signUp,
+      logIn,
+      logOut,
+      clearSession,
+      refreshUser,
+      savePhone,
+      requestPasswordReset,
+    }),
+    [user, phone, ready, signUp, logIn, logOut, clearSession, refreshUser, savePhone, requestPasswordReset]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

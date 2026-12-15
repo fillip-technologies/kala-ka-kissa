@@ -38,6 +38,7 @@ export const sidebarMenu = [
       ['Stories of artists', '/artist_stories'],
     ],
   },
+  { label: 'Content Approvals', url: '/creator-submissions', icon: 'star', superadmin: true },
   {
     key: 'opportunities',
     label: 'Opportunities',
@@ -53,12 +54,11 @@ export const sidebarMenu = [
     key: 'content',
     label: 'Events & News',
     icon: 'calendar',
-    superadmin: true,
     items: [
       ['Exhibitions & events', '/site/events'],
-      ['Event bookings & payments', '/event-bookings'],
+      ['Event bookings & payments', '/event-bookings', true],
       ['Street podcasts', '/site/podcasts'],
-      ['Art news', '/site/news'],
+      ['Art news', '/site/news', true],
     ],
   },
   {

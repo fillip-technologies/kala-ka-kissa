@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { APP_CONFIG } from '../shared/apiEndpoints.js';
 import { ADMIN_ENDPOINTS } from '../shared/apiEndpoints.js';
 import { useState } from "react";
@@ -17,10 +18,12 @@ export default function Login({ onLogin }) {
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
-  return <div className="admin-login"><div className="card card-outline card-primary shadow-sm"><div className="card-header text-center"><h1 className="h4 mb-0">Kala Ka Kissa</h1><p className="text-secondary mb-0 mt-2">Admin & vendor login</p></div><div className="card-body">
+  return <div className="admin-login"><div className="card card-outline card-primary shadow-sm"><div className="card-header text-center"><h1 className="h4 mb-0">Kala Ka Kissa</h1><p className="text-secondary mb-0 mt-2">Admin &amp; vendor login</p></div><div className="card-body">
     <Message error={error} />
-    <form onSubmit={submit}><label className="form-label" htmlFor="username">Username</label><input id="username" name="username" className="form-control mb-3" autoComplete="username" required />
+    <form onSubmit={submit}><label className="form-label" htmlFor="username">Username or Email</label><input id="username" name="username" className="form-control mb-3" autoComplete="username" required />
     <label className="form-label" htmlFor="password">Password</label><input id="password" name="password" className="form-control mb-3" type="password" autoComplete="current-password" required />
-    <button className="btn btn-primary w-100" disabled={busy}>{busy ? "Signing in..." : "Sign in"}</button></form><a href={APP_CONFIG.websiteOrigin} className="d-block mt-3 text-center">Back to website</a>
+    <button className="btn btn-primary w-100" disabled={busy}>{busy ? "Signing in..." : "Sign in"}</button></form>
+    <Link to="/register" className="btn btn-outline-secondary w-100 mt-2">Register as Vendor (KYC)</Link>
+    <a href={APP_CONFIG.websiteOrigin} className="d-block mt-3 text-center">Back to website</a>
   </div></div></div>;
 }

@@ -117,6 +117,9 @@ export async function openCheckout(checkout, { name, email, phone } = {}) {
 export async function payForOrder(orderId, gateway, customer) {
   const attempt = await startPayment(orderId, gateway)
   if (attempt.message) throw new Error(attempt.message)
+  if (attempt.cod || attempt.status === 'COD_CONFIRMED') {
+    return { status: 'COD_CONFIRMED', cod: true, reference: attempt.reference }
+  }
   const result = await openCheckout(attempt.checkout, customer)
   if (result.left) return result
   if (!result.completed) return { cancelled: true, reference: attempt.reference }
@@ -124,7 +127,7 @@ export async function payForOrder(orderId, gateway, customer) {
 }
 
 export const gatewayLabel = (name) =>
-  ({ razorpay: 'Razorpay', cashfree: 'Cashfree', payu: 'PayU', paytm: 'Paytm', ccavenue: 'CCAvenue', billdesk: 'BillDesk', instamojo: 'Instamojo' })[name] || name
+  ({ razorpay: 'Razorpay (Online)', cod: 'Cash on Delivery (COD)', cashfree: 'Cashfree', payu: 'PayU', paytm: 'Paytm', ccavenue: 'CCAvenue', billdesk: 'BillDesk', instamojo: 'Instamojo' })[name] || name
 
 /**
  * Quote that survives stock problems. When the backend refuses the bag (409: a piece sold out, or

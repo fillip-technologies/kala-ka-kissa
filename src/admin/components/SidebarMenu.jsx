@@ -50,10 +50,21 @@ export default function SidebarMenu({ role, onNavigate }) {
   }, [role]);
   const entries = sidebarMenu
     .filter((entry) => !entry.superadmin || role === 'superadmin')
-    .map(entry => entry.key === 'requests' ? {
-      ...entry,
-      items: [...entry.items, ...requestTypes.map(type => [type.name, '/requests?typeId=' + type.id])],
-    } : entry);
+    .map((entry) => {
+      if (entry.key === 'requests') {
+        return {
+          ...entry,
+          items: [...entry.items, ...requestTypes.map((type) => [type.name, '/requests?typeId=' + type.id])],
+        };
+      }
+      if (entry.items) {
+        return {
+          ...entry,
+          items: entry.items.filter(([, , superadminOnly]) => !superadminOnly || role === 'superadmin'),
+        };
+      }
+      return entry;
+    });
   const activeKey = entries.find((entry) => entry.items?.some(([, url]) => matches(pathname, url.split('?')[0])))?.key ?? null;
 
   // Keep only one group open at a time; each navigation focuses the active item's group.

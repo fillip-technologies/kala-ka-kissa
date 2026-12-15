@@ -7,6 +7,7 @@ export default function CommerceSettings() {
     [message, setMessage] = useState(''),
     [vendor, setVendor] = useState(''),
     [credentials, setCredentials] = useState({}),
+    [courierSecrets, setCourierSecrets] = useState({}),
     [pincodes, setPincodes] = useState('');
   useEffect(() => {
     api(ADMIN_ENDPOINTS.COMMERCE_SETTINGS)
@@ -57,6 +58,28 @@ export default function CommerceSettings() {
       },
     });
   }
+  function courierField(name, key, value) {
+    const prev = data.delivery?.couriers || {};
+    setData({
+      ...data,
+      delivery: {
+        ...data.delivery,
+        couriers: {
+          ...prev,
+          [name]: { ...(prev[name] || {}), [key]: value },
+        },
+      },
+    });
+  }
+  function courierSecret(name, environment, field, value) {
+    setCourierSecrets({
+      ...courierSecrets,
+      [name]: {
+        ...courierSecrets[name],
+        [environment]: { ...courierSecrets[name]?.[environment], [field]: value },
+      },
+    });
+  }
   async function save(event) {
     event.preventDefault();
     setError('');
@@ -86,13 +109,27 @@ export default function CommerceSettings() {
             enabled: enabled !== 'no',
           };
         });
+      const couriers = Object.fromEntries(
+        Object.entries(data.delivery?.couriers || {}).map(([name, value]) => [
+          name,
+          {
+            enabled: Boolean(value.enabled),
+            environment: value.environment || 'sandbox',
+            pickupPincode: value.pickupPincode || '110001',
+            baseRate: value.baseRate ?? data.delivery.shipping,
+            sandbox: { credentials: courierSecrets[name]?.sandbox || {} },
+            production: { credentials: courierSecrets[name]?.production || {} },
+          },
+        ]),
+      );
       const result = await api(ADMIN_ENDPOINTS.COMMERCE_SETTINGS, 'PUT', {
         pricing: data.pricing,
-        delivery: { ...data.delivery, pincodes: entries },
+        delivery: { ...data.delivery, pincodes: entries, couriers },
         gateways,
       });
       setData({ ...data, ...result });
       setCredentials({});
+      setCourierSecrets({});
       setMessage(result.message);
     } catch (error) {
       setError(error.message);
@@ -327,69 +364,158 @@ export default function CommerceSettings() {
             </label>
           </div>
           <p className="small text-secondary mt-2 mb-0">
-            This checks your configured service area. It does not book a courier shipment.
+            Configure Shiprocket, Delhivery, or Ecom Express below for live dynamic pincode checks and checkout shipping quotes.
           </p>
         </section>
-        <section>
-          <h2 className="h5">Payment gateways</h2>
-          <p className="text-secondary">
-            Blank key fields preserve saved credentials. Credentials are encrypted and never
-            sent back. Enabled means configured, not merchant-tested. Use the provider's
-            merchant kit to validate sandbox before production.
+
+        <section className="card p-4 my-4">
+          <h2 className="h5 mb-1">Courier API Integrations (Shiprocket, Delhivery, Ecom Express)</h2>
+          <p className="text-secondary small mb-3">
+            Enable one or more courier partners with sandbox or production credentials. Enabled couriers calculate pincode serviceability and shipping charges dynamically during checkout.
           </p>
-          {Object.entries(data.gateways).map(([name, value]) => (
-            <div className="card p-4 my-3" key={name}>
-              <div className="d-flex justify-content-between gap-3">
-                <h3 className="h5 text-capitalize">{name}</h3>
+          {Object.entries(data.delivery?.couriers || {}).map(([name, value]) => {
+            const labelMap = { shiprocket: 'Shiprocket', delhivery: 'Delhivery', ecom_express: 'Ecom Express' };
+            const fields = data.courierCredentialFields?.[name] || [];
+            return (
+              <div className="border rounded p-3 mb-3 bg-light" key={name}>
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                  <h3 className="h6 fw-bold mb-0">{labelMap[name] || name}</h3>
+                  <label className="fw-semibold">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(value.enabled)}
+                      onChange={(e) => courierField(name, 'enabled', e.target.checked)}
+                    />{' '}
+                    Enabled
+                  </label>
+                </div>
+                <div className="row g-3 mb-3">
+                  <label className="col-md-4 small">
+                    Active environment
+                    <select
+                      className="form-select form-select-sm"
+                      value={value.environment || 'sandbox'}
+                      onChange={(e) => courierField(name, 'environment', e.target.value)}
+                    >
+                      <option value="sandbox">Development / sandbox</option>
+                      <option value="production">Production</option>
+                    </select>
+                  </label>
+                  <label className="col-md-4 small">
+                    Pickup pincode
+                    <input
+                      className="form-control form-control-sm"
+                      maxLength={6}
+                      value={value.pickupPincode || '110001'}
+                      onChange={(e) => courierField(name, 'pickupPincode', e.target.value)}
+                    />
+                  </label>
+                  <label className="col-md-4 small">
+                    Fallback / base rate ₹
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      className="form-control form-control-sm"
+                      value={value.baseRate ?? '90.00'}
+                      onChange={(e) => courierField(name, 'baseRate', e.target.value)}
+                    />
+                  </label>
+                </div>
+                <div className="row g-3">
+                  {['sandbox', 'production'].map((environment) => (
+                    <fieldset className="col-md-6" key={environment}>
+                      <legend className="small fw-semibold text-capitalize mb-1">
+                        {environment} · {value[environment]?.configured ? 'Credentials saved' : 'Not configured'}
+                      </legend>
+                      {fields.map((field) => (
+                        <label className="d-block small mb-2" key={field}>
+                          {field}
+                          <input
+                            className="form-control form-control-sm"
+                            type="password"
+                            autoComplete="new-password"
+                            value={courierSecrets[name]?.[environment]?.[field] || ''}
+                            onChange={(e) => courierSecret(name, environment, field, e.target.value)}
+                            placeholder={value[environment]?.fields?.includes(field) ? 'Saved · leave blank to keep' : ''}
+                          />
+                        </label>
+                      ))}
+                    </fieldset>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </section>
+
+        <section>
+          <h2 className="h5">Payment gateways &amp; Cash on Delivery (COD)</h2>
+          <p className="text-secondary">
+            Razorpay is used as the default online checkout method when enabled. You can also toggle Cash on Delivery (COD) independently across Development / Sandbox and Production.
+          </p>
+          {Object.entries(data.gateways).map(([name, value]) => {
+            const labelMap = {
+              razorpay: 'Razorpay (Default Online Payment)',
+              cod: 'Cash on Delivery (COD)',
+            };
+            const gatewayFields = data.credentialFields[name] || [];
+            return (
+              <div className="card p-4 my-3" key={name}>
+                <div className="d-flex justify-content-between gap-3">
+                  <h3 className="h5 text-capitalize">{labelMap[name] || name}</h3>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={value.enabled}
+                      onChange={(e) => gateway(name, 'enabled', e.target.checked)}
+                    />{' '}
+                    Enabled
+                  </label>
+                </div>
                 <label>
-                  <input
-                    type="checkbox"
-                    checked={value.enabled}
-                    onChange={(e) => gateway(name, 'enabled', e.target.checked)}
-                  />{' '}
-                  Enabled
+                  Active environment
+                  <select
+                    className="form-select mb-3"
+                    value={value.environment}
+                    onChange={(e) => gateway(name, 'environment', e.target.value)}
+                  >
+                    <option value="sandbox">Development / sandbox</option>
+                    <option value="production">Production</option>
+                  </select>
                 </label>
-              </div>
-              <label>
-                Active environment
-                <select
-                  className="form-select mb-3"
-                  value={value.environment}
-                  onChange={(e) => gateway(name, 'environment', e.target.value)}
-                >
-                  <option value="sandbox">Development / sandbox</option>
-                  <option value="production">Production</option>
-                </select>
-              </label>
-              <div className="row g-3">
-                {['sandbox', 'production'].map((environment) => (
-                  <fieldset className="col-md-6" key={environment}>
-                    <legend className="h6 text-capitalize">
-                      {environment} ·{' '}
-                      {value[environment].configured ? 'Credentials saved' : 'Not configured'}
-                    </legend>
-                    {data.credentialFields[name].map((field) => (
-                      <label className="d-block small mb-2" key={field}>
-                        {field}
-                        <input
-                          className="form-control"
-                          type="password"
-                          autoComplete="new-password"
-                          value={credentials[name]?.[environment]?.[field] || ''}
-                          onChange={(e) => secret(name, environment, field, e.target.value)}
-                          placeholder={
-                            value[environment].fields.includes(field)
-                              ? 'Saved · leave blank to keep'
-                              : ''
-                          }
-                        />
-                      </label>
+                {gatewayFields.length > 0 && (
+                  <div className="row g-3">
+                    {['sandbox', 'production'].map((environment) => (
+                      <fieldset className="col-md-6" key={environment}>
+                        <legend className="h6 text-capitalize">
+                          {environment} ·{' '}
+                          {value[environment].configured ? 'Credentials saved' : 'Not configured'}
+                        </legend>
+                        {gatewayFields.map((field) => (
+                          <label className="d-block small mb-2" key={field}>
+                            {field}
+                            <input
+                              className="form-control"
+                              type="password"
+                              autoComplete="new-password"
+                              value={credentials[name]?.[environment]?.[field] || ''}
+                              onChange={(e) => secret(name, environment, field, e.target.value)}
+                              placeholder={
+                                value[environment].fields.includes(field)
+                                  ? 'Saved · leave blank to keep'
+                                  : ''
+                              }
+                            />
+                          </label>
+                        ))}
+                      </fieldset>
                     ))}
-                  </fieldset>
-                ))}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </section>
         <button className="btn btn-primary btn-lg mb-4">Save commerce settings</button>
       </form>

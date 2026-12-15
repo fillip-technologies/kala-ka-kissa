@@ -1,6 +1,6 @@
 import { resourceEndpoint } from '../shared/apiEndpoints.js';
 import { useState } from "react";
-import { Link, useSearchParams, useLocation } from "react-router-dom";
+import { Link, useSearchParams, useLocation, useOutletContext } from "react-router-dom";
 import { api } from "../api.js";
 import {
   useData,
@@ -12,19 +12,23 @@ import {
 
 // Shared table for categories, products, artists and stories.
 export default function CatalogList({ module }) {
+  const { account } = useOutletContext() || {};
+  const isSuperadmin = account?.role === "superadmin";
+  const superadminOnlyStatus = ["artist_profiles", "artist_stories", "art_products", "craft_products"].includes(module);
   const [query, setQuery] = useSearchParams();
   const page = Number(query.get("page")) || 1;
   const { data, error, loading, reload } = useData(resourceEndpoint('catalog', module) + "?page=" + (page));
   const [actionError, setActionError] = useState("");
   const [message, setMessage] = useState(useLocation().state?.message || "");
   const [busy, setBusy] = useState(false);
-  async function changeStatus(row) {
+  async function changeStatus(row, forcedStatus) {
     setActionError("");
     setMessage("");
     setBusy(true);
     try {
+      const nextStatus = forcedStatus ?? (row.status ? "0" : "1");
       const result = await api(resourceEndpoint('catalog', module, 'status', { id: row.id }), "POST", {
-        status: row.status ? "0" : "1",
+        status: nextStatus,
       });
       setMessage(result.message);
       reload();
@@ -70,6 +74,8 @@ export default function CatalogList({ module }) {
                 <th style={{ width: 96 }}>Image</th>
                 {product && (
                   <>
+                    <th>Dimensions</th>
+                    <th>Contact</th>
                     <th>SKU</th>
                     <th>Price</th>
                     <th>Stock</th>
@@ -92,17 +98,25 @@ export default function CatalogList({ module }) {
                   </td>
                   {product && (
                     <>
+                      <td className="small text-secondary">{row.size || row.Size || "—"}</td>
+                      <td className="small">{row.contactPhone || row.additional_information?.contactPhone || "—"}</td>
                       <td className="text-secondary small">{row.sku}</td>
                       <td className="fw-medium">₹{row.price}</td>
                       <td>{row.stock}</td>
                     </>
                   )}
                   <td>
-                    <span
-                      className={`admin-status-pill ${row.status ? "admin-status-pill--success" : "admin-status-pill--muted"}`}
-                    >
-                      {row.status ? "Active" : "Inactive"}
-                    </span>
+                    {row.pendingApproval ? (
+                      <span className="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2 py-1">
+                        Pending Approval
+                      </span>
+                    ) : (
+                      <span
+                        className={`admin-status-pill ${row.status ? "admin-status-pill--success" : "admin-status-pill--muted"}`}
+                      >
+                        {row.status ? "Active" : !isSuperadmin && module === "artist_stories" ? "Pending Approval" : "Inactive"}
+                      </span>
+                    )}
                   </td>
                   <td className="admin-table-actions text-end">
                     <div className="d-inline-flex align-items-center gap-2">
@@ -112,21 +126,35 @@ export default function CatalogList({ module }) {
                       >
                         Edit
                       </Link>
-                      <button
-                        type="button"
-                        className={`btn btn-sm ${row.status ? "btn-outline-danger" : "btn-outline-success"}`}
-                        disabled={busy}
-                        onClick={() => changeStatus(row)}
-                      >
-                        {row.status ? "Deactivate" : "Activate"}
-                      </button>
+                      {(!superadminOnlyStatus || isSuperadmin) && (
+                        <>
+                          {module === "artist_profiles" && row.pendingApproval && row.status && (
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-success"
+                              disabled={busy}
+                              onClick={() => changeStatus(row, "1")}
+                            >
+                              Approve Profile
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${row.status ? "btn-outline-danger" : "btn-outline-success"}`}
+                            disabled={busy}
+                            onClick={() => changeStatus(row)}
+                          >
+                            {row.status ? "Deactivate" : "Activate"}
+                          </button>
+                        </>
+                      )}
                     </div>
                   </td>
                 </tr>
               ))}
               {!data.rows.length && (
                 <tr>
-                  <td colSpan={product ? 8 : 5} className="text-center text-secondary py-5">
+                  <td colSpan={product ? 10 : 5} className="text-center text-secondary py-5">
                     No records found.
                   </td>
                 </tr>

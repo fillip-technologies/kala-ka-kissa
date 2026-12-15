@@ -2,13 +2,15 @@ import { ADMIN_ENDPOINTS, endpoint as endpointPath } from '../shared/apiEndpoint
 // Exhibitions & Events: every input for this create/edit page is in this file.
 // Backend validation/save: controllers/eventController.js.
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData, Loading, Message } from '../components/Common.jsx';
 
 export default function EventForm() {
   // 1. Load the form's existing row, if editing.
   const { id } = useParams();
+  const { account } = useOutletContext() || {};
+  const isSuperadmin = account?.role === 'superadmin';
   const endpoint = endpointPath(ADMIN_ENDPOINTS.SITE_EVENTS_EDIT_BY_ID, { id: id });
   const { data, loading, error } = useData(endpoint);
   const navigate = useNavigate();
@@ -133,9 +135,15 @@ export default function EventForm() {
           <label className="d-block mb-3">Unsold seats (includes payment holds)<input name="stock" type="number" min={row?.reserved_stock || 0} max="1000000" required defaultValue={row?.stock ?? (id === 'new' ? 50 : 0)} className="form-control" /></label>
           <p className="small text-secondary">Reserved for payment: {row?.reserved_stock || 0}. Paid/free confirmed tickets reduce unsold seats automatically. Booking closes after the event end date (India time). Enabling this overrides external registration links.</p>
         </fieldset>
-        <label className="mb-3">
-          <input type="checkbox" name="active" defaultChecked={row?.active ?? false} /> Published on website
-        </label>
+        {isSuperadmin ? (
+          <label className="mb-3">
+            <input type="checkbox" name="active" defaultChecked={row?.active ?? false} /> Published on website
+          </label>
+        ) : (
+          <div className="alert alert-info py-2 small mb-3">
+            Saved events remain Draft / Pending until approved and published by Superadmin.
+          </div>
+        )}
         <button className="btn btn-primary align-self-start" disabled={busy}>{busy ? 'Saving…' : 'Save content'}</button>
       </form>
     </>

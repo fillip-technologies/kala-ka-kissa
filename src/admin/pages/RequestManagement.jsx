@@ -348,10 +348,13 @@ export default function RequestManagement({ section = 'requests', create = false
           </div>
           {selected && (
             <section className="card card-body mt-3">
-              <div className="d-flex justify-content-between">
-                <h2 className="h5">
-                  {selected.title} · {selected.status}
-                </h2>
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <span className="small text-secondary font-monospace">{selected.reference}</span>
+                  <h2 className="h5 mb-0">
+                    {selected.title} · {selected.status}
+                  </h2>
+                </div>
                 <button
                   className="btn btn-sm btn-outline-secondary"
                   onClick={() => setSelected(null)}
@@ -360,11 +363,29 @@ export default function RequestManagement({ section = 'requests', create = false
                 </button>
               </div>
               <p style={{ whiteSpace: 'pre-wrap' }}>{selected.message}</p>
+              <div className="row g-3 mb-3 bg-light p-3 rounded">
+                <div className="col-md-4">
+                  <small className="text-secondary d-block">Uploader Contact Number</small>
+                  <strong>{selected.payload?.contactPhone || '—'}</strong>
+                </div>
+                {selected.payload?.size && (
+                  <div className="col-md-4">
+                    <small className="text-secondary d-block">Dimensions / Size</small>
+                    <strong>{selected.payload.size}</strong>
+                  </div>
+                )}
+                {selected.payload?.material && (
+                  <div className="col-md-4">
+                    <small className="text-secondary d-block">Material / Medium</small>
+                    <strong>{selected.payload.material}</strong>
+                  </div>
+                )}
+              </div>
               <dl>
                 {Object.entries(selected.payload)
                   .filter(
                     ([key]) =>
-                      !['images', 'consent', 'publishedProductType', 'publishedProductId'].includes(key),
+                      !['images', 'consent', 'publishedProductType', 'publishedProductId', 'contactPhone', 'size', 'material'].includes(key),
                   )
                   .map(([key, value]) => (
                     <div key={key}>

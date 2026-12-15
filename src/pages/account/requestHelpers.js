@@ -110,11 +110,15 @@ export function validateRequestDraft(draft, kind) {
     if (!allowedConditions.includes(draft.condition)) {
       errors.condition = 'Select a valid condition.'
     }
-    if ((draft.material || '').trim().length > 191) {
-      errors.material = 'Material must be 191 characters or fewer.'
+    if ((draft.material || '').trim().length < 1 || (draft.material || '').trim().length > 191) {
+      errors.material = 'Enter the artwork material / medium (1–191 characters).'
     }
-    if ((draft.size || '').trim().length > 191) {
-      errors.size = 'Size must be 191 characters or fewer.'
+    if ((draft.size || '').trim().length < 2 || (draft.size || '').trim().length > 191) {
+      errors.size = 'Enter dimensions / size (at least 2 characters).'
+    }
+    const phoneDigits = (draft.contactPhone || '').replace(/[\s()-]/g, '')
+    if (!/^\+?\d{10,15}$/.test(phoneDigits)) {
+      errors.contactPhone = 'Enter a valid 10–15 digit contact phone number.'
     }
     if (!Array.isArray(draft.images) || draft.images.length < 1 || draft.images.length > MAX_IMAGES) {
       errors.images = 'Upload between 1 and 6 artwork images (JPG, PNG, or WebP).'
@@ -198,6 +202,7 @@ export function buildRequestPayload(type, draft) {
     payload.condition = draft.condition
     if (draft.material.trim()) payload.material = draft.material.trim()
     if (draft.size.trim()) payload.size = draft.size.trim()
+    if ((draft.contactPhone || '').trim()) payload.contactPhone = draft.contactPhone.trim()
     payload.images = draft.images
     if (kind === 'SECOND_HAND') {
       payload.ownershipNote = draft.ownershipNote.trim()
@@ -254,7 +259,8 @@ export function formatPayloadDetails(row) {
   if (p.quantity !== undefined) entries.push(['Quantity', String(p.quantity)])
   if (p.condition) entries.push(['Condition', CONDITION_LABEL[p.condition] || p.condition])
   if (p.material) entries.push(['Material', p.material])
-  if (p.size) entries.push(['Size', p.size])
+  if (p.size) entries.push(['Dimensions / size', p.size])
+  if (p.contactPhone) entries.push(['Contact number', p.contactPhone])
   if (p.ownershipNote) entries.push(['Ownership note', p.ownershipNote])
   if (p.scheduledDate) entries.push(['Scheduled date', p.scheduledDate])
   if (p.location) entries.push(['Location', p.location])

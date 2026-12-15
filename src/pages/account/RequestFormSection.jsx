@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useAuth } from '../../context/useAuth'
 import SellingPricePreview from '../../components/common/SellingPricePreview'
 import { resolveAssetUrls } from '../../admin/shared/apiEndpoints.js'
 import { newIdempotencyKey, submitRequest, uploadRequestImages } from '../../api/requests'
@@ -15,7 +16,7 @@ import {
   validateRequestDraft,
 } from './requestHelpers'
 
-function createInitialDraft(kind = 'SELL') {
+function createInitialDraft(kind = 'SELL', defaultPhone = '') {
   const isSale = kind === 'SELL' || kind === 'SECOND_HAND'
   return {
     title: '',
@@ -29,6 +30,7 @@ function createInitialDraft(kind = 'SELL') {
     condition: kind === 'SECOND_HAND' ? 'USED_GOOD' : 'NEW',
     material: '',
     size: '',
+    contactPhone: defaultPhone || '',
     ownershipNote: '',
     images: [],
     scheduledDate: '',
@@ -59,8 +61,15 @@ export default function RequestFormSection({
   onUnauthorized,
   onGoToRequests,
 }) {
+  const { phone: profilePhone } = useAuth()
   const [selectedTypeId, setSelectedTypeId] = useState('')
-  const [draft, setDraft] = useState(() => createInitialDraft('SELL'))
+  const [draft, setDraft] = useState(() => createInitialDraft('SELL', profilePhone))
+
+  useEffect(() => {
+    if (profilePhone) {
+      setDraft((prev) => (prev.contactPhone ? prev : { ...prev, contactPhone: profilePhone }))
+    }
+  }, [profilePhone])
   const [fieldErrors, setFieldErrors] = useState({})
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
@@ -78,7 +87,7 @@ export default function RequestFormSection({
 
   const selectType = (type) => {
     setSelectedTypeId(String(type.id))
-    setDraft(createInitialDraft(type.kind))
+    setDraft(createInitialDraft(type.kind, profilePhone))
     setFieldErrors({})
     setSubmitError('')
     setUploadError('')
@@ -534,10 +543,10 @@ export default function RequestFormSection({
 
             <SellingPricePreview price={draft.price} />
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-3">
               <div>
                 <label htmlFor="req-material" className="block text-[13px] font-semibold text-[#221C19] mb-1.5">
-                  Material / medium (optional)
+                  Material / medium <span className="text-[#904528]">*</span>
                 </label>
                 <input
                   id="req-material"
@@ -555,7 +564,7 @@ export default function RequestFormSection({
 
               <div>
                 <label htmlFor="req-size" className="block text-[13px] font-semibold text-[#221C19] mb-1.5">
-                  Dimensions / size (optional)
+                  Dimensions / size <span className="text-[#904528]">*</span>
                 </label>
                 <input
                   id="req-size"
@@ -567,6 +576,23 @@ export default function RequestFormSection({
                   className={inputCls}
                 />
                 {fieldErrors.size && <p className="mt-1.5 text-[12.5px] text-[#B4362F]">{fieldErrors.size}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="req-contact-phone" className="block text-[13px] font-semibold text-[#221C19] mb-1.5">
+                  Contact phone number <span className="text-[#904528]">*</span>
+                </label>
+                <input
+                  id="req-contact-phone"
+                  type="tel"
+                  inputMode="tel"
+                  maxLength={20}
+                  value={draft.contactPhone}
+                  onChange={(e) => updateField('contactPhone', e.target.value)}
+                  placeholder="10–15 digit number"
+                  className={inputCls}
+                />
+                {fieldErrors.contactPhone && <p className="mt-1.5 text-[12.5px] text-[#B4362F]">{fieldErrors.contactPhone}</p>}
               </div>
             </div>
 

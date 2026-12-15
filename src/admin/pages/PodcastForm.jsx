@@ -2,13 +2,15 @@ import { ADMIN_ENDPOINTS, endpoint as endpointPath } from '../shared/apiEndpoint
 // Street Podcasts: every input for this create/edit page is in this file.
 // Backend validation/save: controllers/podcastController.js.
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData, Loading, Message } from '../components/Common.jsx';
 
 export default function PodcastForm() {
   // 1. Load the form's existing row, if editing.
   const { id } = useParams();
+  const { account } = useOutletContext() || {};
+  const isSuperadmin = account?.role === 'superadmin';
   const endpoint = endpointPath(ADMIN_ENDPOINTS.SITE_PODCASTS_EDIT_BY_ID, { id: id });
   const { data, loading, error } = useData(endpoint);
   const navigate = useNavigate();
@@ -105,9 +107,15 @@ export default function PodcastForm() {
         <label className="mb-3">Sort order
           <input name="sortOrder" type="number" min="0" max="100000" defaultValue={row?.sortOrder ?? 0} className="form-control" />
         </label>
-        <label className="mb-3">
-          <input type="checkbox" name="active" defaultChecked={row?.active ?? false} /> Published on website
-        </label>
+        {isSuperadmin ? (
+          <label className="mb-3">
+            <input type="checkbox" name="active" defaultChecked={row?.active ?? false} /> Published on website
+          </label>
+        ) : (
+          <div className="alert alert-info py-2 small mb-3">
+            Saved podcasts remain Draft / Pending until approved and published by Superadmin.
+          </div>
+        )}
         <button className="btn btn-primary align-self-start" disabled={busy}>{busy ? 'Saving…' : 'Save content'}</button>
       </form>
     </>

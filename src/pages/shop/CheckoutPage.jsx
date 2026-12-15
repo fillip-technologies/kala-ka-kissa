@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/useCart'
 import { useAuth } from '../../context/useAuth'
-import { gatewayLabel, getGateways, newIdempotencyKey, payForOrder, placeOrder, quoteWithFixes, rupees } from '../../api/commerce'
+import { checkPincode, gatewayLabel, getGateways, newIdempotencyKey, payForOrder, placeOrder, quoteWithFixes, rupees } from '../../api/commerce'
 import { describeFixes } from './shopUtils'
 import { Alert, ShopShell, btnPrimary, inputCls } from './shopShared'
 
@@ -31,7 +31,7 @@ function validate(a) {
 /** /checkout — delivery address, live total, place order and pay. Login required. */
 export default function CheckoutPage() {
   const { items, clear, replaceItems } = useCart()
-  const { user, isLoggedIn, ready } = useAuth()
+  const { user, phone: userPhone, isLoggedIn, ready } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [address, setAddress] = useState(() => {
@@ -43,6 +43,7 @@ export default function CheckoutPage() {
   })
   const [errors, setErrors] = useState({})
   const [savedQuote, setQuote] = useState(null)
+  const [pinCheck, setPinCheck] = useState({ busy: false, info: null, error: '' })
   const [gateways, setGateways] = useState(null)
   const [gateway, setGateway] = useState('')
   const [serverError, setServerError] = useState('')
@@ -51,10 +52,17 @@ export default function CheckoutPage() {
   const keyRef = useRef(null)
 
   useEffect(() => {
+    if (userPhone && !address.mobile) {
+      setAddress((a) => (a.mobile ? a : { ...a, mobile: userPhone }))
+    }
+  }, [userPhone, address.mobile])
+
+  useEffect(() => {
     getGateways()
       .then((list) => {
         setGateways(list)
-        setGateway((g) => g || list[0]?.name || '')
+        const razorpay = list.find((item) => item.name === 'razorpay')
+        setGateway((g) => g || razorpay?.name || list[0]?.name || '')
       })
       .catch(() => setGateways([]))
   }, [])
@@ -92,6 +100,33 @@ export default function CheckoutPage() {
     const value = name === 'pincode' ? e.target.value.replace(/\D/g, '').slice(0, 6) : e.target.value
     setAddress((a) => ({ ...a, [name]: value }))
     setErrors((er) => ({ ...er, [name]: undefined }))
+    if (name === 'pincode') {
+      setPinCheck({ busy: false, info: null, error: '' })
+    }
+  }
+
+  const verifyPincodeNow = async () => {
+    if (!/^[1-9]\d{5}$/.test(pincode)) {
+      setPinCheck({ busy: false, info: null, error: 'Enter a valid 6-digit Indian pincode.' })
+      return
+    }
+    setPinCheck({ busy: true, info: null, error: '' })
+    try {
+      const info = await checkPincode(pincode)
+      setPinCheck({ busy: false, info, error: info.serviceable ? '' : info.message })
+      if (info.serviceable) {
+        setAddress((a) => ({
+          ...a,
+          city: a.city || info.city || '',
+          state: a.state || info.state || '',
+        }))
+        const refreshed = await quoteWithFixes(items, pincode)
+        setQuote(refreshed.quote)
+        setServerError('')
+      }
+    } catch (err) {
+      setPinCheck({ busy: false, info: null, error: err.message || 'Could not check pincode.' })
+    }
   }
 
   const submit = async (e) => {
@@ -139,7 +174,29 @@ export default function CheckoutPage() {
             {FIELDS.map(([name, label, span, props]) => (
               <label key={name} className={`block ${span}`}>
                 <span className="text-[13px] font-semibold text-[#3D3531]">{label}</span>
-                <input name={name} value={address[name] || ''} onChange={set(name)} aria-invalid={!!errors[name]} className={`${inputCls} mt-1.5`} {...props} />
+                {name === 'pincode' ? (
+                  <>
+                    <div className="mt-1.5 flex gap-2">
+                      <input name={name} value={address[name] || ''} onChange={set(name)} aria-invalid={!!errors[name]} className={`${inputCls} flex-1`} {...props} />
+                      <button
+                        type="button"
+                        disabled={pinCheck.busy || !/^[1-9]\d{5}$/.test(pincode)}
+                        onClick={verifyPincodeNow}
+                        className="px-4 rounded-xl border border-[#904528] text-[#904528] text-[13px] font-semibold hover:bg-[#904528]/5 disabled:opacity-50 cursor-pointer shrink-0"
+                      >
+                        {pinCheck.busy ? 'Checking…' : 'Check'}
+                      </button>
+                    </div>
+                    {pinCheck.info?.serviceable && (
+                      <span className="mt-1 block text-[12px] text-[#2E6B3A]">
+                        {pinCheck.info.message} · Shipping {rupees(pinCheck.info.shippingPaise)}
+                      </span>
+                    )}
+                    {pinCheck.error && <span className="mt-1 block text-[12px] text-[#B4362F]">{pinCheck.error}</span>}
+                  </>
+                ) : (
+                  <input name={name} value={address[name] || ''} onChange={set(name)} aria-invalid={!!errors[name]} className={`${inputCls} mt-1.5`} {...props} />
+                )}
                 {errors[name] && <span className="mt-1 block text-[12.5px] text-[#B4362F]">{errors[name]}</span>}
               </label>
             ))}
@@ -162,20 +219,28 @@ export default function CheckoutPage() {
                 </ul>
                 <dl className="mt-5 space-y-2 border-t border-[#EDE6DA] pt-4 text-[15px]">
                   <div className="flex justify-between"><dt className="text-[#6B615B]">Subtotal</dt><dd>{rupees(quote.subtotal)}</dd></div>
-                  <div className="flex justify-between"><dt className="text-[#6B615B]">Shipping</dt><dd>{quote.shipping ? rupees(quote.shipping) : 'Free'}</dd></div>
+                  <div className="flex justify-between">
+                    <dt className="text-[#6B615B]">
+                      Shipping{quote.delivery?.courierName ? ` (${quote.delivery.courierName})` : ''}
+                    </dt>
+                    <dd>{quote.shipping ? rupees(quote.shipping) : 'Free'}</dd>
+                  </div>
+                  {quote.delivery?.etaDays && (
+                    <div className="flex justify-between text-[13px]"><dt className="text-[#8C7F76]">Estimated delivery</dt><dd className="text-[#4E4641]">{quote.delivery.etaDays}</dd></div>
+                  )}
                   <div className="flex justify-between text-lg font-semibold"><dt>Total</dt><dd data-checkout-total>{rupees(quote.total)}</dd></div>
                 </dl>
               </>
             ) : (
-              <p className="mt-4 text-[14px] text-[#8C7F76]">Enter your pincode to see the final price.</p>
+              <p className="mt-4 text-[14px] text-[#8C7F76]">Enter your pincode to see dynamic shipping &amp; total.</p>
             )}
 
-            {gateways?.length > 1 && (
+            {gateways?.length > 0 && (
               <fieldset className="mt-6">
-                <legend className="text-[13px] font-semibold text-[#3D3531]">Pay with</legend>
+                <legend className="text-[13px] font-semibold text-[#3D3531]">Payment Method</legend>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {gateways.map((g) => (
-                    <label key={g.name} className={`px-4 py-2 rounded-full border text-[14px] cursor-pointer ${gateway === g.name ? 'border-[#904528] text-[#904528] bg-[#904528]/5' : 'border-[#E0D5C7]'}`}>
+                    <label key={g.name} className={`px-4 py-2 rounded-full border text-[13.5px] font-medium cursor-pointer ${gateway === g.name ? 'border-[#904528] text-[#904528] bg-[#904528]/5' : 'border-[#E0D5C7]'}`}>
                       <input type="radio" name="gateway" value={g.name} checked={gateway === g.name} onChange={() => setGateway(g.name)} className="sr-only" />
                       {gatewayLabel(g.name)}
                     </label>
@@ -189,13 +254,19 @@ export default function CheckoutPage() {
             {noGateway && (
               <div className="mt-5">
                 <Alert tone="warn">
-                  Online payment is not switched on yet, so orders can’t be placed right now. Please <Link to="/enquire" className="underline">send us an enquiry</Link> to buy this piece.
+                  No payment method is switched on yet, so orders can’t be placed right now. Please <Link to="/enquire" className="underline">send us an enquiry</Link> to buy this piece.
                 </Alert>
               </div>
             )}
 
             <button type="submit" disabled={busy || !quote || !gateway} className={`${btnPrimary} mt-6 w-full`}>
-              {busy ? 'Placing your order…' : quote ? `Place order & pay ${rupees(quote.total)}` : 'Place order & pay'}
+              {busy
+                ? 'Placing your order…'
+                : quote
+                  ? gateway === 'cod'
+                    ? `Place COD order · ${rupees(quote.total)}`
+                    : `Place order & pay ${rupees(quote.total)}`
+                  : 'Place order & pay'}
             </button>
             <Link to="/cart" className="mt-3 block text-center text-[13px] text-[#6B615B] hover:text-[#904528]">← Back to bag</Link>
           </div>

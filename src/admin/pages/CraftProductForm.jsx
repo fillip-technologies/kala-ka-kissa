@@ -4,7 +4,7 @@ import { ADMIN_ENDPOINTS, endpoint as endpointPath } from '../shared/apiEndpoint
 import { PricingResult } from './CommercePricing.jsx';
 import SellingPricePreview from '../../components/common/SellingPricePreview.jsx';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData, Loading, Message } from '../components/Common.jsx';
 import { KeyValueListField } from '../components/JsonFieldsEditor.jsx';
@@ -12,6 +12,8 @@ import { KeyValueListField } from '../components/JsonFieldsEditor.jsx';
 export default function CraftProductForm() {
   // 1. Read the record. No ID means the Create page.
   const { id } = useParams();
+  const { account } = useOutletContext() || {};
+  const isSuperadmin = account?.role === 'superadmin';
   const endpoint = (id ? endpointPath(ADMIN_ENDPOINTS.CRAFT_PRODUCTS_BY_ID_EDIT, { id: id }) : ADMIN_ENDPOINTS.CRAFT_PRODUCTS_CREATE);
   const { data, loading, error } = useData(endpoint);
   const navigate = useNavigate();
@@ -180,7 +182,7 @@ export default function CraftProductForm() {
               {/* Size: name matches the backend/database field. */}
               <div className="col-md-6">
                 <label htmlFor="Size" className="form-label">
-                  Size *
+                  Dimensions / Size *
                 </label>
                 <input
                   id="Size"
@@ -188,7 +190,23 @@ export default function CraftProductForm() {
                   type="text"
                   className="form-control"
                   defaultValue={row?.Size ?? ''}
+                  placeholder="e.g. 12 x 10 x 6 inches"
                   required
+                />
+              </div>
+
+              <div className="col-md-6">
+                <label htmlFor="contactPhone" className="form-label">
+                  Uploader Contact Number {!isSuperadmin ? '*' : ''}
+                </label>
+                <input
+                  id="contactPhone"
+                  name="contactPhone"
+                  type="tel"
+                  className="form-control"
+                  defaultValue={row?.additional_information?.contactPhone ?? account?.kyc?.phone ?? ''}
+                  placeholder="10–15 digit phone number"
+                  required={!isSuperadmin}
                 />
               </div>
 
@@ -369,18 +387,29 @@ export default function CraftProductForm() {
               </div>
 
               <div className="col-md-6">
-                <label htmlFor="status" className="form-label">
-                  Status
-                </label>
-                <select
-                  id="status"
-                  name="status"
-                  className="form-select"
-                  defaultValue={(row ? row.status : true) ? '1' : '0'}
-                >
-                  <option value="1">Active</option>
-                  <option value="0">Inactive / Draft</option>
-                </select>
+                {isSuperadmin ? (
+                  <>
+                    <label htmlFor="status" className="form-label">
+                      Approval Status
+                    </label>
+                    <select
+                      id="status"
+                      name="status"
+                      className="form-select"
+                      defaultValue={(row ? row.status : true) ? '1' : '0'}
+                    >
+                      <option value="1">Approved &amp; Active (Published)</option>
+                      <option value="0">Pending / Inactive</option>
+                    </select>
+                  </>
+                ) : (
+                  <>
+                    <input type="hidden" name="status" value="0" />
+                    <div className="alert alert-info py-2 small mb-0 mt-4">
+                      Uploaded products stay Pending until Superadmin checks image, dimensions, and contact number.
+                    </div>
+                  </>
+                )}
               </div>
             </div>
             <button

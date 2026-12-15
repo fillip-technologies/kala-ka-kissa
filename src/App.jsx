@@ -8,6 +8,7 @@ import { HomePage } from './pages/home'
 import { AboutPage } from './pages/about'
 import { EnquirePage } from './pages/enquire'
 import { LoginPage, SignupPage } from './pages/auth'
+import PhonePromptModal from './components/auth/PhonePromptModal'
 import { ArtistsPage, ArtistDetailPage } from './pages/artists'
 import { CraftsPage, CraftDetailPage } from './pages/crafts'
 import { OpportunitiesPage, OpportunityDetailPage, SubmitOpportunityPage } from './pages/opportunities'
@@ -118,6 +119,7 @@ export default function App() {
 
       <Footer />
       <CartToast />
+      <PhonePromptModal />
     </div>
   )
 }

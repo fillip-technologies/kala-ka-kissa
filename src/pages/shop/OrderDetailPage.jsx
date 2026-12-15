@@ -5,7 +5,7 @@ import { cancelOrder, gatewayLabel, getGateways, getOrder, payForOrder, verifyPa
 import { Alert, ShopShell, StatusBadge, btnGhost, btnPrimary } from './shopShared'
 import { inr } from './shopUtils'
 
-const PAYMENT_LABEL = { SUCCESS: 'Paid', PENDING: 'Pending', FAILED: 'Failed', CREATED: 'Started', READY: 'Started', ERROR: 'Needs checking' }
+const PAYMENT_LABEL = { SUCCESS: 'Paid', COD_CONFIRMED: 'Cash on Delivery', PENDING: 'Pending', FAILED: 'Failed', CREATED: 'Started', READY: 'Started', ERROR: 'Needs checking' }
 
 /** /orders/:id — order status, items, address, payments; pay, re-check payment or cancel. */
 export default function OrderDetailPage() {
@@ -53,7 +53,8 @@ export default function OrderDetailPage() {
     run('pay', async () => {
       const result = await payForOrder(order.id, gateway, { name: order.address?.full_name, email: user.email, phone: order.address?.mobile })
       if (result.left) return
-      if (result.cancelled) setNotice('Payment window closed. You can try again any time before the order expires.')
+      if (result.cod || result.status === 'COD_CONFIRMED') setNotice('Order confirmed via Cash on Delivery.')
+      else if (result.cancelled) setNotice('Payment window closed. You can try again any time before the order expires.')
       else if (result.status === 'SUCCESS') setNotice('Payment received — thank you! Your order is confirmed.')
       else if (result.status === 'FAILED') setError('The payment did not go through. Please try again.')
       else setNotice('Your payment is being confirmed by the bank. Check again in a few minutes.')
@@ -82,6 +83,7 @@ export default function OrderDetailPage() {
 
       <div className="mt-6 space-y-3">
         {location.state?.payment?.status === 'SUCCESS' && !notice && <Alert tone="warn">Payment received — thank you! Your order is confirmed.</Alert>}
+        {location.state?.payment?.cod && !notice && <Alert tone="warn">Order confirmed via Cash on Delivery. Keep ₹{Number(order.total).toLocaleString('en-IN')} ready on delivery.</Alert>}
         {notice && <Alert tone="warn">{notice}</Alert>}
         {error && <Alert>{error}</Alert>}
       </div>
@@ -144,12 +146,12 @@ export default function OrderDetailPage() {
             )}
 
             <div className="mt-5 flex flex-wrap gap-2">
-              {awaitingPayment && gateways.map((g) => (
+              {awaitingPayment && gateways.filter((g) => !eventBooking || g.name !== 'cod').map((g) => (
                 <button key={g.name} type="button" disabled={!!busy} onClick={() => pay(g.name)} className={btnPrimary}>
-                  {busy === 'pay' ? 'Opening…' : `Pay ${inr(order.total)}${gateways.length > 1 ? ` with ${gatewayLabel(g.name)}` : ''}`}
+                  {busy === 'pay' ? 'Processing…' : g.name === 'cod' ? `Confirm Cash on Delivery (${inr(order.total)})` : `Pay ${inr(order.total)}${gateways.length > 1 ? ` with ${gatewayLabel(g.name)}` : ''}`}
                 </button>
               ))}
-              {lastPayment && lastPayment.status !== 'SUCCESS' && (
+              {lastPayment && !['SUCCESS', 'COD_CONFIRMED'].includes(lastPayment.status) && (
                 <button type="button" disabled={!!busy} onClick={recheck} className={btnGhost}>{busy === 'verify' ? 'Checking…' : 'Check payment status'}</button>
               )}
               {awaitingPayment && (

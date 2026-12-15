@@ -1,7 +1,7 @@
 import { ADMIN_ENDPOINTS, endpoint, resourceEndpoint, adminApiUrl } from '../shared/apiEndpoints.js';
 // Beginner guide: useData reads JSON; api sends a form; reload refreshes the table.
 import { useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData, Loading, Message, ImagePreview, Pagination } from '../components/Common.jsx';
 
@@ -56,8 +56,11 @@ function siteSubtitle(section, row) {
   return '';
 }
 
-export function SiteList() {
-  const { section } = useParams();
+export function SiteList({ sectionOverride }) {
+  const { section: paramSection } = useParams();
+  const section = sectionOverride || paramSection;
+  const { account } = useOutletContext() || {};
+  const isSuperadmin = account?.role === 'superadmin';
   const [query, setQuery] = useSearchParams();
   const { data, loading, error, reload } = useData(
     resourceEndpoint('site', section) + '?page=' + (query.get('page') || 1),
@@ -117,12 +120,15 @@ export function SiteList() {
                     <td>
                       <div className="fw-semibold">{row.title}</div>
                       {subtitle && <div className="small text-secondary mt-1">{subtitle}</div>}
+                      {row.vendorOwnerName && (
+                        <div className="small text-secondary mt-1">Submitted by: {row.vendorOwnerName}</div>
+                      )}
                     </td>
                     <td>
                       <span
                         className={`admin-status-pill ${row.active ? 'admin-status-pill--success' : 'admin-status-pill--muted'}`}
                       >
-                        {row.active ? 'Published' : 'Draft'}
+                        {row.active ? 'Published' : 'Pending Approval'}
                       </span>
                     </td>
                     <td className="text-secondary fw-medium">{row.sortOrder}</td>
@@ -134,14 +140,16 @@ export function SiteList() {
                         >
                           Edit
                         </Link>
-                        <button
-                          type="button"
-                          disabled={busy}
-                          className={`btn btn-sm ${row.active ? 'btn-outline-warning' : 'btn-outline-success'}`}
-                          onClick={() => action(row, 'toggle')}
-                        >
-                          {row.active ? 'Unpublish' : 'Publish'}
-                        </button>
+                        {isSuperadmin && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            className={`btn btn-sm ${row.active ? 'btn-outline-warning' : 'btn-outline-success'}`}
+                            onClick={() => action(row, 'toggle')}
+                          >
+                            {row.active ? 'Unpublish' : 'Approve & Publish'}
+                          </button>
+                        )}
                         <button
                           type="button"
                           disabled={busy}

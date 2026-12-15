@@ -61,7 +61,7 @@ export default function Layout({ account, onLogout }) {
         <div className="app-content py-4">
           <div className="container-fluid">
             {error && <div className="alert alert-danger">{error}</div>}
-            <Outlet />
+            <Outlet context={{ account }} />
           </div>
         </div>
       </main>

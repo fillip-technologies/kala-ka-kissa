@@ -8,6 +8,7 @@ import singingImg from '../../assets/home/singhing.jpg'
 import { useSection } from '../../context/useSiteContent'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const PHONE_RE = /^\+?\d{10,15}$/
 const IMAGES = [{ src: musicImg }, { src: potteryImg }, { src: singingImg }]
 
 const ROLES = [
@@ -31,6 +32,7 @@ function validate(v) {
   const e = {}
   if (v.name.trim().length < 2) e.name = 'Enter your full name.'
   if (!EMAIL_RE.test(v.email.trim())) e.email = 'Enter a valid email address.'
+  if (!PHONE_RE.test((v.phone || '').replace(/[\s()-]/g, ''))) e.phone = 'Enter a valid 10–15 digit phone number.'
   if (v.password.length < 8) e.password = 'Use at least 8 characters.'
   else if (!/\d/.test(v.password)) e.password = 'Add at least one number.'
   if (!v.agree) e.agree = 'Please accept the terms to continue.'
@@ -47,7 +49,7 @@ export default function SignupPage() {
   const location = useLocation()
   const from = location.state?.from || '/'
 
-  const [v, setV] = useState({ name: '', email: '', password: '', role: 'buyer', agree: false })
+  const [v, setV] = useState({ name: '', email: '', phone: '', password: '', role: 'buyer', agree: false })
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [formError, setFormError] = useState('')
@@ -72,7 +74,11 @@ export default function SignupPage() {
     setBusy(true)
     try {
       const result = await signUp(v)
-      // Artists/organisers need admin approval before they can log in.
+      // Artists/organisers redirect directly to Vendor Admin Panel for mandatory KYC & verification.
+      if (result.redirectToAdmin) {
+        window.location.assign(result.redirectToAdmin)
+        return
+      }
       if (result.pending) {
         setPendingMessage(result.message)
         setBusy(false)
@@ -153,6 +159,17 @@ export default function SignupPage() {
           value={v.email}
           onChange={(e) => set('email', e.target.value)}
           error={errors.email}
+        />
+        <AuthField
+          className="au-in"
+          id="su-phone"
+          label="Phone number *"
+          type="tel"
+          autoComplete="tel"
+          placeholder="e.g. 9876543210"
+          value={v.phone}
+          onChange={(e) => set('phone', e.target.value)}
+          error={errors.phone}
         />
         <div className="au-in">
           <AuthField

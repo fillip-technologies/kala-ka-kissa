@@ -4,10 +4,13 @@ import { Navigate, Route, Routes, useNavigate, useLocation } from 'react-router-
 import { api } from './api.js';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
+import VendorKycGate from './pages/VendorKycGate.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import CatalogList from './pages/CatalogList.jsx';
 import { ContentList } from './pages/Content.jsx';
 import Users from './pages/Users.jsx';
+import CreatorApprovals from './pages/CreatorApprovals.jsx';
 import { SiteList, SiteInbox } from './pages/SiteContent.jsx';
 import EnquiryInbox from './pages/EnquiryInbox.jsx';
 import MediaLibrary from './pages/MediaLibrary.jsx';
@@ -69,12 +72,21 @@ export default function AdminApp() {
     return (
       <Routes>
         <Route path="/login" element={<Login onLogin={onLogin} />} />
+        <Route path="/register" element={<Register onLogin={onLogin} />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     );
+  if (account.role === 'vendor' && account.kycStatus && account.kycStatus !== 'APPROVED') {
+    return (
+      <Routes>
+        <Route path="*" element={<VendorKycGate account={account} onUpdated={setAccount} onLogout={onLogout} />} />
+      </Routes>
+    );
+  }
   return (
     <Routes>
       <Route path="/login" element={<Navigate to="/" replace />} />
+      <Route path="/register" element={<Navigate to="/" replace />} />
       <Route element={<Layout account={account} onLogout={onLogout} />}>
         <Route
           index
@@ -173,9 +185,14 @@ export default function AdminApp() {
           path="artist_stories/:id/edit"
           element={<ArtistStoryForm key={location.pathname} />}
         />
+        <Route path="site/events" element={<SiteList key="site-events" sectionOverride="events" />} />
+        <Route path="site/events/edit/:id" element={<EventForm key={location.pathname} />} />
+        <Route path="site/podcasts" element={<SiteList key="site-podcasts" sectionOverride="podcasts" />} />
+        <Route path="site/podcasts/edit/:id" element={<PodcastForm key={location.pathname} />} />
         <Route path="art_create" element={<Navigate to="/art_products/create" replace />} />
         {account.role === 'superadmin' && (
           <>
+            <Route path="creator-submissions" element={<CreatorApprovals />} />
             <Route path="pages/:page" element={<Navigate to="/" replace />} />
             <Route path="media" element={<MediaLibrary />} />
             <Route path="requests" element={<RequestManagement key={location.pathname + location.search} />} />
@@ -187,14 +204,6 @@ export default function AdminApp() {
             <Route path="site/inbox/enquiries" element={<EnquiryInbox />} />
             <Route path="site/inbox/:kind" element={<SiteInbox key={location.pathname} />} />
             <Route path="site/:section" element={<SiteList key={location.pathname} />} />
-            <Route
-              path="site/events/edit/:id"
-              element={<EventForm key={location.pathname} />}
-            />
-            <Route
-              path="site/podcasts/edit/:id"
-              element={<PodcastForm key={location.pathname} />}
-            />
             <Route
               path="site/opportunities/edit/:id"
               element={<OpportunityForm key={location.pathname} />}
