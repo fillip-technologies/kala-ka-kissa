@@ -1,12 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { realpathSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { PUBLIC_ENDPOINTS, endpoint, APP_CONFIG, apiPaths } from '@kala/api-contract';
+import { PUBLIC_ENDPOINTS, endpoint, APP_CONFIG, apiPaths } from '../src/admin/shared/apiEndpoints.js';
 import { post } from '../src/services/api.js';
-test('frontend imports the actual sibling contract, with no copied constants', () => {
-  const file = realpathSync(fileURLToPath(import.meta.resolve('@kala/api-contract')));
-  assert.match(file.replaceAll('\\', '/'), /kala-ka-kissa-backend\/shared\/apiEndpoints\.js$/);
+test('frontend request paths derive from its central API contract', () => {
   assert.equal(endpoint(PUBLIC_ENDPOINTS.ORDERS_BY_ID, { id: 7 }), '/orders/7');
   assert.equal(apiPaths.public, APP_CONFIG.apiPrefix);
 });

@@ -25,7 +25,10 @@ export default function CraftProductForm() {
     const form = event.currentTarget.form;
     try {
       setPreview(
-        await api(ADMIN_ENDPOINTS.COMMERCE_PREVIEW, 'POST', { price: new FormData(form).get('price') }),
+        await api(ADMIN_ENDPOINTS.COMMERCE_PREVIEW, 'POST', {
+          price: new FormData(form).get('price'),
+          category: 'handmadeCraft',
+        }),
       );
     } catch (error) {
       setSaveError(error.message);
@@ -305,7 +308,11 @@ export default function CraftProductForm() {
               </div>
 
               <div className="col-12">
-                <SellingPricePreview price={enteredPrice ?? row?.price ?? ''} admin />
+                <SellingPricePreview
+                  price={enteredPrice ?? row?.price ?? ''}
+                  category="handmadeCraft"
+                  admin
+                />
               </div>
 
               {/* Additional specifications: stored as JSON for backend compatibility without exposing raw JSON to admin users. */}

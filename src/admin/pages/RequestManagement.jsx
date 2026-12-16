@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { ADMIN_ENDPOINTS as A, endpoint } from '../shared/apiEndpoints.js';
+import { dateLabel, timeLabel } from '../utils/dashboardFormat.js';
 
 const emptyType = { code: '', name: '', kind: 'SELL', description: '', active: true };
 export default function RequestManagement({ section = 'requests', create = false }) {
@@ -16,7 +17,7 @@ export default function RequestManagement({ section = 'requests', create = false
     [kinds, setKinds] = useState([]);
   const [options, setOptions] = useState({ categories: { painting: [], craft: [] } });
   const [filter, setFilter] = useState({
-    status: 'PENDING',
+    status: searchParams.get('status') === 'ALL' ? '' : searchParams.get('status') || 'PENDING',
     typeId: selectedType,
     categoryKind: '',
     categoryId: '',
@@ -79,6 +80,16 @@ export default function RequestManagement({ section = 'requests', create = false
       active = false;
     };
   }, [query, refresh, incompleteDates, tab]);
+
+  const requestId = searchParams.get('requestId');
+  useEffect(() => {
+    if (!requestId || !/^\d+$/.test(requestId)) return;
+    let active = true;
+    api(endpoint(A.REQUEST_BY_ID, { id: requestId }))
+      .then(result => { if (active) setSelected(result.row); })
+      .catch(error => { if (active) setError(error.message); });
+    return () => { active = false; };
+  }, [requestId]);
 
   function changeFilter(name, value) {
     setFilter((previous) => ({
@@ -209,7 +220,7 @@ export default function RequestManagement({ section = 'requests', create = false
                 </select>
               </div>
               <div className="col-md-2">
-                <label className="form-label">Category</label>
+                <label className="form-label">Category group</label>
                 <select
                   className="form-select"
                   value={filter.categoryKind}
@@ -261,7 +272,8 @@ export default function RequestManagement({ section = 'requests', create = false
             <table className="table align-middle">
               <thead>
                 <tr>
-                  <th>Reference / date</th>
+                  <th>S.No.</th>
+                  <th>Request / date (IST)</th>
                   <th>Customer</th>
                   <th>Type / category</th>
                   <th>Title</th>
@@ -270,16 +282,12 @@ export default function RequestManagement({ section = 'requests', create = false
                 </tr>
               </thead>
               <tbody>
-                {data.rows.map((row) => (
+                {data.rows.map((row, index) => (
                   <tr key={row.id}>
+                    <td className="admin-table-id">{(data.page - 1) * 10 + index + 1}</td>
                     <td>
-                      {row.reference}
-                      <br />
-                      <small>
-                        {new Date(row.createdAt).toLocaleString('en-IN', {
-                          timeZone: 'Asia/Kolkata',
-                        })}
-                      </small>
+                      <strong className="request-reference">{row.displayReference || row.reference}</strong>
+                      <time className="request-date" dateTime={row.createdAt}>{dateLabel(row.createdAt)} · {timeLabel(row.createdAt)}</time>
                     </td>
                     <td>
                       {row.user?.name}
@@ -315,7 +323,7 @@ export default function RequestManagement({ section = 'requests', create = false
                 ))}
                 {!data.rows.length && (
                   <tr>
-                    <td colSpan="6">No requests match these filters.</td>
+                    <td colSpan="7">No requests match these filters.</td>
                   </tr>
                 )}
               </tbody>
@@ -350,7 +358,7 @@ export default function RequestManagement({ section = 'requests', create = false
             <section className="card card-body mt-3">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <div>
-                  <span className="small text-secondary font-monospace">{selected.reference}</span>
+                  <span className="request-reference">{selected.displayReference || selected.reference}</span>
                   <h2 className="h5 mb-0">
                     {selected.title} · {selected.status}
                   </h2>

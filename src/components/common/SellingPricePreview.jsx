@@ -5,11 +5,22 @@ import { ADMIN_ENDPOINTS } from '../../admin/shared/apiEndpoints'
 
 const money = value => (Number(value) / 100).toLocaleString('en-IN', { style: 'currency', currency: 'INR' })
 
+const CATEGORY_LABELS = {
+  originalPainting: 'Original painting sale',
+  secondHandPainting: 'Second-hand painting sale',
+  handmadeCraft: 'Handmade crafts sale',
+  artistBooking: 'Artist booking',
+  paidWorkshop: "Artist's paid workshop",
+  brandCollaboration: 'Brand collaboration',
+}
+
 // Output only: product and request pages keep their own normal input fields.
-export function PriceBreakdownView({ result }) {
+export function PriceBreakdownView({ result, category = '' }) {
   if (!result) return null
   const current = result.current
-  const rows = [['Entered product price', result.entered]]
+  const resolvedCategory = category || result.category || ''
+  const categoryLabel = CATEGORY_LABELS[resolvedCategory] || ''
+  const rows = [[categoryLabel ? `Entered amount (${categoryLabel})` : 'Entered product price', result.entered]]
   if (current && current.settings.taxScope === 'commission' && current.productGross !== result.entered) {
     rows.push(['Product price including GST', current.productGross])
   }
@@ -29,13 +40,18 @@ export function PriceBreakdownView({ result }) {
     const percent = scope === 'commission' ? result.commissionGstPercent : result.productGstPercent
     rows.push([`+ ${scope === 'commission' ? 'Commission GST' : 'GST on product + commission'} (${percent}%)`, result.addedTax])
   }
-  rows.push(['Selling price (shown in shop)', result.selling], ['+ Estimated delivery', result.shipping])
+  rows.push(['Selling price (shown in shop)', result.selling])
+  if (Number(result.shipping) > 0 || !['artistBooking', 'paidWorkshop', 'brandCollaboration'].includes(resolvedCategory)) {
+    rows.push(['+ Estimated delivery', result.shipping])
+  }
   return (
     <section aria-label="Selling price calculation" style={{ width: '100%', boxSizing: 'border-box', margin: '12px 0', padding: 16, border: '1px solid #dfd8ce', borderRadius: 12, background: '#faf7f1', fontSize: 14 }}>
-      <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 10 }}>Selling price calculation</h3>
+      <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 10 }}>
+        Selling price calculation{categoryLabel ? ` — ${categoryLabel}` : ''}
+      </h3>
       {result.showCommission && Number(result.commissionPercent) === 0 && (
         <p style={{ color: '#875500', marginBottom: 10 }}>
-          Commission is currently set to 0% by the admin (Settings &amp; Users → Commerce settings).
+          Commission is currently set to 0% by the admin (Users &amp; KYC approval → Commerce settings).
         </p>
       )}
       <dl>
@@ -54,11 +70,12 @@ export function PriceBreakdownView({ result }) {
               <dd style={{ margin: 0, fontWeight: 700 }}>{money(current.vendorPayable)}</dd>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 4, color: '#221C19' }}>
-              <dt>Superadmin retained (Commission + GST + Delivery)</dt>
+              <dt>Superadmin retained (Commission + GST{Number(result.shipping) > 0 ? ' + Delivery' : ''})</dt>
               <dd style={{ margin: 0, fontWeight: 700 }}>{money(result.customerTotal - current.vendorPayable)}</dd>
             </div>
             <p style={{ margin: '6px 0 0', fontSize: 12, color: '#6B615B' }}>
-              Split: Vendor {money(current.vendorPayable)} · Commission {money(current.commission)} · GST {money(current.gstPayable ?? current.addedTax)} · Delivery {money(result.shipping)}
+              Split: Vendor {money(current.vendorPayable)} · Commission {money(current.commission)} · GST {money(current.gstPayable ?? current.addedTax)}
+              {Number(result.shipping) > 0 ? ` · Delivery ${money(result.shipping)}` : ''}
             </p>
           </div>
         )}
@@ -68,27 +85,29 @@ export function PriceBreakdownView({ result }) {
   )
 }
 
-export default function SellingPricePreview({ price, admin = false }) {
+export default function SellingPricePreview({ price, admin = false, category = '' }) {
   const [snapshot, setSnapshot] = useState(null)
   const amount = String(price ?? '').trim()
+  const cacheKey = `${amount}:${category}`
   useEffect(() => {
     if (!/^\d{1,6}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) return
     let live = true
-    // Debounce typing; ignore responses for an older price or an unmounted form.
+    // Debounce typing; ignore responses for an older price/category or an unmounted form.
     const timer = setTimeout(async () => {
       try {
+        const body = category ? { price: amount, category } : { price: amount }
         const result = admin
-          ? await api(ADMIN_ENDPOINTS.COMMERCE_PREVIEW, 'POST', { price: amount })
-          : await apiRequest(PUBLIC_ENDPOINTS.PRICING_PREVIEW, { method: 'POST', body: { price: amount } })
-        if (live) setSnapshot({ amount, result })
+          ? await api(ADMIN_ENDPOINTS.COMMERCE_PREVIEW, 'POST', body)
+          : await apiRequest(PUBLIC_ENDPOINTS.PRICING_PREVIEW, { method: 'POST', body })
+        if (live) setSnapshot({ cacheKey, result })
       } catch (error) {
-        if (live) setSnapshot({ amount, error: error.message })
+        if (live) setSnapshot({ cacheKey, error: error.message })
       }
     }, 350)
     return () => { live = false; clearTimeout(timer) }
-  }, [amount, admin])
+  }, [amount, admin, category, cacheKey])
   if (!/^\d{1,6}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) return null
-  if (snapshot?.amount !== amount) return <p role="status">Calculating selling price…</p>
+  if (snapshot?.cacheKey !== cacheKey) return <p role="status">Calculating selling price…</p>
   if (snapshot.error) return <p role="alert">Price preview: {snapshot.error}</p>
-  return <PriceBreakdownView result={snapshot.result} />
+  return <PriceBreakdownView result={snapshot.result} category={category} />
 }

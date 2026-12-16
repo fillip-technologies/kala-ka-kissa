@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listCreatorSubmissions, submitCreatorContent, uploadCreatorImage } from '../../api/creator'
 import { Alert, btnGhost, btnPrimary } from '../shop/shopShared'
+import SellingPricePreview from '../../components/common/SellingPricePreview'
 import { formatIndiaDateTime } from './requestHelpers'
 
 const STUDIO_TYPES = [
@@ -996,6 +997,11 @@ export default function CreatorStudioSection({ userRole, onUnauthorized }) {
                         className={fieldCls}
                       />
                     </div>
+                    {eventForm.type === 'workshop' && Number(eventForm.ticketPrice) > 0 && (
+                      <div className="sm:col-span-2">
+                        <SellingPricePreview price={eventForm.ticketPrice} category="paidWorkshop" />
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

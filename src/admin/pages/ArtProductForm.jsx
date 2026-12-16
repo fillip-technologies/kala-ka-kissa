@@ -21,11 +21,20 @@ export default function ArtProductForm() {
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(null);
   const [enteredPrice, setEnteredPrice] = useState(null);
+  const [selectedCondition, setSelectedCondition] = useState(null);
   async function previewPrice(event) {
     const form = event.currentTarget.form;
+    const fd = new FormData(form);
+    const cond = String(fd.get('condition') || '');
+    const cat = ['USED_GOOD', 'USED_FAIR', 'RESTORED'].includes(cond)
+      ? 'secondHandPainting'
+      : 'originalPainting';
     try {
       setPreview(
-        await api(ADMIN_ENDPOINTS.COMMERCE_PREVIEW, 'POST', { price: new FormData(form).get('price') }),
+        await api(ADMIN_ENDPOINTS.COMMERCE_PREVIEW, 'POST', {
+          price: fd.get('price'),
+          category: cat,
+        }),
       );
     } catch (error) {
       setSaveError(error.message);
@@ -50,6 +59,15 @@ export default function ArtProductForm() {
 
   if (!data) return <Loading loading={loading} error={error} />;
   const row = data.row;
+  const activeCondition =
+    selectedCondition !== null
+      ? selectedCondition
+      : ['USED_GOOD', 'USED_FAIR', 'RESTORED'].includes(row?.additional_information?.condition)
+        ? row.additional_information.condition
+        : '';
+  const commissionCategory = ['USED_GOOD', 'USED_FAIR', 'RESTORED'].includes(activeCondition)
+    ? 'secondHandPainting'
+    : 'originalPainting';
 
   // 3. This page's labels, inputs and dropdowns.
   return (
@@ -346,6 +364,7 @@ export default function ArtProductForm() {
                   name="condition"
                   className="form-select"
                   defaultValue={['USED_GOOD', 'USED_FAIR', 'RESTORED'].includes(row?.additional_information?.condition) ? row.additional_information.condition : ''}
+                  onChange={(event) => setSelectedCondition(event.target.value)}
                 >
                   <option value="">Original (new from the artist)</option>
                   <option value="USED_GOOD">Pre-loved: good condition</option>
@@ -355,7 +374,11 @@ export default function ArtProductForm() {
               </div>
 
               <div className="col-12">
-                <SellingPricePreview price={enteredPrice ?? row?.price ?? ''} admin />
+                <SellingPricePreview
+                  price={enteredPrice ?? row?.price ?? ''}
+                  category={commissionCategory}
+                  admin
+                />
               </div>
 
               {/* Additional specifications: stored as JSON for backend compatibility without exposing raw JSON to admin users. */}

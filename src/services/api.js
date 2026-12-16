@@ -1,4 +1,4 @@
-import { publicApiUrl } from '@kala/api-contract';
+import { publicApiUrl } from '../admin/shared/apiEndpoints.js';
 import { resolveAssetUrls } from '../admin/shared/apiEndpoints.js';
 
 // One central API URL; include session cookies for same-origin and separate API hosts.

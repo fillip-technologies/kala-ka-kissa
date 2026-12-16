@@ -1,4 +1,4 @@
-import { PUBLIC_ENDPOINTS, endpoint } from '@kala/api-contract';
+import { PUBLIC_ENDPOINTS, endpoint } from '../admin/shared/apiEndpoints.js';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useCart } from '../context/useCart.js';

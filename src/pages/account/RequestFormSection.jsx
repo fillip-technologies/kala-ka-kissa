@@ -308,7 +308,7 @@ export default function RequestFormSection({
           {createdResult.existing ? 'Request already recorded' : 'Request submitted for review'}
         </h2>
         <p className="mt-2 text-[15px] text-[#6B615B]">
-          Reference: <span className="font-mono font-semibold text-[#221C19]">{row.reference}</span> ·{' '}
+          Reference: <span className="font-mono font-semibold text-[#221C19]">{row.displayReference || row.reference}</span> ·{' '}
           <span>{row.typeSnapshot?.name}</span>
         </p>
         <p className="mt-3 text-[14px] leading-relaxed text-[#6B615B]">
@@ -558,7 +558,16 @@ export default function RequestFormSection({
               </div>
             </div>
 
-            <SellingPricePreview price={draft.price} />
+            <SellingPricePreview
+              price={draft.price}
+              category={
+                kind === 'SECOND_HAND'
+                  ? 'secondHandPainting'
+                  : draft.categoryKind === 'craft'
+                    ? 'handmadeCraft'
+                    : 'originalPainting'
+              }
+            />
 
             <div className="grid gap-5 sm:grid-cols-3">
               <div>
@@ -824,6 +833,25 @@ export default function RequestFormSection({
                   <p className="mt-1.5 text-[12.5px] text-[#B4362F]">{fieldErrors.duration}</p>
                 )}
               </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="req-booking-price" className="block text-[13px] font-semibold text-[#221C19] mb-1.5">
+                  Proposed artist fee / budget (₹, optional)
+                </label>
+                <input
+                  id="req-booking-price"
+                  type="text"
+                  inputMode="decimal"
+                  value={draft.price}
+                  onChange={(e) => updateField('price', e.target.value)}
+                  placeholder="e.g. 10000"
+                  className={inputCls}
+                />
+                {fieldErrors.price && (
+                  <p className="mt-1.5 text-[12.5px] text-[#B4362F]">{fieldErrors.price}</p>
+                )}
+                <SellingPricePreview price={draft.price} category="artistBooking" />
+              </div>
             </div>
           </div>
         )}
@@ -904,6 +932,25 @@ export default function RequestFormSection({
                 {fieldErrors.proposal && (
                   <p className="mt-1.5 text-[12.5px] text-[#B4362F]">{fieldErrors.proposal}</p>
                 )}
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="req-collab-price" className="block text-[13px] font-semibold text-[#221C19] mb-1.5">
+                  Proposed collaboration budget (₹, optional)
+                </label>
+                <input
+                  id="req-collab-price"
+                  type="text"
+                  inputMode="decimal"
+                  value={draft.price}
+                  onChange={(e) => updateField('price', e.target.value)}
+                  placeholder="e.g. 25000"
+                  className={inputCls}
+                />
+                {fieldErrors.price && (
+                  <p className="mt-1.5 text-[12.5px] text-[#B4362F]">{fieldErrors.price}</p>
+                )}
+                <SellingPricePreview price={draft.price} category="brandCollaboration" />
               </div>
             </div>
           </div>

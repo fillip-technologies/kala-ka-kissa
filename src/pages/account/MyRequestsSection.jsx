@@ -631,7 +631,7 @@ export default function MyRequestsSection({
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span title={row.reference} className="px-2 py-0.5 rounded-md bg-[#F5EFE6] font-mono text-[11.5px] font-semibold text-[#6B615B]">
-                              {shortRef(row.reference)}
+                              {row.displayReference || shortRef(row.reference)}
                             </span>
                             <span className="px-2.5 py-0.5 rounded-full bg-[#904528]/10 text-[11.5px] font-semibold text-[#904528]">
                               {row.typeSnapshot?.name || KIND_LABEL[row.typeSnapshot?.kind] || 'Request'}
@@ -733,7 +733,7 @@ export default function MyRequestsSection({
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EDE6DA] pb-4">
             <div>
               <p className="text-[12px] font-mono text-[#8C7F76]">
-                {detail?.reference || `Request #${selectedId}`}
+                {detail?.displayReference || detail?.reference || `Request #${selectedId}`}
               </p>
               <h2 id="request-detail-heading" className="mt-1 font-master-body font-bold text-xl sm:text-2xl text-[#1C1613]">
                 {detail?.listing?.title || detail?.title || 'Loading request…'}

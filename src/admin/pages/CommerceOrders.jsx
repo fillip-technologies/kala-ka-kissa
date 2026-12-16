@@ -1,16 +1,22 @@
 import { ADMIN_ENDPOINTS, endpoint } from '../shared/apiEndpoints.js';
 import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ImagePreview } from '../components/Common.jsx';
 import { api } from '../api.js';
 import CommerceFilter from '../components/CommerceFilter.jsx';
 
 export default function CommerceOrders() {
-  const [filter, setFilter] = useState({ period: 'today', from: '', to: '', page: 1 });
+  const [searchParams] = useSearchParams();
+  const selectedOrder = searchParams.get('order');
+  const queue = searchParams.get('queue') || '';
+  const [filter, setFilter] = useState({ period: searchParams.get('period') || 'today', from: searchParams.get('from') || '', to: searchParams.get('to') || '', page: 1 });
   const [data, setData] = useState(null),
     [error, setError] = useState('');
   const query = new URLSearchParams(filter).toString();
+  const orderQuery = query + (selectedOrder ? '&order=' + encodeURIComponent(selectedOrder) : '') + (queue ? '&queue=' + encodeURIComponent(queue) : '');
   async function refresh() {
     try {
-      setData(await api(ADMIN_ENDPOINTS.COMMERCE_ORDERS + "?" + (query)));
+      setData(await api(ADMIN_ENDPOINTS.COMMERCE_ORDERS + '?' + orderQuery));
       setError('');
     } catch (error) {
       setError(error.message);
@@ -20,7 +26,7 @@ export default function CommerceOrders() {
     let live = true;
     async function load() {
       try {
-        const result = await api(ADMIN_ENDPOINTS.COMMERCE_ORDERS + "?" + (query));
+        const result = await api(ADMIN_ENDPOINTS.COMMERCE_ORDERS + '?' + orderQuery);
         if (live) {
           setData(result);
           setError('');
@@ -35,7 +41,7 @@ export default function CommerceOrders() {
       live = false;
       clearInterval(timer);
     };
-  }, [query]);
+  }, [orderQuery]);
   async function fulfill(event, item) {
     event.preventDefault();
     try {
@@ -58,7 +64,9 @@ export default function CommerceOrders() {
         </div>
         <span className="commerce-pill">Auto refresh · 30 sec</span>
       </div>
-      <CommerceFilter filter={filter} setFilter={setFilter} refresh={refresh} />
+      {queue ? <div className="commerce-filter"><strong>{queue === 'fulfillment' ? 'Orders awaiting processing / dispatch' : 'Orders awaiting payment'} · All dates</strong>
+        <button type="button" className="btn btn-outline-secondary" onClick={refresh}>Refresh</button><Link to="/commerce/orders">View orders by date</Link></div>
+        : <CommerceFilter filter={filter} setFilter={setFilter} refresh={refresh} />}
       {error && <p className="alert alert-danger">{error}</p>}
       {data?.rows.map((order) => (
         <article className="card commerce-order" key={order.id}>
@@ -87,7 +95,7 @@ export default function CommerceOrders() {
             )}
             {order.items.map((item) => (
               <div className="commerce-item" key={item.id}>
-                <img className="admin-preview" src={item.image} alt="" />
+                <ImagePreview src={item.image} label={item.title} />
                 <div className="flex-grow-1">
                   <strong>{item.title}</strong>
                   <p className="mb-0 small">
@@ -143,7 +151,7 @@ export default function CommerceOrders() {
         </article>
       ))}
       {data && !data.rows.length && (
-        <div className="card p-4 text-secondary">No orders in this period.</div>
+        <div className="card p-4 text-secondary">{queue ? 'No orders need attention in this queue.' : 'No orders in this period.'}</div>
       )}
       <div className="d-flex gap-2">
         <button

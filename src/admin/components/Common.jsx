@@ -6,8 +6,10 @@ export function useData(path) {
   const [result, setResult] = useState(null);
   const [failure, setFailure] = useState(null);
   const [reloadCount, setReloadCount] = useState(0);
+  const validPath = typeof path === 'string' && path.startsWith('/');
 
   useEffect(() => {
+    if (!validPath) return;
     let current = true;
     api(path)
       .then((result) => {
@@ -19,14 +21,15 @@ export function useData(path) {
     return () => {
       current = false;
     };
-  }, [path, reloadCount]);
+  }, [path, reloadCount, validPath]);
   function reload() {
     setReloadCount((n) => n + 1);
   }
   const data =
-    result?.path === path && result.reloadCount === reloadCount ? result.data : null;
+    validPath && result?.path === path && result?.reloadCount === reloadCount ? result.data : null;
   const error =
-    !data && failure?.path === path && failure.reloadCount === reloadCount
+    !validPath ? 'This page has an invalid API endpoint. Please contact support.' :
+    !data && failure?.path === path && failure?.reloadCount === reloadCount
       ? failure.message
       : '';
   return { data, error, loading: !data && !error, reload };

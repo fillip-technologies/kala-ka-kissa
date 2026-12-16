@@ -1,6 +1,15 @@
 import { ADMIN_ENDPOINTS } from '../shared/apiEndpoints.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+
+const CATEGORY_COMMISSION_FIELDS = [
+  { key: 'originalPainting', label: 'Original painting sale %', fallback: 10 },
+  { key: 'secondHandPainting', label: 'Second-hand painting sale %', fallback: 8 },
+  { key: 'handmadeCraft', label: 'Handmade crafts sale %', fallback: 10 },
+  { key: 'artistBooking', label: 'Artist booking (singer, dancer, musician) %', fallback: 10 },
+  { key: 'paidWorkshop', label: "Artist's paid workshop %", fallback: 10 },
+  { key: 'brandCollaboration', label: 'Brand collaboration through KKK %', fallback: 15 },
+];
 export default function CommerceSettings() {
   const [data, setData] = useState(null),
     [error, setError] = useState(''),
@@ -42,6 +51,37 @@ export default function CommerceSettings() {
         }
       : { ...data.pricing, [key]: value };
     setData({ ...data, pricing: next });
+  }
+  function categoryCommission(key, value) {
+    if (vendor) {
+      const prevVendor = data.pricing.vendorOverrides?.[vendor] || {};
+      const nextVendorRates = {
+        ...(data.pricing.categoryCommissions || {}),
+        ...(prevVendor.categoryCommissions || {}),
+        [key]: value,
+      };
+      setData({
+        ...data,
+        pricing: {
+          ...data.pricing,
+          vendorOverrides: {
+            ...data.pricing.vendorOverrides,
+            [vendor]: { ...prevVendor, categoryCommissions: nextVendorRates },
+          },
+        },
+      });
+      return;
+    }
+    setData({
+      ...data,
+      pricing: {
+        ...data.pricing,
+        categoryCommissions: {
+          ...(data.pricing.categoryCommissions || {}),
+          [key]: value,
+        },
+      },
+    });
   }
   function gateway(name, key, value) {
     setData({
@@ -269,6 +309,36 @@ export default function CommerceSettings() {
               />{' '}
               Show GST preview to vendor
             </label>
+          </div>
+          <div className="border-top pt-3 mt-3">
+            <h3 className="h6 fw-semibold mb-1">Category &amp; service commission rates</h3>
+            <p className="text-secondary small mb-3">
+              Dynamic commission rates applied separately per artwork or service category before GST and delivery.
+            </p>
+            <div className="row g-3">
+              {CATEGORY_COMMISSION_FIELDS.map((item) => {
+                const currentRates = {
+                  ...(data.pricing.categoryCommissions || {}),
+                  ...(vendor ? data.pricing.vendorOverrides?.[vendor]?.categoryCommissions || {} : {}),
+                };
+                const value = currentRates[item.key] ?? item.fallback;
+                return (
+                  <label key={item.key} className="col-md-4">
+                    {item.label}
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.01"
+                      className="form-control"
+                      required
+                      value={value}
+                      onChange={(e) => categoryCommission(item.key, e.target.value)}
+                    />
+                  </label>
+                );
+              })}
+            </div>
           </div>
           {vendor && (
             <button

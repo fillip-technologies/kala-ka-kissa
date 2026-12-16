@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ADMIN_ENDPOINTS, APP_CONFIG, endpoint } from '../shared/apiEndpoints.js';
 import { api } from '../api.js';
 import { Loading, Message, useData } from '../components/Common.jsx';
@@ -39,7 +40,8 @@ function previewImage(row) {
 }
 
 export default function CreatorApprovals() {
-  const [statusFilter, setStatusFilter] = useState('PENDING');
+  const [searchParams] = useSearchParams();
+  const [statusFilter, setStatusFilter] = useState(['PENDING', 'APPROVED', 'REJECTED'].includes(searchParams.get('status')) ? searchParams.get('status') : 'PENDING');
   const [kindFilter, setKindFilter] = useState('');
   const [notes, setNotes] = useState({});
   const [busyId, setBusyId] = useState('');

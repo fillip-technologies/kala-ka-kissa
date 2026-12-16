@@ -85,7 +85,7 @@ export const sidebarMenu = [
     icon: 'gear',
     superadmin: true,
     items: [
-      ['User approval', '/users'],
+      ['Users & KYC approval', '/users'],
       ['Commerce settings', '/commerce/settings'],
       ['Media library', '/media'],
     ],

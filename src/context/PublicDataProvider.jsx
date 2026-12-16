@@ -1,4 +1,4 @@
-import { PUBLIC_ENDPOINTS } from '@kala/api-contract';
+import { PUBLIC_ENDPOINTS } from '../admin/shared/apiEndpoints.js';
 import { useEffect, useState } from 'react';
 import { api } from '../services/api.js';
 import { buildPublicData } from '../services/publicData.js';

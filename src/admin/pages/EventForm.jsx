@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData, Loading, Message } from '../components/Common.jsx';
+import SellingPricePreview from '../../components/common/SellingPricePreview.jsx';
 
 export default function EventForm() {
   // 1. Load the form's existing row, if editing.
@@ -16,6 +17,8 @@ export default function EventForm() {
   const navigate = useNavigate();
   const [saveError, setSaveError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [selectedType, setSelectedType] = useState(null);
+  const [enteredTicketPrice, setEnteredTicketPrice] = useState(null);
 
   // 2. Save text, checkbox state and uploaded image.
   async function submit(event) {
@@ -37,6 +40,8 @@ export default function EventForm() {
 
   if (!data) return <Loading loading={loading} error={error} />;
   const row = data.row;
+  const activeType = selectedType ?? row?.type ?? 'exhibition';
+  const activeTicketPrice = enteredTicketPrice ?? row?.ticketPrice ?? '0';
 
   // 3. Native JSX inputs for Exhibitions & Events.
   return (
@@ -57,7 +62,7 @@ export default function EventForm() {
         
         <div className="mb-3">
           <label htmlFor="type" className="form-label">Event Type *</label>
-          <select id="type" name="type" className="form-select" defaultValue={row?.type || 'exhibition'}>
+          <select id="type" name="type" className="form-select" defaultValue={row?.type || 'exhibition'} onChange={(e) => setSelectedType(e.target.value)}>
             <option value="exhibition">exhibition</option>
             <option value="workshop">workshop</option>
             <option value="fair">fair</option>
@@ -131,7 +136,10 @@ export default function EventForm() {
         <fieldset className="border rounded p-3 mb-3">
           <legend className="h5">On-site event booking</legend>
           <label className="d-block mb-3"><input type="checkbox" name="bookingEnabled" defaultChecked={row ? Boolean(row.bookingEnabled) : true} /> Allow logged-in users to book and pay on this website</label>
-          <label className="d-block mb-3">Final ticket price ₹ (all taxes included; 0 = free)<input name="ticketPrice" type="number" min="0" max="999999.99" step="0.01" required defaultValue={row?.ticketPrice ?? '0'} className="form-control" /></label>
+          <label className="d-block mb-3">Ticket price ₹ (base / organizer price; 0 = free)<input name="ticketPrice" type="number" min="0" max="999999.99" step="0.01" required defaultValue={row?.ticketPrice ?? '0'} onChange={(e) => setEnteredTicketPrice(e.target.value)} className="form-control" /></label>
+          {activeType === 'workshop' && Number(activeTicketPrice) > 0 && (
+            <SellingPricePreview price={activeTicketPrice} category="paidWorkshop" admin />
+          )}
           <label className="d-block mb-3">Unsold seats (includes payment holds)<input name="stock" type="number" min={row?.reserved_stock || 0} max="1000000" required defaultValue={row?.stock ?? (id === 'new' ? 50 : 0)} className="form-control" /></label>
           <p className="small text-secondary">Reserved for payment: {row?.reserved_stock || 0}. Paid/free confirmed tickets reduce unsold seats automatically. Booking closes after the event end date (India time). Enabling this overrides external registration links.</p>
         </fieldset>

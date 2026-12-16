@@ -152,6 +152,13 @@ export function validateRequestDraft(draft, kind) {
       if (duration.length < 2 || duration.length > 191) {
         errors.duration = 'Enter the duration (2–191 characters, e.g. 2 hours).'
       }
+      const budgetText = String(draft.price || '').trim()
+      if (budgetText) {
+        const budgetNum = Number(budgetText)
+        if (!/^\d{1,6}(\.\d{1,2})?$/.test(budgetText) || !Number.isFinite(budgetNum) || budgetNum <= 0 || budgetNum > 999999.99) {
+          errors.price = 'Enter a valid fee between 1 and 999999.99.'
+        }
+      }
     } else if (kind === 'COLLABORATION') {
       const brandName = (draft.brandName || '').trim()
       if (brandName.length < 2 || brandName.length > 191) {
@@ -165,6 +172,13 @@ export function validateRequestDraft(draft, kind) {
       if (website) {
         if (website.length > 1000 || !isValidHttpUrl(website)) {
           errors.website = 'Enter a complete http:// or https:// website URL.'
+        }
+      }
+      const budgetText = String(draft.price || '').trim()
+      if (budgetText) {
+        const budgetNum = Number(budgetText)
+        if (!/^\d{1,6}(\.\d{1,2})?$/.test(budgetText) || !Number.isFinite(budgetNum) || budgetNum <= 0 || budgetNum > 999999.99) {
+          errors.price = 'Enter a valid budget between 1 and 999999.99.'
         }
       }
     }
@@ -212,11 +226,13 @@ export function buildRequestPayload(type, draft) {
     payload.scheduledDate = draft.scheduledDate
     payload.location = draft.location.trim()
     payload.duration = draft.duration.trim()
+    if (String(draft.price || '').trim()) payload.price = String(draft.price).trim()
   } else if (kind === 'COLLABORATION') {
     payload.brandName = draft.brandName.trim()
     payload.proposal = draft.proposal.trim()
     if (draft.website.trim()) payload.website = draft.website.trim()
     if (draft.artistId) payload.artistId = Number(draft.artistId)
+    if (String(draft.price || '').trim()) payload.price = String(draft.price).trim()
   }
 
   return payload

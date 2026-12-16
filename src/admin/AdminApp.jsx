@@ -91,10 +91,7 @@ export default function AdminApp() {
         <Route
           index
           element={
-            <>
-              <Dashboard />
-              <CommerceOrders />
-            </>
+            <Dashboard account={account} />
           }
         />
         <Route path="commerce/orders" element={<CommerceOrders />} />

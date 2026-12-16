@@ -1,6 +1,9 @@
 import test, { mock, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-mock.module('@kala/api-contract', { exports: { publicApiUrl: path => 'https://backend.example.test/api' + path } });
+mock.module(new URL('../src/admin/shared/apiEndpoints.js', import.meta.url), { exports: {
+  publicApiUrl: path => 'https://backend.example.test/api' + path,
+  resolveAssetUrls: data => data,
+} });
 const { api, post, postForm } = await import('../src/services/api.js');
 const nativeFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = nativeFetch; });

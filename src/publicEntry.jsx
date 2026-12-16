@@ -6,9 +6,11 @@ import App from './App.jsx'
 import CartProvider from './context/CartProvider.jsx'
 import AuthProvider from './context/AuthProvider.jsx'
 import SiteContentProvider from './context/SiteContentProvider.jsx'
+import PageErrorBoundary from './components/common/PageErrorBoundary.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <PageErrorBoundary>
     <BrowserRouter>
       <SiteContentProvider>
         <AuthProvider>
@@ -18,5 +20,6 @@ createRoot(document.getElementById('root')).render(
         </AuthProvider>
       </SiteContentProvider>
     </BrowserRouter>
+    </PageErrorBoundary>
   </StrictMode>,
 )
