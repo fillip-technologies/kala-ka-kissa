@@ -13,6 +13,7 @@ import Users from './pages/Users.jsx';
 import CreatorApprovals from './pages/CreatorApprovals.jsx';
 import { SiteList, SiteInbox } from './pages/SiteContent.jsx';
 import EnquiryInbox from './pages/EnquiryInbox.jsx';
+import FeedbackInbox from './pages/FeedbackInbox.jsx';
 import MediaLibrary from './pages/MediaLibrary.jsx';
 import RequestManagement from './pages/RequestManagement.jsx';
 import EventBookings from './pages/EventBookings.jsx';
@@ -199,6 +200,7 @@ export default function AdminApp() {
             <Route path="my-page" element={<Navigate to="/requests" replace />} />
             <Route path="site/sections" element={<Navigate to="/content/banners" replace />} />
             <Route path="site/inbox/enquiries" element={<EnquiryInbox />} />
+            <Route path="site/inbox/feedback" element={<FeedbackInbox />} />
             <Route path="site/inbox/:kind" element={<SiteInbox key={location.pathname} />} />
             <Route path="site/:section" element={<SiteList key={location.pathname} />} />
             <Route

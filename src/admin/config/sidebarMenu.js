@@ -5,6 +5,7 @@
 export const sidebarMenu = [
   { label: 'Dashboard', url: '/', icon: 'home' },
   { label: 'Enquiries', url: '/site/inbox/enquiries', icon: 'mail', superadmin: true },
+  { label: 'Feedback', url: '/site/inbox/feedback', icon: 'star', superadmin: true },
   {
     key: 'orders',
     label: 'Orders & Sales',

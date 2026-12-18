@@ -21,6 +21,22 @@ export function submitEnquiry(values) {
   })
 }
 
+/** Feedback tab (every page) → POST /api/feedback (Admin → Feedback). */
+export function submitFeedback(values) {
+  return apiRequest(PUBLIC_ENDPOINTS.FEEDBACK, {
+    method: 'POST',
+    body: {
+      name: trim(values.name),
+      email: trim(values.email),
+      role: values.role,
+      rating: values.rating || 0,
+      message: trim(values.message),
+      page: values.page || '',
+      consent: values.consent === true,
+    },
+  })
+}
+
 /**
  * Apply form on an opportunity → POST /api/opportunities/:slug/applications (multipart).
  * `sample` is an optional File (work sample); it is stored privately for admins.

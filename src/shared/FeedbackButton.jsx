@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { submitEnquiry } from '../api/forms'
+import { submitFeedback } from '../api/forms'
 import { ENQUIRY_ROLES } from '../constants/contact'
 
 const EMPTY = { name: '', email: '', role: ENQUIRY_ROLES[0], rating: 0, message: '', consent: false }
@@ -19,8 +19,7 @@ const inputCls = 'w-full rounded-xl border border-[#E0D5C7] bg-white px-3.5 py-2
 
 /**
  * Fixed "Feedback" tab on the right edge; opens a slide-in feedback form.
- * Sent through the existing enquiry endpoint (topic "Something else", message tagged [Website feedback]),
- * so it shows up in Admin → Enquiries without any backend change.
+ * Saved in its own Feedback table (POST /api/feedback) and shown in Admin → Feedback.
  */
 export default function FeedbackButton() {
   const [open, setOpen] = useState(false)
@@ -57,17 +56,8 @@ export default function FeedbackButton() {
     if (Object.keys(errs).length) return
     setStatus('sending')
     setServerError('')
-    const rating = values.rating ? `Rating: ${values.rating}/5 (${RATING_LABELS[values.rating]})\n` : ''
     try {
-      await submitEnquiry({
-        name: values.name,
-        email: values.email,
-        phone: '',
-        role: values.role,
-        topic: 'Something else',
-        message: `[Website feedback]\n${rating}Page: ${window.location.pathname}\n\n${values.message.trim()}`,
-        consent: values.consent,
-      })
+      await submitFeedback({ ...values, page: window.location.pathname })
       setStatus('sent')
     } catch (err) {
       setStatus('error')
