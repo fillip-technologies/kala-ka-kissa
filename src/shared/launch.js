@@ -6,5 +6,7 @@ export const LAUNCH_AT = new Date('2026-12-19T13:00:00+05:30').getTime()
 
 export const isBeforeLaunch = () => Date.now() < LAUNCH_AT
 
-// To switch the launch screen off, make this return false.
-export const showsLaunchScreen = (pathname) => isBeforeLaunch() && pathname === '/'
+// LAUNCH POPUP IS SWITCHED OFF FOR NOW — the home page opens normally.
+// To switch it back on: uncomment the first line below and delete the second.
+// export const showsLaunchScreen = (pathname) => isBeforeLaunch() && pathname === '/'
+export const showsLaunchScreen = () => false
