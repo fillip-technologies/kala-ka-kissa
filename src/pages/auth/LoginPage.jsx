@@ -137,13 +137,6 @@ export default function LoginPage() {
                 {t('text04', "Create an account")}
               </Link>
             </p>
-            {/* The admin app is a separate bundle, so this must be a full page load, not <Link>. */}
-            <p className="mt-3 text-center text-[13px] text-[#8C7F76]">
-              Admin or vendor?{' '}
-              <a href="/admin/login" className="font-semibold text-[#904528] hover:underline underline-offset-4">
-                Log in to the admin panel
-              </a>
-            </p>
           </div>
         </form>
       )}

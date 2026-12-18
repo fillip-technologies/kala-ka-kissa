@@ -6,6 +6,7 @@ import { useCart } from '../../../../context/useCart'
 import { formatPrice } from '../../../../data/artworks'
 import { CONDITION_LABELS, PAINTING_CARE, PAINTING_SHIPPING, parseSize } from '../../../../data/paintings'
 import { useSection } from '../../../../context/useSiteContent'
+import { showComingSoon } from '../../../../shared/comingSoon'
 
 const WALL = '#F3EEE6'
 
@@ -129,7 +130,9 @@ function Accordion({ items }) {
 export default function PaintingDetail({ art }) {
   const t = useSection('page-paintings-painting-detail')
   const sectionRef = useRef(null)
+  // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const navigate = useNavigate()
+  // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const { addItem, isInCart, buyNow } = useCart()
   const [viewIdx, setViewIdx] = useState(0)
   const [wished, setWished] = useState(false)
@@ -150,8 +153,10 @@ export default function PaintingDetail({ art }) {
   }
   const handleBuy = () => {
     if (soldOut) return
-    if (!inCart) buyNow(art.id, 1, art.stock)
-    navigate('/checkout')
+    // Checkout isn't live yet: show "Coming soon". Restore the lines below when shopping launches.
+    showComingSoon()
+    // if (!inCart) buyNow(art.id, 1, art.stock)
+    // navigate('/checkout')
   }
 
   useGSAP(

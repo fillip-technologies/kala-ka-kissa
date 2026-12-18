@@ -5,6 +5,8 @@ import { Navbar } from './shared/navbar'
 import { Footer } from './shared/footer'
 import CartToast from './shared/CartToast'
 import WhatsAppButton from './shared/WhatsAppButton'
+import FeedbackButton from './shared/FeedbackButton'
+import ComingSoonModal from './shared/ComingSoonModal'
 import { HomePage } from './pages/home'
 import { AboutPage } from './pages/about'
 import { EnquirePage } from './pages/enquire'
@@ -124,6 +126,8 @@ export default function App() {
 
       <Footer />
       <WhatsAppButton />
+      <FeedbackButton />
+      <ComingSoonModal />
       <CartToast />
       <PhonePromptModal />
     </div>

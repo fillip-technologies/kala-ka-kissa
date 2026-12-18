@@ -4,6 +4,7 @@ import { useCart } from '../../../context/useCart'
 import { formatPrice } from '../../../data/artworks'
 import { CONDITION_LABELS } from '../../../data/paintings'
 import { useSection } from '../../../context/useSiteContent'
+import { showComingSoon } from '../../../shared/comingSoon'
 
 const CartIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -23,7 +24,9 @@ const CheckIcon = () => (
  */
 export default function PaintingCard({ art }) {
   const t = useSection('page-paintings-painting-card')
+  // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const { addItem, isInCart, buyNow } = useCart()
+  // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const navigate = useNavigate()
   const [justAdded, setJustAdded] = useState(false)
   const timerRef = useRef(null)
@@ -42,8 +45,10 @@ export default function PaintingCard({ art }) {
   }
   const handleBuy = () => {
     if (soldOut) return
-    if (!inCart) buyNow(art.id, 1, art.stock)
-    navigate('/checkout')
+    // Checkout isn't live yet: show "Coming soon". Restore the lines below when shopping launches.
+    showComingSoon()
+    // if (!inCart) buyNow(art.id, 1, art.stock)
+    // navigate('/checkout')
   }
 
   let badge = null

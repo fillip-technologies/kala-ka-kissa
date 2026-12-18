@@ -6,6 +6,7 @@ import { useCart } from '../../../../context/useCart'
 import { formatPrice } from '../../../../data/artworks'
 import { CRAFT_SHIPPING } from '../../../../data/crafts'
 import { useSection } from '../../../../context/useSiteContent'
+import { showComingSoon } from '../../../../shared/comingSoon'
 
 const STAGE_BG = '#F3EEE6'
 
@@ -53,7 +54,9 @@ export default function CraftDetail({ product }) {
   const t = useSection('page-crafts-craft-detail')
   const sectionRef = useRef(null)
   const imgRef = useRef(null)
+  // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const navigate = useNavigate()
+  // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const { addItem, buyNow } = useCart()
   const [viewIdx, setViewIdx] = useState(0)
   const [qty, setQty] = useState(1)
@@ -79,8 +82,10 @@ export default function CraftDetail({ product }) {
   }
   const handleBuy = () => {
     if (soldOut) return
-    buyNow(product.id, qty, product.stock)
-    navigate('/checkout')
+    // Checkout isn't live yet: show "Coming soon". Restore the lines below when shopping launches.
+    showComingSoon()
+    // buyNow(product.id, qty, product.stock)
+    // navigate('/checkout')
   }
 
   // Hover magnifier on the main photo

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/useCart'
 import { formatPrice } from '../../data/artworks'
+import { showComingSoon } from '../../shared/comingSoon'
 
 const CartIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -21,7 +22,9 @@ const CheckIcon = () => (
  * Used on the homepage Bazaar section. Links to /paintings/:slug or /crafts/:slug.
  */
 export default function ArtworkCard({ artwork, className = '' }) {
+  // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const { addItem, isInCart, buyNow } = useCart()
+  // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const navigate = useNavigate()
   const [justAdded, setJustAdded] = useState(false)
   const timerRef = useRef(null)
@@ -30,6 +33,7 @@ export default function ArtworkCard({ artwork, className = '' }) {
 
   const soldOut = artwork.stock <= 0
   const isOriginal = artwork.type === 'painting'
+  // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const inCart = isInCart(artwork.id)
   const detailUrl = artwork.type === 'painting' ? `/paintings/${artwork.slug}` : `/crafts/${artwork.slug}`
   // Craft photos are crops of a larger image (see data/crafts.js)
@@ -47,8 +51,10 @@ export default function ArtworkCard({ artwork, className = '' }) {
 
   const handleBuyNow = () => {
     if (soldOut) return
-    if (!inCart) buyNow(artwork.id, 1, artwork.stock)
-    navigate('/checkout')
+    // Checkout isn't live yet: show "Coming soon". Restore the lines below when shopping launches.
+    showComingSoon()
+    // if (!inCart) buyNow(artwork.id, 1, artwork.stock)
+    // navigate('/checkout')
   }
 
   // Badge priority: Sold out → Last piece → Original
