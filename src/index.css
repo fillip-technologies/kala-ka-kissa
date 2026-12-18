@@ -90,6 +90,75 @@ h1, h2, h3, h4, h5, h6 {
   color: #FFFFFF;
 }
 
+/* Launch screen (src/shared/LaunchGate.jsx) — entrance, petals, bunting, shimmer, countdown tick */
+/* Entry: card rises with a slight overshoot; logo drops in; text fades up; backdrop fades in */
+@keyframes kkkPopIn {
+  0% { opacity: 0; transform: translateY(48px) scale(0.92); }
+  60% { opacity: 1; transform: translateY(-6px) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes kkkDropIn {
+  0% { opacity: 0; transform: translateY(-28px) scale(0.85) rotate(-12deg); }
+  70% { opacity: 1; transform: translateY(4px) scale(1.04) rotate(2deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes kkkFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes kkkFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes kkkTick {
+  from { opacity: 0.35; transform: translateY(-6px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes kkkSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes kkkSway {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes kkkFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes kkkShimmer {
+  0% { transform: translateX(0) skewX(-12deg); }
+  60%, 100% { transform: translateX(420%) skewX(-12deg); }
+}
+/* A petal flies out by (--dx, --dy), then falls and fades */
+@keyframes kkkPetal {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.4); opacity: 0; }
+  10% { opacity: 1; }
+  45% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(calc(var(--rot) * 0.5)) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx) * 1.3), calc(-50% + var(--dy) + 220px)) rotate(var(--rot)) scale(0.9); opacity: 0; }
+}
+.kkk-pop-in { animation: kkkPopIn 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.kkk-drop-in { animation: kkkDropIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.kkk-fade-up { animation: kkkFadeUp 0.5s ease-out both; }
+.kkk-fade-in { animation: kkkFadeIn 0.6s ease-out both; }
+.kkk-tick { animation: kkkTick 0.35s ease-out both; }
+.kkk-spin-slow { animation: kkkSpin 48s linear infinite; }
+.kkk-float { animation: kkkFloat 3.2s ease-in-out infinite; }
+.kkk-flag {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: kkkSway 2.6s ease-in-out infinite;
+}
+.kkk-shimmer { animation: kkkShimmer 2.8s ease-in-out 1s infinite; }
+.kkk-petal {
+  animation-name: kkkPetal;
+  animation-timing-function: cubic-bezier(0.22, 0.7, 0.3, 1);
+  animation-fill-mode: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kkk-pop-in, .kkk-drop-in, .kkk-fade-up, .kkk-fade-in, .kkk-tick, .kkk-spin-slow,
+  .kkk-float, .kkk-flag, .kkk-shimmer, .kkk-petal { animation: none; }
+}
+
 /* About › Our Story — chapter number swap */
 @keyframes osNum {
   from { opacity: 0; transform: translateY(40%); }

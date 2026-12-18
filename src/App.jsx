@@ -7,6 +7,8 @@ import CartToast from './shared/CartToast'
 import WhatsAppButton from './shared/WhatsAppButton'
 import FeedbackButton from './shared/FeedbackButton'
 import ComingSoonModal from './shared/ComingSoonModal'
+import LaunchGate from './shared/LaunchGate'
+import { showsLaunchScreen } from './shared/launch'
 import { HomePage } from './pages/home'
 import { AboutPage } from './pages/about'
 import { EnquirePage } from './pages/enquire'
@@ -53,7 +55,40 @@ function LegacyGalleryRedirect() {
   return <Navigate to={`/paintings${slug ? `/${slug}` : ''}${search}${hash}`} replace />
 }
 
+// At the launch moment the page reloads, so the home page starts with its content
+// freshly downloaded (main.jsx skips that download while the launch screen shows).
+const reloadPage = () => window.location.reload()
+
+// Until the launch (19 Dec 2026, 1:00 PM IST — see src/shared/launch.js) the home page shows only
+// the launch screen. Other pages (e.g. /about) open normally when their URL is opened directly.
 export default function App() {
+  const { pathname } = useLocation()
+  if (showsLaunchScreen(pathname)) return <BeforeLaunch />
+  return <Website />
+}
+
+// The usual preloader (first visit in a browser session) plays first; the launch screen
+// comes in as its curtain lifts, just as the website used to.
+function BeforeLaunch() {
+  const [showPreloader, setShowPreloader] = useState(() => !hasSeenPreloader())
+  const [showGate, setShowGate] = useState(() => !showPreloader)
+  // After the preloader, hold the launch screen's entry animation until the curtain has lifted
+  const [entryDelay] = useState(() => (showPreloader ? 450 : 0))
+
+  const handlePreloaderComplete = () => {
+    markPreloaderSeen()
+    setShowPreloader(false)
+  }
+
+  return (
+    <>
+      {showPreloader && <Preloader onStartExit={() => setShowGate(true)} onComplete={handlePreloaderComplete} />}
+      {showGate && <LaunchGate onLaunch={reloadPage} entryDelay={entryDelay} />}
+    </>
+  )
+}
+
+function Website() {
   const [showPreloader, setShowPreloader] = useState(() => !hasSeenPreloader())
   // If the preloader is skipped, the hero animates in immediately
   const [isHeroReady, setIsHeroReady] = useState(() => !showPreloader)

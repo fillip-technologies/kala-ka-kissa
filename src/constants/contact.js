@@ -1,6 +1,6 @@
 import { fromSite } from '../api/contentStore'
 const DEMO_CONTACT = {
-  email: 'kalakakissa@gmail.com',
+  email: 'hello@kalakakissa.com',
   phone: '+91 77599 01777',
   phoneHref: '+917759901777',
   whatsappNumber: '917759901777',
