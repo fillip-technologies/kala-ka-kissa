@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData, Loading, Message } from '../components/Common.jsx';
 import { SocialLinksField, StringListField } from '../components/JsonFieldsEditor.jsx';
+import PortfolioField from '../components/PortfolioField.jsx';
 
 export default function ArtistProfileForm() {
   // 1. Read the record. No ID means the Create page.
@@ -164,6 +165,11 @@ export default function ArtistProfileForm() {
                 <small className="text-secondary">JPG, PNG or WebP · max 5 MB</small>
               </div>
               
+              {/* Portfolio: up to 5 images (portfolio_1..portfolio_5). */}
+              <div className="col-12">
+                <PortfolioField defaultValue={row?.portfolio} />
+              </div>
+
               {/* Achievements & Social links: structured inputs serialized cleanly for backend compatibility. */}
               <div className="col-12">
                 <StringListField
