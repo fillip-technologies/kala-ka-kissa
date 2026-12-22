@@ -1,8 +1,7 @@
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../animations'
-// `team` is used by "The people behind" strip below — hidden for now; restore with it.
-import { founder /* , team */ } from '../../data/about'
+import { founder, team, teamVisible } from '../../data/about'
 import { useSection } from '../../context/useSiteContent'
 
 const BG = '#F8ECE3' // soft blush paper — light, sits between the canvas and warm-white sections
@@ -103,15 +102,17 @@ export default function FounderNote() {
         { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.8, ease: 'power1.inOut', scrollTrigger: { trigger: '.fn-sign', start: 'top 88%' } }
       )
 
-      // Team strip — hidden for now (see "The people behind" below)
-      // gsap.from('.fn-member', {
-      //   y: 50,
-      //   opacity: 0,
-      //   duration: 0.9,
-      //   stagger: 0.1,
-      //   ease: 'power3.out',
-      //   scrollTrigger: { trigger: '.fn-team', start: 'top 85%' },
-      // })
+      // Team strip
+      if (teamVisible) {
+        gsap.from('.fn-member', {
+          y: 50,
+          opacity: 0,
+          duration: 0.9,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: '.fn-team', start: 'top 85%' },
+        })
+      }
 
       // 3D mouse tilt on the photo stack (mouse devices only)
       if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
@@ -268,41 +269,40 @@ export default function FounderNote() {
           </div>
         </div>
 
-        {/* ================= The people behind — HIDDEN FOR NOW =================
-            To show it again: remove this comment wrapper (down to "END people behind"),
-            restore `team` in the import at the top and the "Team strip" animation.
-        <div className="fn-team mt-20 sm:mt-28">
-          <div className="fn-fade flex items-center gap-4 mb-10 sm:mb-12">
-            <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528] shrink-0">
-              {t('text07', "The people behind")}
-            </span>
-            <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86] shrink-0">{t('text08', "— the hands that help")}</span>
-            <span className="flex-1 h-px bg-[#904528]/20" />
-          </div>
+        {/* ================= The people behind (admin: CMS → About page) ================= */}
+        {teamVisible && (
+          <div className="fn-team mt-20 sm:mt-28">
+            <div className="fn-fade flex items-center gap-4 mb-10 sm:mb-12">
+              <span className="font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#904528] shrink-0">
+                {t('text07', "The people behind")}
+              </span>
+              <span className="font-master-heading italic text-sm sm:text-base text-[#9C8F86] shrink-0">{t('text08', "— the hands that help")}</span>
+              <span className="flex-1 h-px bg-[#904528]/20" />
+            </div>
 
-          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-            {team.map((m, i) => (
-              <li key={m.id} className="fn-member group flex flex-col items-center text-center">
-                <div
-                  className={`relative w-32 h-32 sm:w-40 sm:h-40 rounded-full p-1.5 bg-white shadow-[0_20px_40px_-20px_rgba(34,28,25,0.5)] transition-transform duration-500 group-hover:-translate-y-2 ${
-                    i % 2 ? 'rotate-3' : '-rotate-3'
-                  }`}
-                >
-                  <div className="w-full h-full rounded-full overflow-hidden ring-2 ring-transparent group-hover:ring-[#D48D3B] transition-all duration-500">
-                    <CropImage photo={m.photo} alt={`Portrait of ${m.name}`} aspect={1} className="transition-transform duration-700 group-hover:scale-110" />
+            <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+              {team.map((m, i) => (
+                <li key={m.id} className="fn-member group flex flex-col items-center text-center">
+                  <div
+                    className={`relative w-32 h-32 sm:w-40 sm:h-40 rounded-full p-1.5 bg-white shadow-[0_20px_40px_-20px_rgba(34,28,25,0.5)] transition-transform duration-500 group-hover:-translate-y-2 ${
+                      i % 2 ? 'rotate-3' : '-rotate-3'
+                    }`}
+                  >
+                    <div className="w-full h-full rounded-full overflow-hidden ring-2 ring-transparent group-hover:ring-[#D48D3B] transition-all duration-500">
+                      <CropImage photo={m.photo} alt={`Portrait of ${m.name}`} aspect={1} className="transition-transform duration-700 group-hover:scale-110" />
+                    </div>
+                    <span className="absolute -bottom-1 -right-1 flex items-center justify-center w-9 h-9 rounded-full bg-[#904528] text-white font-master-heading italic text-sm shadow-md">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
                   </div>
-                  <span className="absolute -bottom-1 -right-1 flex items-center justify-center w-9 h-9 rounded-full bg-[#904528] text-white font-master-heading italic text-sm shadow-md">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                </div>
-                <h3 className="mt-5 font-master-heading text-xl sm:text-2xl text-[#1C1613]">{m.name}</h3>
-                <p className="mt-1 font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.24em] uppercase text-[#904528]">{m.role}</p>
-                <p className="mt-1 font-master-hand text-xl text-[#6B615B]">{m.city}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-        ================= END people behind ================= */}
+                  <h3 className="mt-5 font-master-heading text-xl sm:text-2xl text-[#1C1613]">{m.name}</h3>
+                  <p className="mt-1 font-master-body text-[11px] sm:text-xs font-semibold tracking-[0.24em] uppercase text-[#904528]">{m.role}</p>
+                  <p className="mt-1 font-master-hand text-xl text-[#6B615B]">{m.city}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   )

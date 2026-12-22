@@ -29,6 +29,7 @@ import OpportunityForm from './pages/OpportunityForm.jsx';
 import NewsForm from './pages/NewsForm.jsx';
 import HomeBannerForm from './pages/HomeBannerForm.jsx';
 import HomeCraftForm from './pages/HomeCraftForm.jsx';
+import AboutTeamForm from './pages/AboutTeamForm.jsx';
 
 import CommerceOrders from './pages/CommerceOrders.jsx';
 import CommerceInventory from './pages/CommerceInventory.jsx';
@@ -221,6 +222,7 @@ export default function AdminApp() {
               path="content/crafts/edit/:id"
               element={<HomeCraftForm key={location.pathname} />}
             />
+            <Route path="cms/about" element={<AboutTeamForm />} />
             <Route path="users" element={<Users />} />
           </>
         )}

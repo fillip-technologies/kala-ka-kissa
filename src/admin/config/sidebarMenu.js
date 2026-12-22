@@ -73,6 +73,13 @@ export const sidebarMenu = [
     ],
   },
   {
+    key: 'cms',
+    label: 'CMS',
+    icon: 'pages',
+    superadmin: true,
+    items: [['About page', '/cms/about']],
+  },
+  {
     key: 'requests', label: 'Customer Requests', icon: 'mail', superadmin: true,
     items: [['All requests', '/requests']],
   },

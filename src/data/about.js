@@ -157,7 +157,7 @@ const DEMO_joinPaths = [
 
 // "A note from our founder" + "The people behind"
 // Founder letter + photos are the client's real content.
-// ⚠️ The team below is still DEMO content — replace with the real team.
+// ⚠️ The team below is still DEMO content — the real team is managed in admin: CMS → About page.
 // `focus` = [x, y] point (0–1) of the about-hero artwork to centre on; `zoom` = how far to zoom in.
 const DEMO_founder = {
   name: 'Vicky Kumar Soni',
@@ -193,3 +193,4 @@ export const missionVision = fromSite('about-content', 'missionVision', DEMO_mis
 export const joinPaths = fromSite('about-content', 'joinPaths', DEMO_joinPaths)
 export const founder = fromSite('about-content', 'founder', DEMO_founder)
 export const team = fromSite('about-content', 'team', DEMO_team)
+export const teamVisible = fromSite('about-content', 'teamVisible', true)
