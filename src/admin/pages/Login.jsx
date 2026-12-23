@@ -4,6 +4,7 @@ import { ADMIN_ENDPOINTS } from '../shared/apiEndpoints.js';
 import { useState } from "react";
 import { api } from "../api.js";
 import { Message } from "../components/Common.jsx";
+import logo from '../../assets/logo-light.png';
 
 export default function Login({ onLogin }) {
   const [error, setError] = useState("");
@@ -18,12 +19,22 @@ export default function Login({ onLogin }) {
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
-  return <div className="admin-login"><div className="card card-outline card-primary shadow-sm"><div className="card-header text-center"><h1 className="h4 mb-0">Kala Ka Kissa</h1><p className="text-secondary mb-0 mt-2">Admin &amp; vendor login</p></div><div className="card-body">
-    <Message error={error} />
-    <form onSubmit={submit}><label className="form-label" htmlFor="username">Username or Email</label><input id="username" name="username" className="form-control mb-3" autoComplete="username" required />
-    <label className="form-label" htmlFor="password">Password</label><input id="password" name="password" className="form-control mb-3" type="password" autoComplete="current-password" required />
-    <button className="btn btn-primary w-100" disabled={busy}>{busy ? "Signing in..." : "Sign in"}</button></form>
-    <Link to="/register" className="btn btn-outline-secondary w-100 mt-2">Register as Vendor (KYC)</Link>
-    <a href={APP_CONFIG.websiteOrigin} className="d-block mt-3 text-center">Back to website</a>
-  </div></div></div>;
+  return <div className="entry">
+    <div className="entry-cover"><img src={logo} alt="Kala Ka Kissa" /></div>
+    <main className="entry-sheet">
+      <h1 className="admin-title">Sign in</h1>
+      <Message error={error} />
+      <form onSubmit={submit}>
+        <label className="form-label" htmlFor="username">Username or email</label>
+        <input id="username" name="username" className="form-control mb-3" autoComplete="username" required />
+        <label className="form-label" htmlFor="password">Password</label>
+        <input id="password" name="password" className="form-control mb-3" type="password" autoComplete="current-password" required />
+        <button className="btn btn-primary w-100" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+      </form>
+      <p className="entry-links">
+        <Link to="/register">Register as a vendor or artist</Link>
+        <a href={APP_CONFIG.websiteOrigin}>Back to website</a>
+      </p>
+    </main>
+  </div>;
 }

@@ -1,101 +1,114 @@
-// Admin sidebar structure.
-//   { label, url, icon }          → a single link
-//   { key, label, icon, items }   → a dropdown group; items are [label, url]
-// `superadmin: true` hides the entry (or group) from vendor accounts.
+// Admin navigation: each section is a dropdown in the sidebar (a plain link when it has one page).
+//   { label, pages: [{ label, url, superadmin?, count? }], superadmin? }
+// `superadmin: true` hides a section or page from vendor accounts.
+// `count` names the field in the dashboard's `pending` totals that is waiting on the admin.
 export const sidebarMenu = [
-  { label: 'Dashboard', url: '/', icon: 'home' },
-  { label: 'Enquiries', url: '/site/inbox/enquiries', icon: 'mail', superadmin: true },
-  { label: 'Feedback', url: '/site/inbox/feedback', icon: 'star', superadmin: true },
+  { label: 'Overview', pages: [{ label: 'Overview', url: '/' }] },
   {
-    key: 'orders',
-    label: 'Orders & Sales',
-    icon: 'cart',
-    items: [
-      ['Orders & history', '/commerce/orders'],
-      ['Payment history', '/commerce/payments'],
-      ['Reports & accounting', '/commerce/reports'],
-      ['GST & commission preview', '/commerce/preview'],
-      ['Audit history', '/commerce/history'],
+    label: 'Orders',
+    pages: [
+      { label: 'Orders', url: '/commerce/orders?queue=fulfillment', count: 'fulfillment' },
+      { label: 'Payments', url: '/commerce/payments' },
+      { label: 'Event bookings', url: '/event-bookings', superadmin: true },
     ],
   },
   {
-    key: 'products',
-    label: 'Products',
-    icon: 'box',
-    items: [
-      ['Paintings', '/art_products'],
-      ['Painting categories', '/art_category'],
-      ['Craft products', '/craft_products'],
-      ['Craft categories', '/craft_categories'],
-      ['Inventory', '/commerce/inventory'],
+    label: 'Approvals',
+    superadmin: true,
+    pages: [
+      { label: 'Customer requests', url: '/requests', count: 'requests' },
+      { label: 'Users & KYC', url: '/users', count: ['kyc', 'profile'] },
+      { label: 'Artist content', url: '/creator-submissions', count: 'content' },
     ],
   },
   {
-    key: 'artists',
-    label: 'Artists',
-    icon: 'brush',
-    items: [
-      ['Artist profiles', '/artist_profiles'],
-      ['Stories of artists', '/artist_stories'],
-    ],
-  },
-  { label: 'Content Approvals', url: '/creator-submissions', icon: 'star', superadmin: true },
-  {
-    key: 'opportunities',
     label: 'Opportunities',
-    icon: 'star',
     superadmin: true,
-    items: [
-      ['Artist opportunities', '/site/opportunities'],
-      ['Submissions', '/site/inbox/submissions'],
-      ['Applications', '/site/inbox/applications'],
+    pages: [
+      { label: 'All opportunities', url: '/site/opportunities' },
+      { label: 'Artists applying', url: '/site/inbox/applications', count: 'applications' },
+      { label: 'To publish', url: '/site/inbox/submissions', count: 'submissions' },
     ],
   },
   {
-    key: 'content',
-    label: 'Events & News',
-    icon: 'calendar',
-    items: [
-      ['Exhibitions & events', '/site/events'],
-      ['Event bookings & payments', '/event-bookings', true],
-      ['Street podcasts', '/site/podcasts'],
-      ['Art news', '/site/news', true],
+    label: 'Messages',
+    superadmin: true,
+    pages: [
+      { label: 'Enquiries', url: '/site/inbox/enquiries' },
+      { label: 'Feedback', url: '/site/inbox/feedback' },
     ],
   },
   {
-    key: 'homepage',
-    label: 'Homepage',
-    icon: 'image',
-    superadmin: true,
-    items: [
-      ['Banners', '/content/banners'],
-      ['Craft strip', '/content/crafts'],
+    label: 'Products',
+    pages: [
+      { label: 'Paintings', url: '/art_products' },
+      { label: 'Crafts', url: '/craft_products' },
+      { label: 'Stock', url: '/commerce/inventory' },
+      { label: 'Painting categories', url: '/art_category' },
+      { label: 'Craft categories', url: '/craft_categories' },
     ],
   },
   {
-    key: 'cms',
-    label: 'CMS',
-    icon: 'pages',
+    label: 'Artists',
+    pages: [
+      { label: 'Profiles', url: '/artist_profiles' },
+      { label: 'Stories', url: '/artist_stories' },
+    ],
+  },
+  {
+    label: 'Events & news',
+    pages: [
+      { label: 'Exhibitions & events', url: '/site/events' },
+      { label: 'Street podcasts', url: '/site/podcasts' },
+      { label: 'Art news', url: '/site/news', superadmin: true },
+    ],
+  },
+  {
+    label: 'Website',
     superadmin: true,
-    items: [['About page', '/cms/about']],
+    pages: [
+      { label: 'Homepage banners', url: '/content/banners' },
+      { label: 'Homepage crafts', url: '/content/crafts' },
+      { label: 'About page', url: '/cms/about' },
+      { label: 'Media library', url: '/media' },
+    ],
   },
   {
-    key: 'requests', label: 'Customer Requests', icon: 'mail', superadmin: true,
-    items: [['All requests', '/requests']],
+    label: 'Accounts',
+    pages: [
+      { label: 'Reports', url: '/commerce/reports' },
+      { label: 'Price calculator', url: '/commerce/preview' },
+      { label: 'Audit history', url: '/commerce/history' },
+    ],
   },
   {
-    key: 'request-types', label: 'Request Types', icon: 'pages', superadmin: true,
-    items: [['Manage request types', '/request-types'], ['Create request type', '/request-types/create']],
-  },
-  {
-    key: 'settings',
-    label: 'Settings & Users',
-    icon: 'gear',
+    label: 'Settings',
     superadmin: true,
-    items: [
-      ['Users & KYC approval', '/users'],
-      ['Commerce settings', '/commerce/settings'],
-      ['Media library', '/media'],
+    pages: [
+      { label: 'Commerce settings', url: '/commerce/settings' },
+      { label: 'Request types', url: '/request-types' },
     ],
   },
 ];
+
+const pathOf = (url) => url.split('?')[0];
+const matches = (pathname, url) => pathname === pathOf(url) || (pathOf(url) !== '/' && pathname.startsWith(pathOf(url) + '/'));
+
+export function menuFor(role) {
+  const allowed = (entry) => !entry.superadmin || role === 'superadmin';
+  return sidebarMenu
+    .filter(allowed)
+    .map((section) => ({ ...section, pages: section.pages.filter(allowed) }));
+}
+
+export function findPage(menu, pathname) {
+  for (const section of menu) {
+    const page = section.pages.find((item) => matches(pathname, item.url));
+    if (page) return { section, page };
+  }
+  return {};
+}
+
+export function pendingCount(page, pending) {
+  return [page.count || []].flat().reduce((sum, key) => sum + (Number(pending?.[key]) || 0), 0);
+}

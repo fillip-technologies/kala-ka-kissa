@@ -154,7 +154,7 @@ export default function ArtistProfileForm() {
                 <label htmlFor="portrait" className="form-label">Portrait *</label>
                 {row?.portrait && <img src={row.portrait} alt="Current Portrait" className="admin-form-image" />}
                 <input id="portrait" name="portrait" type="file" accept="image/png,image/jpeg,image/webp" className="form-control" required={!row?.portrait} />
-                <small className="text-secondary">JPG, PNG or WebP · max 5 MB</small>
+                <small className="text-secondary">JPG, PNG or WebP, up to 5 MB</small>
               </div>
               
               {/* Cover image: name matches the backend/database field. */}
@@ -162,7 +162,7 @@ export default function ArtistProfileForm() {
                 <label htmlFor="cover" className="form-label">Cover image *</label>
                 {row?.cover && <img src={row.cover} alt="Current Cover image" className="admin-form-image" />}
                 <input id="cover" name="cover" type="file" accept="image/png,image/jpeg,image/webp" className="form-control" required={!row?.cover} />
-                <small className="text-secondary">JPG, PNG or WebP · max 5 MB</small>
+                <small className="text-secondary">JPG, PNG or WebP, up to 5 MB</small>
               </div>
               
               {/* Portfolio: up to 5 images (portfolio_1..portfolio_5). */}
@@ -196,7 +196,7 @@ export default function ArtistProfileForm() {
               </div>
             </div>
             <button className="btn btn-primary mt-4" disabled={busy || Boolean(data.artistSelection?.message)}>
-              {busy ? 'Saving...' : id ? 'Update' : 'Save'}
+              {busy ? 'Saving…' : id ? 'Update' : 'Save'}
             </button>
           </form>
         </div>

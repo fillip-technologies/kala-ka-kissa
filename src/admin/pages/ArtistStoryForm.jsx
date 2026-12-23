@@ -156,7 +156,7 @@ export default function ArtistStoryForm() {
                 <label htmlFor="image_one" className="form-label">Cover image *</label>
                 {row?.image_one && <img src={row.image_one} alt="Current Cover image" className="admin-form-image" />}
                 <input id="image_one" name="image_one" type="file" accept="image/png,image/jpeg,image/webp" className="form-control" required={!row?.image_one} />
-                <small className="text-secondary">JPG, PNG or WebP · max 5 MB</small>
+                <small className="text-secondary">JPG, PNG or WebP, up to 5 MB</small>
               </div>
               
               {/* Gallery image 1: name matches the backend/database field. */}
@@ -164,7 +164,7 @@ export default function ArtistStoryForm() {
                 <label htmlFor="image_two" className="form-label">Gallery image 1 *</label>
                 {row?.image_two && <img src={row.image_two} alt="Current Gallery image 1" className="admin-form-image" />}
                 <input id="image_two" name="image_two" type="file" accept="image/png,image/jpeg,image/webp" className="form-control" required={!row?.image_two} />
-                <small className="text-secondary">JPG, PNG or WebP · max 5 MB</small>
+                <small className="text-secondary">JPG, PNG or WebP, up to 5 MB</small>
               </div>
               
               {/* Gallery image 2: name matches the backend/database field. */}
@@ -172,7 +172,7 @@ export default function ArtistStoryForm() {
                 <label htmlFor="image_three" className="form-label">Gallery image 2 *</label>
                 {row?.image_three && <img src={row.image_three} alt="Current Gallery image 2" className="admin-form-image" />}
                 <input id="image_three" name="image_three" type="file" accept="image/png,image/jpeg,image/webp" className="form-control" required={!row?.image_three} />
-                <small className="text-secondary">JPG, PNG or WebP · max 5 MB</small>
+                <small className="text-secondary">JPG, PNG or WebP, up to 5 MB</small>
               </div>
               
               {/* Gallery image 3: name matches the backend/database field. */}
@@ -180,7 +180,7 @@ export default function ArtistStoryForm() {
                 <label htmlFor="image_four" className="form-label">Gallery image 3 *</label>
                 {row?.image_four && <img src={row.image_four} alt="Current Gallery image 3" className="admin-form-image" />}
                 <input id="image_four" name="image_four" type="file" accept="image/png,image/jpeg,image/webp" className="form-control" required={!row?.image_four} />
-                <small className="text-secondary">JPG, PNG or WebP · max 5 MB</small>
+                <small className="text-secondary">JPG, PNG or WebP, up to 5 MB</small>
               </div>
 
               <div className="col-md-6">
@@ -192,7 +192,7 @@ export default function ArtistStoryForm() {
               </div>
             </div>
             <button className="btn btn-primary mt-4" disabled={busy || Boolean(data.artistSelection?.message)}>
-              {busy ? 'Saving...' : id ? 'Update' : 'Save'}
+              {busy ? 'Saving…' : id ? 'Update' : 'Save'}
             </button>
           </form>
         </div>

@@ -12,7 +12,7 @@ export function PricingResult({ result }) {
       <div className="alert alert-info">
         <PriceBreakdownView result={result} />
         <p className="mb-1">
-          Entered price {money(result.entered)} · Customer product price{' '}
+          Entered price {money(result.entered)}, customer product price{' '}
           {money(result.selling)}.
         </p>
         {result.showCommission && (
@@ -35,11 +35,9 @@ export function PricingResult({ result }) {
       <div className="commerce-pricing-grid">
         {result.cases.map((row, index) => (
           <article className="commerce-price-card" key={index}>
-            <p className="commerce-eyebrow">MULTI-VENDOR PRICING</p>
-            <h2 className="h4">Product & commission settings</h2>
-            <p className="text-primary fw-semibold">
-              CASE {index + 1} / GST{' '}
-              {row.settings.enteredIncludesGst ? 'INCLUSIVE' : 'EXCLUSIVE'}
+            <p className="fw-semibold mb-1">
+              Case {index + 1}, GST{' '}
+              {row.settings.enteredIncludesGst ? 'inclusive' : 'exclusive'}
             </p>
             <h3 className="h6">
               GST on{' '}
@@ -61,7 +59,7 @@ export function PricingResult({ result }) {
                 </strong>
               </span>
             </div>
-            <p className="small text-secondary">STEP-BY-STEP CALCULATION</p>
+            <p className="small text-secondary">How the price is built</p>
             {[
               [
                 'Product price ' +
@@ -86,10 +84,10 @@ export function PricingResult({ result }) {
               Shipping includes {money(row.shippingGst)} GST; no extra shipping GST.
             </p>
             <div className="commerce-price-total">
-              <small>CUSTOMER FINAL PAYMENT</small>
+              <small>Customer pays</small>
               <strong>{money(row.customerTotal)}</strong>
             </div>
-            <p className="small text-secondary mt-3">PAYMENT DISTRIBUTION</p>
+            <p className="small text-secondary mt-3">Who receives it</p>
             {[
               ['Vendor bank payable', row.vendorPayable],
               ['Superadmin retained (Commission + GST + Transport)', row.customerTotal - row.vendorPayable],
@@ -143,7 +141,7 @@ export default function CommercePricing({ account }) {
   }
   return (
     <>
-      <h1 className="admin-title">GST & commission preview</h1>
+      <h1 className="admin-title">Price calculator</h1>
       <form
         className="card p-3 my-3 d-flex flex-row align-items-end gap-3 flex-wrap"
         onSubmit={preview}
@@ -166,7 +164,7 @@ export default function CommercePricing({ account }) {
             <input type="number" name="vendorId" min="1" className="form-control" />
           </label>
         )}
-        <button className="btn btn-primary">Calculate 4 cases</button>
+        <button className="btn btn-primary">Calculate</button>
       </form>
       {error && <p className="alert alert-danger">{error}</p>}
       <PricingResult result={result} />

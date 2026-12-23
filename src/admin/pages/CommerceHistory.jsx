@@ -1,6 +1,8 @@
 import { ADMIN_ENDPOINTS, endpoint as endpointPath } from '../shared/apiEndpoints.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import { Pagination } from '../components/Common.jsx';
+import { inr, statusLabel } from '../utils/dashboardFormat.js';
 import CommerceFilter from '../components/CommerceFilter.jsx';
 export default function CommerceHistory({ payments = false, account }) {
   const [filter, setFilter] = useState({ period: 'month', from: '', to: '', page: 1 });
@@ -63,14 +65,13 @@ export default function CommerceHistory({ payments = false, account }) {
   }
   return (
     <>
-      <p className="commerce-eyebrow">AUDIT & RECONCILIATION</p>
       <div className="commerce-heading">
         <h1 className="admin-title">
-          {payments ? 'Payments & verification' : 'Accounting & stock history'}
+          {payments ? 'Payments' : 'Audit history'}
         </h1>
         {payments && account.role === 'superadmin' && (
           <button className="btn btn-outline-primary" onClick={reconcile}>
-            Reconcile pending payments
+            Check pending payments
           </button>
         )}
       </div>
@@ -78,8 +79,7 @@ export default function CommerceHistory({ payments = false, account }) {
       {error && <p className="alert alert-danger">{error}</p>}
       {payments && (
         <p className="text-secondary">
-          Verification asks the gateway for the actual result. A browser return page alone
-          never marks an order paid. Vendor amounts represent that vendor's items only.
+          Verify asks the payment gateway whether the money arrived.
         </p>
       )}
       <div className="card table-responsive">
@@ -104,33 +104,33 @@ export default function CommerceHistory({ payments = false, account }) {
                   {payments ? (
                     <>
                       <strong>
-                        {row.gateway} · {row.status}
+                        {row.gateway}, {statusLabel(row.status).toLowerCase()}
                       </strong>
                       <p className="mb-0 small">
                         {row.reference}
                         <br />
                         {row.order.number}
                         <br />
-                        {row.environment} · {row.order.inventory}
+                        {row.environment}, stock {String(row.order.inventory).toLowerCase()}
                       </p>
                     </>
                   ) : (
                     <>
                       <strong>{row.kind}</strong>
                       <p className="small">
-                        Order #{row.order_id || '—'} · Vendor #{row.account_id || '—'}
+                        Order {row.order_id || '—'}, vendor {row.account_id || '—'}
                         <br />
                         {row.reference}
                       </p>
                     </>
                   )}
                 </td>
-                <td>₹{row.amount}</td>
+                <td className="text-nowrap">{inr(row.amount)}</td>
                 <td>
                   {payments ? (
                     <>
                       <p className="mb-1">
-                        {row.payment_method} · {row.bank_reference} · {row.provider_payment_id}
+                        {[row.payment_method, row.bank_reference, row.provider_payment_id].filter(Boolean).join(', ')}
                       </p>
                       {row.last_error && <p className="text-danger small">{row.last_error}</p>}
                       <button
@@ -163,7 +163,7 @@ export default function CommerceHistory({ payments = false, account }) {
                   ) : (
                     <details>
                       <summary>
-                        {row.product_type || 'Accounting'} {row.product_id || ''} · Quantity{' '}
+                        {row.product_type || 'Accounting'} {row.product_id || ''}, quantity{' '}
                         {row.quantity ?? '—'}
                       </summary>
                       <pre className="commerce-json">
@@ -178,20 +178,7 @@ export default function CommerceHistory({ payments = false, account }) {
         </table>
         {data && !data.rows.length && <p className="p-4">No records in this period.</p>}
       </div>
-      <button
-        className="btn btn-outline-secondary me-2"
-        disabled={filter.page === 1}
-        onClick={() => setFilter({ ...filter, page: filter.page - 1 })}
-      >
-        Previous
-      </button>
-      <button
-        className="btn btn-outline-secondary"
-        disabled={!data || filter.page * (payments ? 20 : 25) >= data.total}
-        onClick={() => setFilter({ ...filter, page: filter.page + 1 })}
-      >
-        Next
-      </button>
+      {data?.total > 0 && <Pagination page={filter.page} total={data.total} perPage={payments ? 20 : 25} onPage={(page) => setFilter({ ...filter, page })} />}
     </>
   );
 }

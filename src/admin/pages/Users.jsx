@@ -2,7 +2,9 @@ import { ADMIN_ENDPOINTS, endpoint } from '../shared/apiEndpoints.js';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
+import { statusLabel } from '../utils/dashboardFormat.js';
 import { useData, Loading, Message, Pagination } from '../components/Common.jsx';
+import { usePaged } from '../utils/usePaged.js';
 
 const ROLE_NAME = { buyer: 'Art lover', artist: 'Artist', organiser: 'Organiser', vendor: 'Vendor / Artist' };
 
@@ -37,7 +39,7 @@ function KycDetailModal({ kyc, notes, setNotes, busy, onReview, onClose }) {
       <div className="card shadow-lg border-0 w-100" style={{ maxWidth: 820, maxHeight: '90vh', overflowY: 'auto' }}>
         <div className="card-header bg-white d-flex justify-content-between align-items-center py-3 px-4">
           <div className="d-flex align-items-center gap-2 flex-wrap">
-            <span className={`badge ${statusBadgeClass(kyc.status)}`}>{kyc.status || 'NOT_SUBMITTED'}</span>
+            <span className={`badge ${statusBadgeClass(kyc.status)}`}>{statusLabel(kyc.status || 'NOT_SUBMITTED')}</span>
             <h2 className="h5 mb-0 fw-bold">
               KYC Verification &amp; Documents — {kyc.fullName || kyc.username || 'Account'}
             </h2>
@@ -57,7 +59,7 @@ function KycDetailModal({ kyc, notes, setNotes, busy, onReview, onClose }) {
                   <dt className="col-sm-4 text-secondary">Full Name</dt>
                   <dd className="col-sm-8 fw-semibold mb-1">{kyc.fullName || '—'}</dd>
                   <dt className="col-sm-4 text-secondary">Username / Email</dt>
-                  <dd className="col-sm-8 mb-1">@{kyc.username || '—'} · {kyc.email || '—'}</dd>
+                  <dd className="col-sm-8 mb-1">@{kyc.username || '—'}, {kyc.email || '—'}</dd>
                   <dt className="col-sm-4 text-secondary">Role Requested</dt>
                   <dd className="col-sm-8 mb-1">{ROLE_NAME[kyc.roleRequested] || kyc.roleRequested || 'Vendor'}</dd>
                   <dt className="col-sm-4 text-secondary">Company / Shop Name</dt>
@@ -264,6 +266,8 @@ export default function Users() {
       .filter(Boolean)
       .some((val) => String(val).toLowerCase().includes(query));
   });
+  const pagedKycs = usePaged(filteredKycs, 10, `${kycFilter} ${query}`);
+  const pagedSwitches = usePaged(allSwitches);
 
   if (!data) return <Loading loading={loading} error={error} />;
 
@@ -323,7 +327,7 @@ export default function Users() {
                   className={`btn ${kycFilter === item ? 'btn-primary' : 'btn-outline-secondary'}`}
                   onClick={() => setKycFilter(item)}
                 >
-                  {item === 'ALL' ? 'All' : item.replace('_', ' ')}
+                  {item === 'ALL' ? 'All' : statusLabel(item)}
                 </button>
               ))}
             </div>
@@ -354,11 +358,11 @@ export default function Users() {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredKycs.map((kycRow) => (
+                    {pagedKycs.rows.map((kycRow) => (
                       <tr key={kycRow.adminId}>
                         <td>
                           <div className="fw-semibold">{kycRow.fullName || kycRow.username}</div>
-                          <div className="small text-secondary">@{kycRow.username} · {kycRow.email}</div>
+                          <div className="small text-secondary">@{kycRow.username}, {kycRow.email}</div>
                           <span className="badge text-bg-light mt-1">
                             {ROLE_NAME[kycRow.roleRequested] || kycRow.roleRequested || 'Vendor'}
                           </span>
@@ -393,7 +397,7 @@ export default function Users() {
                         </td>
                         <td>
                           <span className={`badge ${statusBadgeClass(kycRow.status)}`}>
-                            {kycRow.status || 'NOT_SUBMITTED'}
+                            {statusLabel(kycRow.status || 'NOT_SUBMITTED')}
                           </span>
                           {kycRow.adminNote && (
                             <div className="small text-secondary mt-1">Note: {kycRow.adminNote}</div>
@@ -453,6 +457,7 @@ export default function Users() {
                   </tbody>
                 </table>
               </div>
+              <Pagination {...pagedKycs.pager} />
             </div>
           )}
         </div>
@@ -576,7 +581,7 @@ export default function Users() {
                     </tr>
                   </thead>
                   <tbody>
-                    {allSwitches.map((reqRow) => (
+                    {pagedSwitches.rows.map((reqRow) => (
                       <tr key={reqRow.userId}>
                         <td>
                           <div className="fw-semibold">{reqRow.userName}</div>
@@ -584,7 +589,7 @@ export default function Users() {
                         </td>
                         <td>
                           <span className="badge text-bg-light">
-                            {ROLE_NAME[reqRow.currentRole] || reqRow.currentRole} →{' '}
+                            {ROLE_NAME[reqRow.currentRole] || reqRow.currentRole} to{' '}
                             {ROLE_NAME[reqRow.requestedRole] || reqRow.requestedRole}
                           </span>
                         </td>
@@ -593,7 +598,7 @@ export default function Users() {
                           {reqRow.phone && <div className="text-secondary mt-1">Phone: {reqRow.phone}</div>}
                         </td>
                         <td>
-                          <span className={`badge ${statusBadgeClass(reqRow.status)}`}>{reqRow.status}</span>
+                          <span className={`badge ${statusBadgeClass(reqRow.status)}`}>{statusLabel(reqRow.status)}</span>
                         </td>
                         <td>
                           {reqRow.status === 'PENDING' ? (
@@ -642,6 +647,7 @@ export default function Users() {
                   </tbody>
                 </table>
               </div>
+              <Pagination {...pagedSwitches.pager} />
             </div>
           )}
         </div>

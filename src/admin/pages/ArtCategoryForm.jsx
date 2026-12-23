@@ -66,7 +66,7 @@ export default function ArtCategoryForm() {
               </div>
             </div>
             <button className="btn btn-primary mt-4" disabled={busy || Boolean(data.artistSelection?.message)}>
-              {busy ? 'Saving...' : id ? 'Update' : 'Save'}
+              {busy ? 'Saving…' : id ? 'Update' : 'Save'}
             </button>
           </form>
         </div>

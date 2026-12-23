@@ -49,9 +49,9 @@ export function ContentList() {
   return (
     <>
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <h1 className="admin-title mb-0 text-capitalize">Homepage {section}</h1>
+        <h1 className="admin-title mb-0">Homepage {section}</h1>
         <Link className="btn btn-primary" to={`/content/${section}/edit/new`}>
-          + Add new
+          Add new
         </Link>
       </div>
       <Message message={message} error={actionError} />
@@ -79,17 +79,17 @@ export function ContentList() {
                   </td>
                   <td>{row.title}</td>
                   <td>{row.sortOrder}</td>
-                  <td>{row.active ? "Active" : "Inactive"}</td>
+                  <td><span className={`admin-status-pill admin-status-pill--${row.active ? "success" : "muted"}`}>{row.active ? "Active" : "Hidden"}</span></td>
                   <td className="admin-table-actions">
                     <Link
-                      className="btn btn-sm btn-primary me-2"
+                      className="btn btn-sm btn-outline-primary me-2"
                       to={`/content/${section}/edit/${row.id}`}
                     >
                       Edit
                     </Link>
                     <button
                       disabled={busy}
-                      className="btn btn-sm btn-danger me-2"
+                      className="btn btn-sm btn-outline-secondary me-2"
                       onClick={() => action(row.id, "toggle")}
                     >
                       {row.active ? "Deactivate" : "Activate"}

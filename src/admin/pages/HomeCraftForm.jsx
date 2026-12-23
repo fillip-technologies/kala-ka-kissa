@@ -69,7 +69,7 @@ export default function HomeCraftForm() {
               </label>
             </div>
             <div className="col-12">
-              <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>
+              <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
             </div>
           </form>
         </div>

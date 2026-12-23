@@ -10,6 +10,17 @@ import {
   Pagination,
 } from "../components/Common.jsx";
 
+import { inr } from "../utils/dashboardFormat.js";
+
+const CREATE_LABELS = {
+  art_products: "Add painting",
+  craft_products: "Add craft",
+  artist_profiles: "Add artist",
+  artist_stories: "Add story",
+  art_category: "Add category",
+  craft_categories: "Add category",
+};
+
 // Shared table for categories, products, artists and stories.
 export default function CatalogList({ module }) {
   const { account } = useOutletContext() || {};
@@ -54,7 +65,7 @@ export default function CatalogList({ module }) {
         </div>
         {data.canCreate !== false && (
           <Link to={`/${module}/create`} className="btn btn-primary">
-            + Create new
+            {CREATE_LABELS[module] || "Add new"}
           </Link>
         )}
       </div>
@@ -69,52 +80,49 @@ export default function CatalogList({ module }) {
           <table className="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th style={{ width: 80 }}>ID</th>
-                <th>Name</th>
-                <th style={{ width: 96 }}>Image</th>
+                <th>{product ? "Product" : "Name"}</th>
                 {product && (
                   <>
-                    <th>Dimensions</th>
+                    <th className="text-end">Price</th>
+                    <th className="text-end">Stock</th>
                     <th>Contact</th>
-                    <th>SKU</th>
-                    <th>Price</th>
-                    <th>Stock</th>
                   </>
                 )}
-                <th style={{ width: 120 }}>Status</th>
-                <th className="text-end" style={{ width: 190 }}>Actions</th>
+                <th>Status</th>
+                <th><span className="visually-hidden">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               {data.rows.map((row) => (
                 <tr key={row.id}>
-                  <td className="admin-table-id">#{row.id}</td>
-                  <td className="fw-semibold">{row[data.config.nameField]}</td>
                   <td>
-                    <ImagePreview
-                      src={row.image_one || row.portrait}
-                      label={row[data.config.nameField]}
-                    />
+                    <div className="work">
+                      {!module.includes("categor") && (
+                        <ImagePreview src={row.image_one || row.portrait} label={row[data.config.nameField]} />
+                      )}
+                      <div>
+                        <Link className="row-title" to={`/${module}/${row.id}/edit`}>{row[data.config.nameField]}</Link>
+                        <small>{product ? [row.size || row.Size, row.sku].filter(Boolean).join(", ") : `No. ${row.id}`}</small>
+                      </div>
+                    </div>
                   </td>
                   {product && (
                     <>
-                      <td className="small text-secondary">{row.size || row.Size || "—"}</td>
-                      <td className="small">{row.contactPhone || row.additional_information?.contactPhone || "—"}</td>
-                      <td className="text-secondary small">{row.sku}</td>
-                      <td className="fw-medium">₹{row.price}</td>
-                      <td>{row.stock}</td>
+                      <td className="text-end text-nowrap">{inr(row.price)}</td>
+                      <td className="text-end">{Number(row.stock) === 0 ? <span className="text-danger">Sold out</span> : row.stock}</td>
+                      <td className="text-nowrap">{row.contactPhone || row.additional_information?.contactPhone || "—"}</td>
                     </>
                   )}
                   <td>
                     {row.pendingApproval ? (
-                      <span className="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2 py-1">
-                        Pending Approval
+                      <span className="admin-status-pill admin-status-pill--warning">
+                        Waiting for approval
                       </span>
                     ) : (
                       <span
                         className={`admin-status-pill ${row.status ? "admin-status-pill--success" : "admin-status-pill--muted"}`}
                       >
-                        {row.status ? "Active" : !isSuperadmin && module === "artist_stories" ? "Pending Approval" : "Inactive"}
+                        {row.status ? "Active" : !isSuperadmin && module === "artist_stories" ? "Waiting for approval" : "Inactive"}
                       </span>
                     )}
                   </td>
@@ -154,8 +162,8 @@ export default function CatalogList({ module }) {
               ))}
               {!data.rows.length && (
                 <tr>
-                  <td colSpan={product ? 10 : 5} className="text-center text-secondary py-5">
-                    No records found.
+                  <td colSpan={product ? 6 : 3} className="text-center text-secondary py-5">
+                    Nothing here yet.
                   </td>
                 </tr>
               )}

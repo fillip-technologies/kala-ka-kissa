@@ -88,15 +88,8 @@ export default function ArtProductForm() {
       <div className="card">
         <div className="card-body">
           <form onSubmit={submit}>
-            <button
-              type="button"
-              className="btn btn-outline-primary mb-3"
-              onClick={previewPrice}
-            >
-              Preview selling price, GST & commission
-            </button>
-            <PricingResult result={preview} />
             <div className="row g-3">
+              <h2 className="form-part">The painting</h2>
               {/* Product name: name matches the backend/database field. */}
               <div className="col-md-6">
                 <label htmlFor="product_name" className="form-label">
@@ -213,21 +206,6 @@ export default function ArtProductForm() {
                 />
               </div>
 
-              <div className="col-md-6">
-                <label htmlFor="contactPhone" className="form-label">
-                  Uploader Contact Number {!isSuperadmin ? '*' : ''}
-                </label>
-                <input
-                  id="contactPhone"
-                  name="contactPhone"
-                  type="tel"
-                  className="form-control"
-                  defaultValue={row?.additional_information?.contactPhone ?? account?.kyc?.phone ?? ''}
-                  placeholder="10–15 digit phone number"
-                  required={!isSuperadmin}
-                />
-              </div>
-
               {/* Year: name matches the backend/database field. */}
               <div className="col-md-6">
                 <label htmlFor="year" className="form-label">
@@ -273,6 +251,26 @@ export default function ArtProductForm() {
                 />
               </div>
 
+              {/* Condition: saved inside additional_information.condition. Pre-owned paintings
+                  are listed on the public "Pre-loved Paintings" page (/paintings/pre-loved). */}
+              <div className="col-md-6">
+                <label htmlFor="condition" className="form-label">
+                  Condition
+                </label>
+                <select
+                  id="condition"
+                  name="condition"
+                  className="form-select"
+                  defaultValue={['USED_GOOD', 'USED_FAIR', 'RESTORED'].includes(row?.additional_information?.condition) ? row.additional_information.condition : ''}
+                  onChange={(event) => setSelectedCondition(event.target.value)}
+                >
+                  <option value="">Original (new from the artist)</option>
+                  <option value="USED_GOOD">Pre-loved: good condition</option>
+                  <option value="USED_FAIR">Pre-loved: fair condition</option>
+                  <option value="RESTORED">Pre-loved: restored</option>
+                </select>
+              </div>
+
               {/* Description: name matches the backend/database field. */}
               <div className="col-12">
                 <label htmlFor="about" className="form-label">
@@ -284,6 +282,34 @@ export default function ArtProductForm() {
                   rows={4}
                   className="form-control"
                   defaultValue={row?.about ?? ''}
+                  required
+                />
+              </div>
+
+              {/* Additional specifications: stored as JSON for backend compatibility without exposing raw JSON to admin users. */}
+              <div className="col-12">
+                <KeyValueListField
+                  name="additional_information"
+                  label="Additional details (optional)"
+                  defaultValue={row?.additional_information}
+                />
+              </div>
+
+              <h2 className="form-part">Price and stock</h2>
+              {/* Price (INR): name matches the backend/database field. */}
+              <div className="col-md-6">
+                <label htmlFor="price" className="form-label">
+                  Price (INR) *
+                </label>
+                <input
+                  id="price"
+                  name="price"
+                  type="number"
+                  className="form-control"
+                  defaultValue={row?.price ?? ''}
+                  onChange={(event) => setEnteredPrice(event.target.value)}
+                  min={0}
+                  step="0.01"
                   required
                 />
               </div>
@@ -319,21 +345,107 @@ export default function ArtProductForm() {
                 />
               </div>
 
-              {/* Price (INR): name matches the backend/database field. */}
+              <div className="col-12">
+                <SellingPricePreview
+                  price={enteredPrice ?? row?.price ?? ''}
+                  category={commissionCategory}
+                  admin
+                />
+              </div>
+              <div className="col-12">
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary mb-3"
+                  onClick={previewPrice}
+                >
+                  Show full GST and commission
+                </button>
+                <PricingResult result={preview} />
+              </div>
+
+              <h2 className="form-part">Photos</h2>
+              {/* Main image: name matches the backend/database field. */}
+              <div className="col-md-4">
+                <label htmlFor="image_one" className="form-label">
+                  Main image *
+                </label>
+                {row?.image_one && (
+                  <img
+                    src={row.image_one}
+                    alt="Current Main image"
+                    className="admin-form-image"
+                  />
+                )}
+                <input
+                  id="image_one"
+                  name="image_one"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="form-control"
+                  required={!row?.image_one}
+                />
+                <small className="text-secondary">JPG, PNG or WebP, up to 5 MB</small>
+              </div>
+
+              {/* Second image: name matches the backend/database field. */}
+              <div className="col-md-4">
+                <label htmlFor="image_two" className="form-label">
+                  Second image *
+                </label>
+                {row?.image_two && (
+                  <img
+                    src={row.image_two}
+                    alt="Current Second image"
+                    className="admin-form-image"
+                  />
+                )}
+                <input
+                  id="image_two"
+                  name="image_two"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="form-control"
+                  required={!row?.image_two}
+                />
+                <small className="text-secondary">JPG, PNG or WebP, up to 5 MB</small>
+              </div>
+
+              {/* Third image: name matches the backend/database field. */}
+              <div className="col-md-4">
+                <label htmlFor="image_three" className="form-label">
+                  Third image *
+                </label>
+                {row?.image_three && (
+                  <img
+                    src={row.image_three}
+                    alt="Current Third image"
+                    className="admin-form-image"
+                  />
+                )}
+                <input
+                  id="image_three"
+                  name="image_three"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="form-control"
+                  required={!row?.image_three}
+                />
+                <small className="text-secondary">JPG, PNG or WebP, up to 5 MB</small>
+              </div>
+
+              <h2 className="form-part">Publishing</h2>
               <div className="col-md-6">
-                <label htmlFor="price" className="form-label">
-                  Price (INR) *
+                <label htmlFor="contactPhone" className="form-label">
+                  Contact number {!isSuperadmin ? '*' : ''}
                 </label>
                 <input
-                  id="price"
-                  name="price"
-                  type="number"
+                  id="contactPhone"
+                  name="contactPhone"
+                  type="tel"
                   className="form-control"
-                  defaultValue={row?.price ?? ''}
-                  onChange={(event) => setEnteredPrice(event.target.value)}
-                  min={0}
-                  step="0.01"
-                  required
+                  defaultValue={row?.additional_information?.contactPhone ?? account?.kyc?.phone ?? ''}
+                  placeholder="10–15 digit phone number"
+                  required={!isSuperadmin}
                 />
               </div>
 
@@ -353,117 +465,11 @@ export default function ArtProductForm() {
                 </select>
               </div>
 
-              {/* Condition: saved inside additional_information.condition. Pre-owned paintings
-                  are listed on the public "Pre-loved Paintings" page (/paintings/pre-loved). */}
-              <div className="col-md-6">
-                <label htmlFor="condition" className="form-label">
-                  Condition
-                </label>
-                <select
-                  id="condition"
-                  name="condition"
-                  className="form-select"
-                  defaultValue={['USED_GOOD', 'USED_FAIR', 'RESTORED'].includes(row?.additional_information?.condition) ? row.additional_information.condition : ''}
-                  onChange={(event) => setSelectedCondition(event.target.value)}
-                >
-                  <option value="">Original (new from the artist)</option>
-                  <option value="USED_GOOD">Pre-loved: good condition</option>
-                  <option value="USED_FAIR">Pre-loved: fair condition</option>
-                  <option value="RESTORED">Pre-loved: restored</option>
-                </select>
-              </div>
-
-              <div className="col-12">
-                <SellingPricePreview
-                  price={enteredPrice ?? row?.price ?? ''}
-                  category={commissionCategory}
-                  admin
-                />
-              </div>
-
-              {/* Additional specifications: stored as JSON for backend compatibility without exposing raw JSON to admin users. */}
-              <div className="col-12">
-                <KeyValueListField
-                  name="additional_information"
-                  label="Additional details (optional)"
-                  defaultValue={row?.additional_information}
-                />
-              </div>
-
-              {/* Main image: name matches the backend/database field. */}
-              <div className="col-md-6">
-                <label htmlFor="image_one" className="form-label">
-                  Main image *
-                </label>
-                {row?.image_one && (
-                  <img
-                    src={row.image_one}
-                    alt="Current Main image"
-                    className="admin-form-image"
-                  />
-                )}
-                <input
-                  id="image_one"
-                  name="image_one"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  className="form-control"
-                  required={!row?.image_one}
-                />
-                <small className="text-secondary">JPG, PNG or WebP · max 5 MB</small>
-              </div>
-
-              {/* Second image: name matches the backend/database field. */}
-              <div className="col-md-6">
-                <label htmlFor="image_two" className="form-label">
-                  Second image *
-                </label>
-                {row?.image_two && (
-                  <img
-                    src={row.image_two}
-                    alt="Current Second image"
-                    className="admin-form-image"
-                  />
-                )}
-                <input
-                  id="image_two"
-                  name="image_two"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  className="form-control"
-                  required={!row?.image_two}
-                />
-                <small className="text-secondary">JPG, PNG or WebP · max 5 MB</small>
-              </div>
-
-              {/* Third image: name matches the backend/database field. */}
-              <div className="col-md-6">
-                <label htmlFor="image_three" className="form-label">
-                  Third image *
-                </label>
-                {row?.image_three && (
-                  <img
-                    src={row.image_three}
-                    alt="Current Third image"
-                    className="admin-form-image"
-                  />
-                )}
-                <input
-                  id="image_three"
-                  name="image_three"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  className="form-control"
-                  required={!row?.image_three}
-                />
-                <small className="text-secondary">JPG, PNG or WebP · max 5 MB</small>
-              </div>
-
               <div className="col-md-6">
                 {isSuperadmin ? (
                   <>
                     <label htmlFor="status" className="form-label">
-                      Approval Status
+                      Status
                     </label>
                     <select
                       id="status"
@@ -471,8 +477,8 @@ export default function ArtProductForm() {
                       className="form-select"
                       defaultValue={(row ? row.status : true) ? '1' : '0'}
                     >
-                      <option value="1">Approved &amp; Active (Published)</option>
-                      <option value="0">Pending / Inactive</option>
+                      <option value="1">Published</option>
+                      <option value="0">Hidden</option>
                     </select>
                   </>
                 ) : (
@@ -489,7 +495,7 @@ export default function ArtProductForm() {
               className="btn btn-primary mt-4"
               disabled={busy || Boolean(data.artistSelection?.message)}
             >
-              {busy ? 'Saving...' : id ? 'Update' : 'Save'}
+              {busy ? 'Saving…' : id ? 'Save changes' : 'Add product'}
             </button>
           </form>
         </div>

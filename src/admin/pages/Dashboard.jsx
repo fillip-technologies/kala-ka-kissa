@@ -35,82 +35,94 @@ export default function Dashboard({ account }) {
   const error = snapshot?.query === query ? snapshot.error : '';
   function change(name, value) { setFilter(previous => ({ ...previous, [name]: value })); setPages([null]); }
   const pending = data?.pending || {};
+  const notSentKyc = Math.max(0, (pending.vendor || 0) - (pending.kyc || 0));
+  // [count, label, link (none: show it in the activity list), action]
   const attention = [
-    ['Orders to process', pending.fulfillment, '/commerce/orders?queue=fulfillment', 'order'],
-    ['Requests awaiting review', pending.requests, superadmin ? '/requests?status=PENDING' : null, 'request'],
+    [pending.fulfillment, 'Orders to send', '/commerce/orders?queue=fulfillment', 'Open orders'],
+    [pending.requests, 'Customer requests', superadmin ? '/requests?status=PENDING' : null, 'Review'],
     ...(superadmin ? [
-      ['KYC awaiting review', pending.kyc, '/users?tab=kyc&kycStatus=PENDING', 'kyc'],
-      ['Vendor onboarding', pending.vendor, '/users?tab=kyc', 'vendor'],
-      ['Profile switches', pending.profile, '/users?tab=switches', 'profile'],
-      ['Content approvals', pending.content, '/creator-submissions?status=PENDING', 'content'],
+      [pending.kyc, 'KYC to verify', '/users?tab=kyc&kycStatus=PENDING', 'Verify'],
+      [pending.profile, 'Profile switches', '/users?tab=switches', 'Review'],
+      [pending.content, 'Artist content', '/creator-submissions?status=PENDING', 'Review'],
     ] : []),
-    ['Awaiting payment', pending.unpaidOrders, '/commerce/orders?queue=unpaid', 'order'],
   ];
-  const metrics = [
-    ['order', 'New orders / bookings'], ['request', superadmin ? 'Customer requests' : 'Your requests / artist enquiries'],
-    ...(superadmin ? [['vendor', 'Vendor registrations'], ['kyc', 'KYC submissions'], ['profile', 'Profile switches'], ['content', 'Content submissions'], ['enquiry', 'New enquiries']]
-      : [['content', 'Your content submissions']]),
+  const onOthers = [
+    [pending.unpaidOrders, 'Orders not paid', '/commerce/orders?queue=unpaid'],
+    ...(superadmin ? [[notSentKyc, 'KYC not sent', '/users?tab=kyc&kycStatus=NOT_SUBMITTED']] : []),
   ];
+  const shop = [
+    [data?.activeProducts, 'Products on sale', '/commerce/inventory'],
+    [data?.paintings, 'Paintings', '/art_products'],
+    [data?.crafts, 'Crafts', '/craft_products'],
+    [data?.artists, 'Artists', '/artist_profiles'],
+  ];
+  const sideList = items => <ul>{items.map(([count, label, url]) =>
+    <li key={label}><Link to={url}><span>{label}</span><strong>{data ? count ?? 0 : ''}</strong></Link></li>)}</ul>;
+  const kinds = [
+    ['order', 'Orders'], ['request', 'Requests'],
+    ...(superadmin ? [['enquiry', 'Enquiries'], ['kyc', 'KYC'], ['vendor', 'New vendors'], ['profile', 'Profile switches'], ['content', 'Artist content']]
+      : [['content', 'Your content']]),
+  ];
+  const counts = data?.periodCounts || {};
+  const all = kinds.reduce((sum, [kind]) => sum + (counts[kind] || 0), 0);
   const rows = data?.activity?.rows || [];
-  return <div className="dashboard-overview">
-    <header className="dashboard-header">
-      <div><p className="commerce-eyebrow">ACTIVITY OVERVIEW</p>
-        <h1 className="admin-title mb-1">{superadmin ? 'Superadmin dashboard' : 'Vendor dashboard'}</h1>
-        <p className="text-secondary mb-0">{superadmin ? 'Orders, requests and approvals across Kala Ka Kissa.' : 'Your orders, requests and account updates in one place.'}</p>
-      </div>
-      <span className="dashboard-live"><span /> Auto refresh · 30 sec</span>
-    </header>
-    <section className="dashboard-attention card" aria-label="Needs attention">
-      <div className="dashboard-section-heading"><h2>Needs attention</h2><span>Pending work · all dates</span></div>
-      <div className="dashboard-attention-grid">{attention.map(([label, count, url, kind]) => {
-        const content = <><strong>{count ?? '—'}</strong><span>{label}</span><span className="dashboard-arrow">↗</span></>;
-        return url ? <Link key={label} to={url} className={count ? 'has-pending' : ''}>{content}</Link>
-          : <button key={label} className={count ? 'has-pending' : ''} onClick={() => change('type', kind)}>{content}</button>;
-      })}</div>
+  return <>
+    <div className="page-head">
+      <h1 className="admin-title">Overview</h1>
+      <p className="page-date">{new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</p>
+    </div>
+    {error && <div className="alert alert-danger" role="alert">{error}</div>}
+    {data?.ownKyc && data.ownKyc.status !== 'APPROVED' && <p className="alert alert-warning">
+      Your KYC ({data.ownKyc.reference}) is {statusLabel(data.ownKyc.status).toLowerCase()}{data.ownKyc.submittedAt && `, sent ${dateLabel(data.ownKyc.submittedAt)}`}.
+    </p>}
+    <section className="attention" aria-labelledby="attention-title">
+      <h2 id="attention-title">Needs your attention</h2>
+      <ul>{attention.map(([count, label, url, action]) => {
+        const content = <><strong>{data ? count ?? 0 : '\u00a0'}</strong><span>{label}</span><em>{!data ? '\u00a0' : count ? action : 'All done'}</em></>;
+        return <li key={label} className={data && !count ? 'is-clear' : ''}>{url ? <Link to={url}>{content}</Link>
+          : <button type="button" onClick={() => change('type', 'request')}>{content}</button>}</li>;
+      })}</ul>
     </section>
-    {data?.ownKyc && <div className="dashboard-kyc"><strong>{data.ownKyc.reference}</strong>
-      <span>Your KYC</span><span className={`admin-status-pill admin-status-pill--${statusTone(data.ownKyc.status)}`}>{statusLabel(data.ownKyc.status)}</span>
-      {data.ownKyc.submittedAt && <small>Submitted {dateLabel(data.ownKyc.submittedAt)}</small>}
-    </div>}
-    <section className="card dashboard-activity" aria-label="Datewise activity">
-      <div className="dashboard-section-heading"><div><h2>Datewise activity</h2><p>Newest first · India Standard Time (IST)</p></div>
-        {data && <span>{dateLabel(data.range.from + 'T12:00:00+05:30')} – {dateLabel(data.range.to + 'T12:00:00+05:30')}</span>}
+    <div className="overview">
+    <section className="daybook" aria-labelledby="daybook-title">
+      <div className="daybook-head">
+        <h2 id="daybook-title">Recent activity</h2>
+        <div className="daybook-period">
+          <select className="form-select" aria-label="Show" value={filter.type} onChange={event => change('type', event.target.value)}>
+            {[['', 'All activity', all], ...kinds.map(([kind, label]) => [kind, label, counts[kind] || 0])].map(([kind, label, count]) =>
+              <option key={kind} value={kind}>{label}{data ? ` (${count})` : ''}</option>)}
+          </select>
+          <select className="form-select" aria-label="Period" value={filter.period} onChange={event => change('period', event.target.value)}>{Object.entries(PERIODS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+          {filter.period === 'custom' && <><label>From<input className="form-control" type="date" value={filter.from} onChange={event => change('from', event.target.value)} /></label><label>To<input className="form-control" type="date" value={filter.to} onChange={event => change('to', event.target.value)} /></label></>}
+          <button className="btn btn-outline-secondary" type="button" onClick={() => setTick(value => value + 1)}>Refresh</button>
+        </div>
       </div>
-      <div className="dashboard-controls">
-        <label>Period<select className="form-select" value={filter.period} onChange={event => change('period', event.target.value)}>{Object.entries(PERIODS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        {filter.period === 'custom' && <><label>From<input className="form-control" type="date" value={filter.from} onChange={event => change('from', event.target.value)} /></label><label>To (inclusive)<input className="form-control" type="date" value={filter.to} onChange={event => change('to', event.target.value)} /></label></>}
-        <label>Activity type<select className="form-select" value={filter.type} onChange={event => change('type', event.target.value)}><option value="">All activity</option>{Object.entries(ACTIVITY_LABELS).filter(([kind]) => superadmin || !['enquiry'].includes(kind)).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}</select></label>
-        <button className="btn btn-outline-primary" type="button" onClick={() => setTick(value => value + 1)}>Refresh</button>
-      </div>
-      {incomplete && <p className="alert alert-info mx-3">Choose both dates with From on or before To.</p>}
-      {error && <div className="alert alert-danger mx-3" role="alert">{error}</div>}
-      <div className="dashboard-metrics">{metrics.map(([kind, label]) => <button key={kind} type="button" className={filter.type === kind ? 'is-active' : ''} onClick={() => change('type', filter.type === kind ? '' : kind)}>
-        <span>{label}</span><strong>{data?.periodCounts?.[kind] ?? '—'}</strong><small>Selected dates</small>
-      </button>)}</div>
-      {!data && !incomplete && <div className="px-4"><Loading loading={!error} /></div>}
-      {data && <><div className="table-responsive"><table className="table dashboard-table align-middle mb-0">
-        <thead><tr><th>S.No.</th><th>Time (IST)</th><th>Type / reference</th><th>Details</th><th>Status</th><th>Amount</th><th>Action</th></tr></thead>
+      {incomplete && <p className="alert alert-info">Choose both dates, with From on or before To.</p>}
+      {!data && !incomplete && <Loading loading={!error} />}
+      {data && <><div className="table-responsive"><table className="table dashboard-table">
+        <thead><tr><th>Time</th><th>What happened</th><th>Who</th><th>Status</th><th className="text-end">Amount</th></tr></thead>
         <tbody>{rows.map((item, index) => <Fragment key={item.key}>
-          {(index === 0 || indiaDay(rows[index - 1].date) !== indiaDay(item.date)) && <tr className="dashboard-date-row"><th colSpan="7">{dateLabel(item.date)}</th></tr>}
-          <tr><td className="admin-table-id">{(pages.length - 1) * 15 + index + 1}</td>
+          {(index === 0 || indiaDay(rows[index - 1].date) !== indiaDay(item.date)) && <tr className="dashboard-date-row"><th colSpan="5">{dateLabel(item.date)}</th></tr>}
+          <tr>
             <td className="text-nowrap"><time dateTime={item.date}>{timeLabel(item.date)}</time></td>
-            <td><span className={`dashboard-type dashboard-type--${item.kind}`}>{ACTIVITY_LABELS[item.kind]}</span><strong className="dashboard-reference">{item.reference}</strong></td>
-            <td><strong className="dashboard-title">{item.title}</strong><span className="dashboard-person">{item.name}</span>{item.note && <small className="dashboard-note">{item.note}</small>}</td>
-            <td><span className={`admin-status-pill admin-status-pill--${statusTone(item.status)}`}>{statusLabel(item.status)}</span>{item.paymentStatus && <small className="dashboard-payment">Payment: {statusLabel(item.paymentStatus)}</small>}</td>
-            <td className="text-nowrap fw-semibold">{item.amount !== undefined ? inr(item.amount) : '—'}</td>
-            <td>{item.url ? <Link className="btn btn-sm btn-outline-primary text-nowrap" to={item.url}>{item.kind === 'order' ? 'View order' : ['request', 'kyc', 'profile', 'content'].includes(item.kind) ? 'View / review' : 'View details'}</Link> : <span className="text-secondary small">Status update</span>}</td>
+            <td>{item.url ? <Link className="row-title" to={item.url}>{item.title}</Link> : <span className="row-title">{item.title}</span>}
+              <small>{ACTIVITY_LABELS[item.kind]} {item.reference}</small>{item.note && <small>{item.note}</small>}</td>
+            <td>{item.name}</td>
+            <td><span className={`admin-status-pill admin-status-pill--${statusTone(item.status)}`}>{statusLabel(item.status)}</span>{item.paymentStatus && <small>Payment {statusLabel(item.paymentStatus).toLowerCase()}</small>}</td>
+            <td className="text-nowrap text-end">{item.amount !== undefined && inr(item.amount)}</td>
           </tr></Fragment>)}
-          {!rows.length && <tr><td colSpan="7" className="dashboard-empty">No activity for these dates and filters.</td></tr>}
+          {!rows.length && <tr><td colSpan="5" className="table-empty">Nothing recorded for these dates. Try a longer period.</td></tr>}
         </tbody>
       </table></div>
-      <div className="card-footer dashboard-pagination"><span>{data.activity.total} activities · Page {pages.length}{!superadmin && ' · Your records only'}</span><div className="btn-group">
-        <button className="btn btn-outline-secondary btn-sm" disabled={pages.length === 1} onClick={() => setPages(previous => previous.slice(0, -1))}>Previous</button>
-        <button className="btn btn-outline-secondary btn-sm" disabled={!data.activity.nextCursor} onClick={() => setPages(previous => [...previous, data.activity.nextCursor])}>Next</button>
+      <div className="pager"><span>{data.activity.total} entries, page {pages.length}</span><div>
+        <button type="button" className="btn btn-outline-secondary btn-sm" disabled={pages.length === 1} onClick={() => setPages(previous => previous.slice(0, -1))}>Previous</button>
+        <button type="button" className="btn btn-outline-secondary btn-sm" disabled={!data.activity.nextCursor} onClick={() => setPages(previous => [...previous, data.activity.nextCursor])}>Next</button>
       </div></div></>}
     </section>
-    <section className="dashboard-catalog" aria-label="Catalog overview"><span>Catalog overview</span>
-      <Link to="/art_products">Paintings <strong>{data?.paintings ?? '—'}</strong></Link><Link to="/craft_products">Crafts <strong>{data?.crafts ?? '—'}</strong></Link>
-      <Link to="/artist_profiles">Artists <strong>{data?.artists ?? '—'}</strong></Link><Link to="/commerce/inventory">Active products <strong>{data?.activeProducts ?? '—'}</strong></Link>
-    </section>
-  </div>;
+      <div className="overview-side">
+        <section aria-labelledby="overview-shop"><h2 id="overview-shop">In the shop</h2>{sideList(shop)}</section>
+        <section aria-labelledby="overview-others"><h2 id="overview-others">Waiting on others</h2>{sideList(onOthers)}</section>
+      </div>
+    </div>
+  </>;
 }

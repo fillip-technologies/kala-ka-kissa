@@ -38,7 +38,6 @@ export default function CommerceFilter({ filter, setFilter, refresh }) {
           </label>
         </>
       )}
-      <span className="text-secondary small">India time · newest first</span>
       <button className="btn btn-outline-secondary" onClick={refresh}>
         Refresh
       </button>

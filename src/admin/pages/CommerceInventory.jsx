@@ -1,6 +1,8 @@
 import { ADMIN_ENDPOINTS, endpoint } from '../shared/apiEndpoints.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import { Pagination } from '../components/Common.jsx';
+import { inr } from '../utils/dashboardFormat.js';
 export default function CommerceInventory() {
   const [data, setData] = useState(null),
     [page, setPage] = useState(1),
@@ -21,7 +23,7 @@ export default function CommerceInventory() {
       });
       setData(await api(ADMIN_ENDPOINTS.COMMERCE_INVENTORY + "?page=" + (page)));
       setError('');
-      setMessage('Stock adjusted; audit history saved.');
+      setMessage('Stock saved.');
       form.reset();
     } catch (error) {
       setError(error.message);
@@ -29,11 +31,9 @@ export default function CommerceInventory() {
   }
   return (
     <>
-      <p className="commerce-eyebrow">STOCK CONTROL</p>
-      <h1 className="admin-title">Inventory</h1>
+      <h1 className="admin-title">Stock</h1>
       <p className="text-secondary">
-        Physical stock includes reserved units. Available = physical − reserved. Checkout
-        reserves stock; verified payment records the sale.
+        Reserved units are held for customers who are still paying. Available is what is left to sell.
       </p>
       {error && <p className="alert alert-danger">{error}</p>}
       {message && <p className="alert alert-success">{message}</p>}
@@ -43,11 +43,11 @@ export default function CommerceInventory() {
             <thead>
               <tr>
                 <th>Product</th>
-                <th>Entered / selling</th>
+                <th>Price</th>
                 <th>Physical</th>
                 <th>Reserved</th>
                 <th>Available</th>
-                <th>Adjustment</th>
+                <th>Correct the count</th>
               </tr>
             </thead>
             <tbody>
@@ -57,17 +57,17 @@ export default function CommerceInventory() {
                     <strong>{row.title}</strong>
                     <br />
                     <small>
-                      {row.type} · {row.sku} · Vendor #{row.vendorId}
+                      {row.type}, {row.sku}, vendor {row.vendorId}
                     </small>
                   </td>
                   <td>
-                    ₹{row.price}
-                    <br />₹{(row.pricing.selling / 100).toFixed(2)}
+                    {inr(row.pricing.selling / 100)}
+                    <br /><small>entered {inr(row.price)}</small>
                   </td>
                   <td>{row.stock}</td>
                   <td>{row.reserved}</td>
                   <td>
-                    <span className="commerce-pill">{row.available}</span>
+                    <strong className={row.available > 0 ? '' : 'text-danger'}>{row.available}</strong>
                   </td>
                   <td>
                     <form
@@ -92,10 +92,10 @@ export default function CommerceInventory() {
                         aria-label="Adjustment reason"
                         minLength="3"
                         maxLength="500"
-                        placeholder="Reason"
+                        placeholder="Reason for the change"
                         required
                       />
-                      <button className="btn btn-primary">Save</button>
+                      <button className="btn btn-outline-primary">Save</button>
                     </form>
                   </td>
                 </tr>
@@ -104,20 +104,7 @@ export default function CommerceInventory() {
           </table>
         </div>
       </div>
-      <button
-        className="btn btn-outline-secondary me-2"
-        disabled={page === 1}
-        onClick={() => setPage(page - 1)}
-      >
-        Previous
-      </button>
-      <button
-        className="btn btn-outline-secondary"
-        disabled={!data || page * 20 >= data.total}
-        onClick={() => setPage(page + 1)}
-      >
-        Next
-      </button>
+      {data?.total > 0 && <Pagination page={page} total={data.total} perPage={20} onPage={setPage} />}
     </>
   );
 }

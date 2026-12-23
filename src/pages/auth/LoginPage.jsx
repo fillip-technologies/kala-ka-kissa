@@ -78,7 +78,7 @@ export default function LoginPage() {
       images={IMAGES}
     >
       {mode === 'login' && (
-        <form onSubmit={submitLogin} noValidate className="space-y-8">
+        <form onSubmit={submitLogin} noValidate className="space-y-7">
           <AuthField
             className="au-in"
             id="login-email"
@@ -137,6 +137,13 @@ export default function LoginPage() {
                 {t('text04', "Create an account")}
               </Link>
             </p>
+            <div className="mt-8 pt-7 border-t border-[#E6DED2]">
+              <p className="text-center text-[14px] text-[#6B615B]">{t('text12', "Want to sell your work or host events?")}</p>
+              {/* A plain link: registration is part of the separate /admin app. */}
+              <a href="/admin/register" className="mt-3 w-full inline-flex items-center justify-center min-h-13 px-5 py-3 rounded-full border-[1.5px] border-[#904528] text-[#904528] text-[14px] font-semibold text-center hover:bg-[#904528] hover:text-white transition-colors">
+                {t('text13', "Register as a vendor or artist")}
+              </a>
+            </div>
           </div>
         </form>
       )}

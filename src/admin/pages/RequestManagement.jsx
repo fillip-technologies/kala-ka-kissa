@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
+import { Pagination } from '../components/Common.jsx';
 import { ADMIN_ENDPOINTS as A, endpoint } from '../shared/apiEndpoints.js';
-import { dateLabel, timeLabel } from '../utils/dashboardFormat.js';
+import RequestReviewPanel from '../components/RequestReviewPanel.jsx';
+import { dateLabel, statusLabel, statusTone, timeLabel } from '../utils/dashboardFormat.js';
 
 const emptyType = { code: '', name: '', kind: 'SELL', description: '', active: true };
 export default function RequestManagement({ section = 'requests', create = false }) {
@@ -10,9 +12,6 @@ export default function RequestManagement({ section = 'requests', create = false
   const selectedType = searchParams.get('typeId') || '';
   const tab = section;
   const navigate = useNavigate();
-  function setTab(value) {
-    navigate(value === 'types' ? '/request-types' : '/requests');
-  }
   const [types, setTypes] = useState([]),
     [kinds, setKinds] = useState([]);
   const [options, setOptions] = useState({ categories: { painting: [], craft: [] } });
@@ -108,6 +107,12 @@ export default function RequestManagement({ section = 'requests', create = false
       setError(error.message);
     }
   }
+  function close() {
+    setSelected(null);
+    setMessage('');
+    // Forget a deep-linked request, so reopening the list shows the list.
+    if (requestId) navigate('/requests', { replace: true });
+  }
   async function review(status) {
     setBusy(true);
     setError('');
@@ -150,36 +155,18 @@ export default function RequestManagement({ section = 'requests', create = false
   const categories = options.categories[filter.categoryKind] || [];
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h1 className="admin-title mb-0">
-          {tab === 'types'
-            ? (create ? 'Create request type' : 'Manage request types')
-            : 'Customer requests & approvals'}
-        </h1>
-        {create ? (
-          <Link className="btn btn-outline-secondary" to="/request-types">Back to request types</Link>
-        ) : (
-          <Link className="btn btn-primary" to="/request-types/create">+ Create request type</Link>
-        )}
-      </div>
-      <p className="text-secondary">
-        Each submission needs its own review. Approving a request does not grant permanent
-        seller/vendor access.
-      </p>
-      <div className="nav nav-tabs mb-3">
-        <button
-          className={'nav-link ' + (tab === 'requests' ? 'active' : '')}
-          onClick={() => setTab('requests')}
-        >
-          Requests
-        </button>
-        <button
-          className={'nav-link ' + (tab === 'types' ? 'active' : '')}
-          onClick={() => setTab('types')}
-        >
-          Request types
-        </button>
-      </div>
+      {!selected && (
+        <div className="page-head">
+          <h1 className="admin-title">
+            {tab !== 'types' ? 'Customer requests' : create ? 'Create request type' : 'Request types'}
+          </h1>
+          {create ? (
+            <Link className="btn btn-outline-secondary" to="/request-types">Back to request types</Link>
+          ) : tab === 'types' && (
+            <Link className="btn btn-primary" to="/request-types/create">Create request type</Link>
+          )}
+        </div>
+      )}
       {incompleteDates && (
         <p className="alert alert-info">
           Select both From and To dates to apply a custom range.
@@ -187,9 +174,11 @@ export default function RequestManagement({ section = 'requests', create = false
       )}
       {error && <p className="alert alert-danger">{error}</p>}
       {message && <p className="alert alert-success">{message}</p>}
-      {tab === 'requests' ? (
+      {tab === 'requests' && selected ? (
+        <RequestReviewPanel request={selected} note={note} setNote={setNote} busy={busy} onReview={review} onClose={close} />
+      ) : tab === 'requests' ? (
         <>
-          <div className="card card-body mb-3">
+          <div className="filters">
             <div className="row g-3">
               <div className="col-md-3">
                 <label className="form-label">Request type</label>
@@ -215,7 +204,7 @@ export default function RequestManagement({ section = 'requests', create = false
                 >
                   <option value="">All</option>
                   {['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'].map((status) => (
-                    <option key={status}>{status}</option>
+                    <option key={status} value={status}>{statusLabel(status)}</option>
                   ))}
                 </select>
               </div>
@@ -272,22 +261,20 @@ export default function RequestManagement({ section = 'requests', create = false
             <table className="table align-middle">
               <thead>
                 <tr>
-                  <th>S.No.</th>
-                  <th>Request / date (IST)</th>
+                  <th>Request</th>
                   <th>Customer</th>
                   <th>Type / category</th>
                   <th>Title</th>
                   <th>Status</th>
-                  <th>Action</th>
+                  <th><span className="visually-hidden">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
-                {data.rows.map((row, index) => (
+                {data.rows.map((row) => (
                   <tr key={row.id}>
-                    <td className="admin-table-id">{(data.page - 1) * 10 + index + 1}</td>
                     <td>
                       <strong className="request-reference">{row.displayReference || row.reference}</strong>
-                      <time className="request-date" dateTime={row.createdAt}>{dateLabel(row.createdAt)} · {timeLabel(row.createdAt)}</time>
+                      <time className="request-date" dateTime={row.createdAt}>{dateLabel(row.createdAt)}, {timeLabel(row.createdAt)}</time>
                     </td>
                     <td>
                       {row.user?.name}
@@ -301,178 +288,24 @@ export default function RequestManagement({ section = 'requests', create = false
                     </td>
                     <td>{row.title}</td>
                     <td>
-                      <span
-                        className={
-                          'badge ' +
-                          (row.status === 'APPROVED'
-                            ? 'bg-success'
-                            : row.status === 'REJECTED'
-                              ? 'bg-danger'
-                              : 'bg-secondary')
-                        }
-                      >
-                        {row.status}
-                      </span>
+                      <span className={`admin-status-pill admin-status-pill--${statusTone(row.status)}`}>{statusLabel(row.status)}</span>
                     </td>
                     <td>
-                      <button className="btn btn-sm btn-primary" onClick={() => open(row)}>
-                        Review / history
+                      <button className="btn btn-sm btn-outline-primary" onClick={() => open(row)}>
+                        {row.status === 'PENDING' ? 'Review' : 'View'}
                       </button>
                     </td>
                   </tr>
                 ))}
                 {!data.rows.length && (
                   <tr>
-                    <td colSpan="7">No requests match these filters.</td>
+                    <td colSpan="6" className="table-empty">No requests match these filters.</td>
                   </tr>
                 )}
               </tbody>
             </table>
-            <div className="card-footer d-flex justify-content-between">
-              <span>
-                {data.total} requests · Page {data.page}
-              </span>
-              <div>
-                <button
-                  className="btn btn-outline-secondary btn-sm"
-                  disabled={data.page <= 1}
-                  onClick={() =>
-                    setFilter((previous) => ({ ...previous, page: previous.page - 1 }))
-                  }
-                >
-                  Previous
-                </button>
-                <button
-                  className="btn btn-outline-secondary btn-sm"
-                  disabled={data.page * 10 >= data.total}
-                  onClick={() =>
-                    setFilter((previous) => ({ ...previous, page: previous.page + 1 }))
-                  }
-                >
-                  Next
-                </button>
-              </div>
-            </div>
+            <Pagination page={data.page} total={data.total} onPage={(page) => setFilter((previous) => ({ ...previous, page }))} />
           </div>
-          {selected && (
-            <section className="card card-body mt-3">
-              <div className="d-flex justify-content-between align-items-center mb-2">
-                <div>
-                  <span className="request-reference">{selected.displayReference || selected.reference}</span>
-                  <h2 className="h5 mb-0">
-                    {selected.title} · {selected.status}
-                  </h2>
-                </div>
-                <button
-                  className="btn btn-sm btn-outline-secondary"
-                  onClick={() => setSelected(null)}
-                >
-                  Close
-                </button>
-              </div>
-              <p style={{ whiteSpace: 'pre-wrap' }}>{selected.message}</p>
-              <div className="row g-3 mb-3 bg-light p-3 rounded">
-                <div className="col-md-4">
-                  <small className="text-secondary d-block">Uploader Contact Number</small>
-                  <strong>{selected.payload?.contactPhone || '—'}</strong>
-                </div>
-                {selected.payload?.size && (
-                  <div className="col-md-4">
-                    <small className="text-secondary d-block">Dimensions / Size</small>
-                    <strong>{selected.payload.size}</strong>
-                  </div>
-                )}
-                {selected.payload?.material && (
-                  <div className="col-md-4">
-                    <small className="text-secondary d-block">Material / Medium</small>
-                    <strong>{selected.payload.material}</strong>
-                  </div>
-                )}
-              </div>
-              <dl>
-                {Object.entries(selected.payload)
-                  .filter(
-                    ([key]) =>
-                      !['images', 'consent', 'publishedProductType', 'publishedProductId', 'contactPhone', 'size', 'material'].includes(key),
-                  )
-                  .map(([key, value]) => (
-                    <div key={key}>
-                      <dt>{key}</dt>
-                      <dd style={{ whiteSpace: 'pre-wrap' }}>{String(value)}</dd>
-                    </div>
-                  ))}
-              </dl>
-              <div className="d-flex flex-wrap gap-2 mb-3">
-                {selected.payload.images?.map((url) => (
-                  <a key={url} href={url} target="_blank" rel="noreferrer">
-                    <img
-                      src={url}
-                      alt="Submitted artwork"
-                      style={{ width: 120, height: 100, objectFit: 'contain' }}
-                    />
-                  </a>
-                ))}
-              </div>
-              {selected.listing && (
-                <div className="alert alert-success d-flex justify-content-between align-items-center">
-                  <span>
-                    Published in Shop {selected.listing.productType === 'painting' ? 'Paintings' : 'Crafts'} · ₹
-                    {selected.listing.price} · Stock {selected.listing.stock}
-                  </span>
-                  <a
-                    className="btn btn-sm btn-outline-success"
-                    href={selected.listing.publicPath}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    View product
-                  </a>
-                </div>
-              )}
-              {selected.status === 'PENDING' && (
-                <>
-                  <label className="form-label">
-                    Review note (shown to customer; minimum 10 characters when rejecting)
-                  </label>
-                  <textarea
-                    className="form-control mb-3"
-                    value={note}
-                    maxLength={2000}
-                    onChange={(event) => setNote(event.target.value)}
-                  />
-                  <div className="d-flex gap-2">
-                    <button
-                      className="btn btn-success"
-                      disabled={busy}
-                      onClick={() => review('APPROVED')}
-                    >
-                      Approve this request
-                    </button>
-                    <button
-                      className="btn btn-danger"
-                      disabled={busy || note.trim().length < 10}
-                      onClick={() => review('REJECTED')}
-                    >
-                      Reject this request
-                    </button>
-                  </div>
-                </>
-              )}
-              <h3 className="h6 mt-3">Review history</h3>
-              {selected.reviews.length ? (
-                selected.reviews.map((review, index) => (
-                  <p key={index}>
-                    {review.status} ·{' '}
-                    {new Date(review.at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
-                    <br />
-                    {review.note}
-                  </p>
-                ))
-              ) : (
-                <p>No decision yet.</p>
-              )}
-            </section>
-          )}
         </>
       ) : (
         <div className="row g-3">

@@ -154,6 +154,70 @@ export function StringListField({ name, label, defaultValue, placeholder = 'Ente
   );
 }
 
+/**
+ * Plain-text list: one point per line. A hidden input sends the JSON array the API expects.
+ */
+export function LineListField({ name, label, defaultValue, placeholder, rows = 5 }) {
+  const [text, setText] = useState(Array.isArray(defaultValue) ? defaultValue.join('\n') : '');
+  const items = text.split('\n').map((line) => line.trim()).filter(Boolean);
+
+  return (
+    <>
+      <label htmlFor={name} className="form-label">{label} *</label>
+      <textarea
+        id={name}
+        className="form-control"
+        rows={rows}
+        value={text}
+        placeholder={placeholder}
+        aria-describedby={`${name}-help`}
+        required
+        onChange={(e) => {
+          // "required" alone accepts blank lines, so reject whitespace-only text too.
+          e.target.setCustomValidity(e.target.value.trim() ? '' : 'Please write at least one point.');
+          setText(e.target.value);
+        }}
+      />
+      <input type="hidden" name={name} value={JSON.stringify(items)} />
+      <div id={`${name}-help`} className="form-text">Write one point per line. Press Enter for the next point.</div>
+    </>
+  );
+}
+
+/**
+ * Checkbox list (at least one required). Keeps selection order because the public
+ * site treats the first value as the main one.
+ */
+export function CheckboxListField({ name, label, options, defaultValue }) {
+  const [selected, setSelected] = useState(Array.isArray(defaultValue) ? defaultValue : []);
+
+  return (
+    <fieldset className="m-0 p-0 border-0">
+      <legend className="form-label" style={{ fontSize: 'inherit' }}>{label} *</legend>
+      <div className="d-flex flex-wrap gap-3">
+        {options.map(([value, text], index) => (
+          <div className="form-check" key={value}>
+            <input
+              id={`${name}-${value}`}
+              type="checkbox"
+              className="form-check-input"
+              checked={selected.includes(value)}
+              required={index === 0 && selected.length === 0}
+              onChange={(e) => {
+                const { checked } = e.target;
+                setSelected((prev) => (checked ? [...prev, value] : prev.filter((v) => v !== value)));
+              }}
+            />
+            <label htmlFor={`${name}-${value}`} className="form-check-label">{text}</label>
+          </div>
+        ))}
+      </div>
+      <input type="hidden" name={name} value={JSON.stringify(selected)} />
+      <div className="form-text">Select at least one. The first one you select is shown as the main art form.</div>
+    </fieldset>
+  );
+}
+
 const KNOWN_SOCIALS = [
   ['instagram', 'Instagram URL'],
   ['youtube', 'YouTube URL'],

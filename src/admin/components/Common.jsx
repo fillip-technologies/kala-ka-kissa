@@ -41,7 +41,7 @@ export function Loading({ loading, error }) {
         {error}
       </div>
     );
-  if (loading) return <div className="text-secondary py-3">Loading...</div>;
+  if (loading) return <div className="text-secondary py-3">Loading…</div>;
   return null;
 }
 export function Message({ error, message }) {
@@ -88,29 +88,49 @@ export function ImagePreview({ src, label = '', className = '' }) {
   );
 }
 
-export function Pagination({ page, total, pages, onPage }) {
-  const last = pages || Math.max(1, Math.ceil(total / 10));
+// First, last and the pages around the current one; null marks a gap.
+function pageNumbers(page, last) {
+  const near = [1, page - 1, page, page + 1, last].filter((n) => n >= 1 && n <= last);
+  const shown = [...new Set(near)].sort((a, b) => a - b);
+  return shown.flatMap((n, i) => {
+    const gap = i ? n - shown[i - 1] : 1;
+    return gap === 1 ? [n] : gap === 2 ? [n - 1, n] : [null, n];
+  });
+}
+
+// The one pager for every admin list. `perPage` must match the page size of the API.
+export function Pagination({ page: requested, total, pages, perPage = 10, onPage }) {
+  const last = pages || Math.max(1, Math.ceil(total / perPage));
+  const page = Math.min(Number(requested), last);
+  // After the last record of the last page is removed, step back to a page that exists.
+  useEffect(() => {
+    if (Number(requested) > last) onPage(last);
+    // onPage changes on every render; only a new page or total matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requested, last]);
+
+  function go(next) {
+    window.scrollTo(0, 0);
+    onPage(next);
+  }
+  const button = 'btn btn-outline-secondary btn-sm';
+
   return (
-    <div className="card-footer d-flex align-items-center justify-content-between gap-2 flex-wrap">
-      <span className="text-secondary">
-        {total} records · Page {page} of {last}
+    <div className="pager">
+      <span>
+        {last > 1
+          ? `Showing ${(page - 1) * perPage + 1} to ${Math.min(page * perPage, total)} of ${total}`
+          : `${total} ${total === 1 ? 'record' : 'records'}`}
       </span>
-      <div className="btn-group">
-        <button
-          className="btn btn-outline-secondary btn-sm"
-          disabled={page <= 1}
-          onClick={() => onPage(page - 1)}
-        >
-          Previous
-        </button>
-        <button
-          className="btn btn-outline-secondary btn-sm"
-          disabled={page >= last}
-          onClick={() => onPage(page + 1)}
-        >
-          Next
-        </button>
-      </div>
+      {last > 1 && (
+        <nav aria-label="Pages">
+          <button type="button" className={button} disabled={page <= 1} onClick={() => go(page - 1)}>Previous</button>
+          {pageNumbers(page, last).map((n, i) => n === null
+            ? <span key={`gap-${i}`} aria-hidden="true">…</span>
+            : <button type="button" key={n} className={`${button}${n === page ? ' is-active' : ''}`} aria-label={`Page ${n}`} aria-current={n === page ? 'page' : undefined} onClick={() => n !== page && go(n)}>{n}</button>)}
+          <button type="button" className={button} disabled={page >= last} onClick={() => go(page + 1)}>Next</button>
+        </nav>
+      )}
     </div>
   );
 }

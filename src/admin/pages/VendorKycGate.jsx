@@ -56,27 +56,27 @@ export default function VendorKycGate({ account, onUpdated, onLogout }) {
         : 'text-bg-secondary';
 
   return (
-    <div className="container py-5" style={{ maxWidth: 820 }}>
+    <div className="kyc-gate">
       <div className="card border-0 shadow-sm rounded-3 overflow-hidden">
         <div className="card-header bg-white border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 px-4">
           <div className="d-flex align-items-center gap-2 flex-wrap">
-            <span className={`badge ${badgeClass} text-uppercase px-2 py-1`}>{status}</span>
-            <h1 className="h5 mb-0 fw-bold text-dark">Vendor Verification &amp; KYC Required</h1>
+            <span className={`badge ${badgeClass}`}>{status.replaceAll('_', ' ').toLowerCase()}</span>
+            <h1 className="h5 mb-0 fw-bold text-dark">Verify your account</h1>
           </div>
           <div className="d-flex gap-2">
             <a href={APP_CONFIG.websiteOrigin} className="btn btn-sm btn-outline-secondary">
               Website
             </a>
             <button type="button" onClick={onLogout} className="btn btn-sm btn-outline-danger">
-              Logout
+              Sign out
             </button>
           </div>
         </div>
 
         <div className="card-body p-4">
           <p className="text-secondary mb-3">
-            Signed in as <strong>{account.username}</strong> ({account.email}). Full Vendor Panel access
-            unlocks after Superadmin verifies your KYC documents.
+            Signed in as <strong>{account.username}</strong> ({account.email}). You can start
+            selling once our team has checked your KYC documents.
           </p>
 
           {status === 'REJECTED' && kyc.adminNote && (

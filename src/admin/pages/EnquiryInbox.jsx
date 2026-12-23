@@ -26,10 +26,6 @@ function shortDate(value) {
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', ...(date.getFullYear() !== now.getFullYear() && { year: 'numeric' }) });
 }
 
-const initials = (name) => {
-  const words = name.trim().split(/\s+/);
-  return ((words[0]?.[0] || '') + (words.length > 1 ? words.at(-1)[0] : '')).toUpperCase();
-};
 const telLink = (phone) => `tel:${phone.replace(/\s/g, '')}`;
 
 const replyLink = (row) => {
@@ -65,7 +61,6 @@ function EnquiryListItem({ row, selected, onSelect }) {
         data-enquiry={row.id}
         onClick={() => onSelect(row.id)}
       >
-        <span className="enq-avatar" aria-hidden="true">{initials(row.name)}</span>
         <span className="enq-item-body">
           <span className="enq-item-top">
             <span className="enq-item-name">{row.name}</span>
@@ -85,12 +80,11 @@ function EnquiryListItem({ row, selected, onSelect }) {
 function EnquiryDetail({ row, busy, onStatus, onBack }) {
   return (
     <article className="enq-detail" aria-label={`Enquiry from ${row.name}`}>
-      <button type="button" className="btn btn-sm btn-outline-secondary enq-back" onClick={onBack}>← All enquiries</button>
+      <button type="button" className="btn btn-sm btn-outline-secondary enq-back" onClick={onBack}>All enquiries</button>
       <header className="enq-detail-header">
-        <span className="enq-avatar enq-avatar--large" aria-hidden="true">{initials(row.name)}</span>
         <div className="enq-detail-title">
           <h2>{row.name}</h2>
-          <p>{row.role} · {formatDate(row.createdAt)}</p>
+          <p>{row.role}, {formatDate(row.createdAt)}</p>
         </div>
         <label className="enq-status">
           <span>Status</span>
@@ -189,7 +183,6 @@ export default function EnquiryInbox() {
     <>
       <div className="mb-3">
         <h1 className="admin-title mb-1">Enquiries</h1>
-        <p className="text-secondary mb-0">Messages sent from the website’s Enquire page.</p>
       </div>
 
       <Message message={message} error={actionError || (shown ? error : '')} />
@@ -232,7 +225,7 @@ export default function EnquiryInbox() {
             <EnquiryDetail key={current.id} row={current} busy={busy || loading} onStatus={changeStatus} onBack={() => setSelectedId(null)} />
           </div>
         )}
-        {shown?.total > 10 && <Pagination page={shown.page} total={shown.total} onPage={(p) => goTo({ page: String(p) })} />}
+        {shown?.total > 0 && <Pagination page={shown.page} total={shown.total} onPage={(p) => goTo({ page: String(p) })} />}
       </div>
     </>
   );

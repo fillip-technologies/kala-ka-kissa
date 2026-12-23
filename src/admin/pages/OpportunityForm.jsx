@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData, Loading, Message } from '../components/Common.jsx';
+import { CheckboxListField, LineListField } from '../components/JsonFieldsEditor.jsx';
+import { ART_FORMS, OPPORTUNITY_TYPES } from '../config/opportunityLabels.js';
 
 export default function OpportunityForm() {
   // 1. Load the form's existing row, if editing.
@@ -66,13 +68,7 @@ export default function OpportunityForm() {
               <div className="col-md-4">
                 <label htmlFor="type" className="form-label">Opportunity Type</label>
                 <select id="type" name="type" className="form-select" defaultValue={row?.type || 'open-call'}>
-                  <option value="open-call">open-call</option>
-                  <option value="audition">audition</option>
-                  <option value="competition">competition</option>
-                  <option value="exhibition">exhibition</option>
-                  <option value="performance">performance</option>
-                  <option value="workshop">workshop</option>
-                  <option value="collaboration">collaboration</option>
+                  {Object.entries(OPPORTUNITY_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </div>
 
@@ -120,9 +116,7 @@ export default function OpportunityForm() {
               </div>
 
               <div className="col-md-6">
-                <label htmlFor="disciplines" className="form-label">Disciplines (JSON list) *</label>
-                <textarea id="disciplines" name="disciplines" className="form-control font-monospace" rows={3} defaultValue={JSON.stringify(row?.disciplines || [], null, 2)} required />
-                <div className="form-text">JSON array. Art forms: visual, music, dance, theatre, writing, film, craft.</div>
+                <CheckboxListField name="disciplines" label="Disciplines" options={Object.entries(ART_FORMS)} defaultValue={row?.disciplines} />
               </div>
 
               <div className="col-12">
@@ -140,27 +134,19 @@ export default function OpportunityForm() {
               </div>
 
               <div className="col-md-6">
-                <label htmlFor="whatYouGet" className="form-label">What You Get (JSON list) *</label>
-                <textarea id="whatYouGet" name="whatYouGet" className="form-control font-monospace" rows={3} defaultValue={JSON.stringify(row?.whatYouGet || [], null, 2)} required />
-                <div className="form-text">JSON list, e.g. ["Exhibition space", "Mentorship"]</div>
+                <LineListField name="whatYouGet" label="What You Get" defaultValue={row?.whatYouGet} placeholder={'Exhibition space\nMentorship'} />
               </div>
 
               <div className="col-md-6">
-                <label htmlFor="whoCanApply" className="form-label">Who Can Apply (JSON list) *</label>
-                <textarea id="whoCanApply" name="whoCanApply" className="form-control font-monospace" rows={3} defaultValue={JSON.stringify(row?.whoCanApply || [], null, 2)} required />
-                <div className="form-text">JSON list, e.g. ["Emerging artists", "Students"]</div>
+                <LineListField name="whoCanApply" label="Who Can Apply" defaultValue={row?.whoCanApply} placeholder={'Emerging artists\nStudents'} />
               </div>
 
               <div className="col-md-6">
-                <label htmlFor="steps" className="form-label">Application Steps (JSON list) *</label>
-                <textarea id="steps" name="steps" className="form-control font-monospace" rows={3} defaultValue={JSON.stringify(row?.steps || [], null, 2)} required />
-                <div className="form-text">JSON list, e.g. ["Submit portfolio", "Shortlist review"]</div>
+                <LineListField name="steps" label="Application Steps" defaultValue={row?.steps} placeholder={'Submit portfolio\nShortlist review'} />
               </div>
 
               <div className="col-md-6">
-                <label htmlFor="keepReady" className="form-label">Keep Ready (JSON list) *</label>
-                <textarea id="keepReady" name="keepReady" className="form-control font-monospace" rows={3} defaultValue={JSON.stringify(row?.keepReady || [], null, 2)} required />
-                <div className="form-text">JSON list, e.g. ["CV / Bio", "3–5 artwork samples"]</div>
+                <LineListField name="keepReady" label="Keep Ready" defaultValue={row?.keepReady} placeholder={'CV / Bio\n3–5 artwork samples'} />
               </div>
 
               <div className="col-12">
@@ -174,16 +160,17 @@ export default function OpportunityForm() {
               </div>
 
               <div className="col-md-3">
-                <label htmlFor="applyVia" className="form-label">Apply Via</label>
+                <label htmlFor="applyVia" className="form-label">How artists apply</label>
                 <select id="applyVia" name="applyVia" className="form-select" defaultValue={row?.applyVia || 'kkk'}>
-                  <option value="kkk">kkk</option>
-                  <option value="external">external</option>
+                  <option value="kkk">Form on Kala Ka Kissa</option>
+                  <option value="external">Organiser&rsquo;s website</option>
                 </select>
               </div>
 
               <div className="col-md-3">
-                <label htmlFor="applyLink" className="form-label">External Application Link</label>
+                <label htmlFor="applyLink" className="form-label">Organiser&rsquo;s application link</label>
                 <input id="applyLink" name="applyLink" type="url" className="form-control" defaultValue={row?.applyLink ?? ''} maxLength={1000} />
+                <div className="form-text">Needed only for the organiser&rsquo;s website.</div>
               </div>
 
               <div className="col-md-4">

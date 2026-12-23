@@ -48,7 +48,7 @@ function FeedbackCard({ row, busy, onStatus }) {
   const long = row.message.length > 220;
 
   return (
-    <article className={`card mb-3 ${row.status === 'NEW' ? 'border-primary' : ''}`} data-feedback={row.id}>
+    <article className={"card mb-3"} data-feedback={row.id}>
       <div className="card-body">
         <div className="d-flex flex-wrap align-items-start justify-content-between gap-2">
           <div>
@@ -63,16 +63,16 @@ function FeedbackCard({ row, busy, onStatus }) {
           </div>
           <div className="text-end small text-secondary">
             <span className={`badge ${meta.badge}`}>{meta.label}</span>
-            <div className="mt-1" title={formatDate(row.createdAt)}>{formatDate(row.createdAt)} · {timeAgo(row.createdAt)}</div>
+            <div className="mt-1" title={formatDate(row.createdAt)}>{timeAgo(row.createdAt)}</div>
           </div>
         </div>
 
         <div className="d-flex flex-wrap gap-3 mt-3 small">
-          <a href={`mailto:${row.email}`} className="text-decoration-none">✉ {row.email}</a>
-          <span className={row.consent ? 'text-success' : 'text-danger'}>{row.consent ? '✓ Agreed to be contacted' : '✗ No consent to contact'}</span>
+          <a href={`mailto:${row.email}`} className="text-decoration-none">{row.email}</a>
+          <span className={row.consent ? 'text-success' : 'text-danger'}>{row.consent ? 'Agreed to be contacted' : 'No consent to contact'}</span>
         </div>
 
-        <div className="mt-3 p-3 rounded bg-light border" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+        <div className="feedback-text" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
           {open || !long ? row.message : `${row.message.slice(0, 220).trimEnd()}…`}
           {long && (
             <button type="button" className="btn btn-link btn-sm p-0 ms-1 align-baseline" onClick={() => setOpen((o) => !o)}>
@@ -108,7 +108,7 @@ function RatingSummary({ summary, rating, onRating }) {
     <div className="card card-body mb-3">
       <div className="d-flex flex-wrap align-items-center gap-4">
         <div className="text-center" style={{ minWidth: 120 }}>
-          <div className="display-6 fw-semibold">{summary.average ?? '—'}</div>
+          <div className="rating-average">{summary.average ?? '—'}</div>
           {summary.average && <Stars value={Math.round(summary.average)} />}
           <div className="small text-secondary">{summary.rated} rated</div>
         </div>
@@ -209,7 +209,7 @@ export default function FeedbackInbox() {
         ))}
         {rating > 0 && (
           <li className="nav-item ms-auto">
-            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setFilter({ rating: '' })}>{rating} ★ only · clear</button>
+            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setFilter({ rating: '' })}>Show all ratings</button>
           </li>
         )}
       </ul>

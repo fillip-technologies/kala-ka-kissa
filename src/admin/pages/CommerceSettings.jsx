@@ -177,7 +177,6 @@ export default function CommerceSettings() {
   }
   return (
     <>
-      <p className="commerce-eyebrow">SUPERADMIN CONTROL</p>
       <h1 className="admin-title">Commerce settings</h1>
       <p className="text-secondary">
         Prices are calculated on the server. Changes apply to new quotes; placed orders keep
@@ -423,7 +422,7 @@ export default function CommerceSettings() {
               Deliver to all valid Indian pincodes (explicit disabled pincodes still blocked)
             </label>
             <label className="col-12">
-              Pincode rules · one line per rule: pincode, shipping amount, yes/no
+              Pincode rules, one per line: pincode, shipping amount, yes/no
               <textarea
                 className="form-control"
                 rows="6"
@@ -496,7 +495,7 @@ export default function CommerceSettings() {
                   {['sandbox', 'production'].map((environment) => (
                     <fieldset className="col-md-6" key={environment}>
                       <legend className="small fw-semibold text-capitalize mb-1">
-                        {environment} · {value[environment]?.configured ? 'Credentials saved' : 'Not configured'}
+                        {environment}: {value[environment]?.configured ? 'Credentials saved' : 'Not configured'}
                       </legend>
                       {fields.map((field) => (
                         <label className="d-block small mb-2" key={field}>
@@ -507,7 +506,7 @@ export default function CommerceSettings() {
                             autoComplete="new-password"
                             value={courierSecrets[name]?.[environment]?.[field] || ''}
                             onChange={(e) => courierSecret(name, environment, field, e.target.value)}
-                            placeholder={value[environment]?.fields?.includes(field) ? 'Saved · leave blank to keep' : ''}
+                            placeholder={value[environment]?.fields?.includes(field) ? 'Saved. Leave blank to keep it' : ''}
                           />
                         </label>
                       ))}
@@ -559,7 +558,7 @@ export default function CommerceSettings() {
                     {['sandbox', 'production'].map((environment) => (
                       <fieldset className="col-md-6" key={environment}>
                         <legend className="h6 text-capitalize">
-                          {environment} ·{' '}
+                          {environment}:{' '}
                           {value[environment].configured ? 'Credentials saved' : 'Not configured'}
                         </legend>
                         {gatewayFields.map((field) => (
@@ -573,7 +572,7 @@ export default function CommerceSettings() {
                               onChange={(e) => secret(name, environment, field, e.target.value)}
                               placeholder={
                                 value[environment].fields.includes(field)
-                                  ? 'Saved · leave blank to keep'
+                                  ? 'Saved. Leave blank to keep'
                                   : ''
                               }
                             />

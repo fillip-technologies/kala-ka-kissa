@@ -11,8 +11,10 @@ import CatalogList from './pages/CatalogList.jsx';
 import { ContentList } from './pages/Content.jsx';
 import Users from './pages/Users.jsx';
 import CreatorApprovals from './pages/CreatorApprovals.jsx';
-import { SiteList, SiteInbox } from './pages/SiteContent.jsx';
+import { SiteList } from './pages/SiteContent.jsx';
 import EnquiryInbox from './pages/EnquiryInbox.jsx';
+import OpportunityList from './pages/OpportunityList.jsx';
+import OpportunityInbox from './pages/OpportunityInbox.jsx';
 import FeedbackInbox from './pages/FeedbackInbox.jsx';
 import MediaLibrary from './pages/MediaLibrary.jsx';
 import RequestManagement from './pages/RequestManagement.jsx';
@@ -202,7 +204,8 @@ export default function AdminApp() {
             <Route path="site/sections" element={<Navigate to="/content/banners" replace />} />
             <Route path="site/inbox/enquiries" element={<EnquiryInbox />} />
             <Route path="site/inbox/feedback" element={<FeedbackInbox />} />
-            <Route path="site/inbox/:kind" element={<SiteInbox key={location.pathname} />} />
+            <Route path="site/inbox/:kind" element={<OpportunityInbox />} />
+            <Route path="site/opportunities" element={<OpportunityList />} />
             <Route path="site/:section" element={<SiteList key={location.pathname} />} />
             <Route
               path="site/opportunities/edit/:id"

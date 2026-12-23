@@ -55,7 +55,7 @@ export default function PortfolioField({ defaultValue }) {
           );
         })}
       </div>
-      <small className="text-secondary">JPG, PNG or WebP · max 5 MB each · optional. Empty portfolio falls back to the cover and portrait.</small>
+      <small className="text-secondary">JPG, PNG or WebP, up to 5 MB each. Optional. Empty portfolio falls back to the cover and portrait.</small>
     </div>
   );
 }

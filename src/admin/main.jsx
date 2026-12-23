@@ -6,7 +6,6 @@ import "./admin.css";
 import AdminApp from "./AdminApp.jsx";
 import PageErrorBoundary from '../components/common/PageErrorBoundary.jsx';
 
-document.body.classList.add("layout-fixed", "sidebar-expand-lg", "bg-body-tertiary");
 document.title = "Admin | Kala Ka Kissa";
 
 createRoot(document.getElementById("root")).render(

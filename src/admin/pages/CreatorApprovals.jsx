@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ADMIN_ENDPOINTS, APP_CONFIG, endpoint } from '../shared/apiEndpoints.js';
 import { api } from '../api.js';
-import { Loading, Message, useData } from '../components/Common.jsx';
+import { statusLabel } from '../utils/dashboardFormat.js';
+import { Loading, Message, Pagination, useData } from '../components/Common.jsx';
+import { usePaged } from '../utils/usePaged.js';
 
 const KIND_LABELS = {
   artist_profile: 'Artist Profile',
@@ -17,19 +19,20 @@ const STATUS_BADGE = {
   REJECTED: 'bg-danger-subtle text-danger-emphasis',
 };
 
+const list = (...values) => values.filter(Boolean).join(', ');
 function payloadSummary(row) {
   const p = row.payload || {};
   if (row.kind === 'artist_profile') {
-    return `${p.work_type || ''} · ${p.artForm || ''} · ${p.district_name || ''}, ${p.state_name || ''}`;
+    return list(p.work_type, p.artForm, p.district_name, p.state_name);
   }
   if (row.kind === 'artist_story') {
-    return `${p.kind || ''} · Artist: ${p.artistName || `#${p.artist_id}`} · ${p.art_form || ''} · ${p.from_date || ''}`;
+    return list(p.kind, `artist ${p.artistName || `#${p.artist_id}`}`, p.art_form, p.from_date);
   }
   if (row.kind === 'podcast') {
-    return `EP ${p.number || ''} · ${p.category || ''} · Guest: ${p.guestName || ''} · ${p.duration || ''}`;
+    return list(p.number && `Episode ${p.number}`, p.category, p.guestName && `guest ${p.guestName}`, p.duration);
   }
   if (row.kind === 'event') {
-    return `${p.type || ''} · ${p.startDate || ''} · ${p.venue || ''}, ${p.city || ''} · ${p.bookingEnabled ? `Tickets ₹${p.ticketPrice} (${p.stock} seats)` : p.price || ''}`;
+    return list(p.type, p.startDate, p.venue, p.city, p.bookingEnabled ? `tickets ₹${p.ticketPrice} (${p.stock} seats)` : p.price);
   }
   return '';
 }
@@ -53,6 +56,7 @@ export default function CreatorApprovals() {
     `?status=${encodeURIComponent(statusFilter)}&kind=${encodeURIComponent(kindFilter)}`;
 
   const { data, loading, error, reload } = useData(queryString);
+  const paged = usePaged(data?.rows || [], 10, queryString);
 
   async function review(row, nextStatus) {
     setBusyId(row.id);
@@ -76,9 +80,9 @@ export default function CreatorApprovals() {
     <>
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div>
-          <h1 className="admin-title mb-0">Artist &amp; Organiser Content Approvals</h1>
+          <h1 className="admin-title mb-0">Artist content</h1>
           <p className="text-secondary small mb-0 mt-1">
-            Review Artist Profiles, Stories, Street Podcasts, and Events submitted from verified Artist &amp; Organiser user accounts before they go live.
+            Profiles, stories, podcasts and events sent in by artists and organisers. Nothing goes live until you publish it.
           </p>
         </div>
       </div>
@@ -121,14 +125,14 @@ export default function CreatorApprovals() {
               <thead>
                 <tr>
                   <th>Submission</th>
-                  <th>Submitted By</th>
-                  <th>Module &amp; Summary</th>
+                  <th>Sent by</th>
+                  <th>Content</th>
                   <th>Status</th>
-                  <th style={{ minWidth: 260 }}>Review &amp; Decision</th>
+                  <th style={{ minWidth: 260 }}>Decision</th>
                 </tr>
               </thead>
               <tbody>
-                {data.rows.map((row) => {
+                {paged.rows.map((row) => {
                   const thumb = previewImage(row);
                   return (
                     <tr key={row.id}>
@@ -142,7 +146,7 @@ export default function CreatorApprovals() {
                             />
                           )}
                           <div>
-                            <div className="small text-secondary font-monospace">{row.reference}</div>
+                            <div className="small text-secondary">{row.reference}</div>
                             <div className="fw-semibold">{row.title}</div>
                           </div>
                         </div>
@@ -160,7 +164,7 @@ export default function CreatorApprovals() {
                       </td>
                       <td>
                         <span className={`badge ${STATUS_BADGE[row.status] || 'text-bg-light'}`}>
-                          {row.status}
+                          {statusLabel(row.status)}
                         </span>
                         {row.adminNote && (
                           <div className="small text-secondary mt-1">Note: {row.adminNote}</div>
@@ -202,7 +206,7 @@ export default function CreatorApprovals() {
                             rel="noreferrer"
                             className="btn btn-sm btn-outline-primary"
                           >
-                            View on Website →
+                            View on Website
                           </a>
                         ) : (
                           <span className="small text-secondary">Reviewed</span>
@@ -221,6 +225,7 @@ export default function CreatorApprovals() {
               </tbody>
             </table>
           </div>
+          <Pagination {...paged.pager} />
         </div>
       )}
     </>

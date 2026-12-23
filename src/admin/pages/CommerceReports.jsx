@@ -2,6 +2,7 @@ import { ADMIN_ENDPOINTS } from '../shared/apiEndpoints.js';
 import { adminApiUrl } from '../shared/apiEndpoints.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import { dateLabel } from '../utils/dashboardFormat.js';
 import CommerceFilter from '../components/CommerceFilter.jsx';
 const money = (amount) =>
   Number(amount || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
@@ -49,13 +50,11 @@ export default function CommerceReports({ account }) {
       setError(error.message);
     }
   }
-  const maxOrders = Math.max(1, ...(data?.daily.map((day) => day.orders) || []));
   const maxGross = Math.max(1, ...(data?.daily.map((day) => day.gross) || []));
   return (
     <>
-      <p className="commerce-eyebrow">BUSINESS OVERVIEW</p>
       <div className="commerce-heading">
-        <h1 className="admin-title">Reports & accounting</h1>
+        <h1 className="admin-title">Reports</h1>
         <a
           className="btn btn-outline-primary"
           href={adminApiUrl(ADMIN_ENDPOINTS.COMMERCE_REPORTS + "?" + (query) + "&format=csv")}
@@ -68,87 +67,58 @@ export default function CommerceReports({ account }) {
       {message && <p className="alert alert-info">{message}</p>}
       {data && (
         <>
-          <div className="commerce-stats">
-            {[
-              ['Orders', data.totals.orders],
-              ['Collected for products', money(data.totals.gross)],
-              ['Entered price total', money(data.totals.entered)],
-              ['Commission', money(data.totals.commission)],
-              ['GST collected', money(data.totals.commissionGst)],
-              ['Vendor payable', money(data.totals.payable)],
-              ['Paid out · all time', money(data.lifetime.paidOut)],
-              ['Outstanding · all time', money(data.lifetime.outstanding)],
-            ].map(([label, value]) => (
-              <div className="card p-3" key={label}>
-                <small className="text-secondary">{label}</small>
-                <strong className="fs-4 mt-1">{value}</strong>
-              </div>
-            ))}
-          </div>
-          <p className="small text-secondary mt-3">
-            Amounts include verified sales only, excluding shipping. Outstanding is earned
-            minus recorded vendor payouts. Refunds, TCS/TDS and automatic bank transfers are
-            not included.
-          </p>
-          <div className="row g-4">
-            <section className="col-lg-6">
-              <div className="card p-4">
-                <h2 className="h5">Order trend</h2>
-                {!data.daily.length && <p>No orders in this period.</p>}
-                {data.daily.map((day) => (
-                  <div className="commerce-chart-row" key={day.day}>
-                    <small>{day.day}</small>
-                    <div>
-                      <i style={{ width: (day.orders / maxOrders) * 100 + '%' }} />
-                    </div>
-                    <strong>{day.orders}</strong>
-                  </div>
-                ))}
-              </div>
+          <div className="statement">
+            <section aria-labelledby="statement-period">
+              <h2 id="statement-period">This period</h2>
+              <dl className="sums">
+                <div><dt>Orders</dt><dd>{data.totals.orders}</dd></div>
+                <div><dt>Collected for products</dt><dd>{money(data.totals.gross)}</dd></div>
+                <div><dt>Entered price total</dt><dd>{money(data.totals.entered)}</dd></div>
+                <div><dt>Commission</dt><dd>{money(data.totals.commission)}</dd></div>
+                <div><dt>GST collected</dt><dd>{money(data.totals.commissionGst)}</dd></div>
+                <div className="sums-total"><dt>Vendor payable</dt><dd>{money(data.totals.payable)}</dd></div>
+              </dl>
             </section>
-            <section className="col-lg-6">
-              <div className="card p-4">
-                <h2 className="h5">Verified product collections</h2>
-                {data.daily.map((day) => (
-                  <div className="commerce-chart-row" key={day.day}>
-                    <small>{day.day}</small>
-                    <div>
-                      <i
-                        style={{
-                          width: (day.gross / maxGross) * 100 + '%',
-                          background: '#16806b',
-                        }}
-                      />
-                    </div>
-                    <strong>{money(day.gross)}</strong>
-                  </div>
-                ))}
-              </div>
+            <section aria-labelledby="statement-all">
+              <h2 id="statement-all">Vendor payouts, all time</h2>
+              <dl className="sums">
+                <div><dt>Paid out</dt><dd>{money(data.lifetime.paidOut)}</dd></div>
+                <div className="sums-total"><dt>Still to pay</dt><dd>{money(data.lifetime.outstanding)}</dd></div>
+              </dl>
+              <p className="text-secondary">
+                Verified sales only, without shipping. Still to pay is what vendors have earned minus the payouts
+                recorded here. Refunds, TCS/TDS and automatic bank transfers are not included.
+              </p>
             </section>
           </div>
-          <div className="card mt-4 table-responsive">
+          <h2>Day by day</h2>
+          <div className="table-responsive">
             <table className="table">
               <thead>
                 <tr>
-                  <th>India date</th>
-                  <th>Orders</th>
-                  <th>Gross</th>
-                  <th>Commission</th>
-                  <th>Fee GST</th>
-                  <th>Vendor net</th>
+                  <th>Date</th>
+                  <th className="text-end">Orders</th>
+                  <th className="bar-col">Collected</th>
+                  <th className="text-end">Commission</th>
+                  <th className="text-end">GST</th>
+                  <th className="text-end">Vendor payable</th>
                 </tr>
               </thead>
               <tbody>
                 {data.daily.map((day) => (
                   <tr key={day.day}>
-                    <td>{day.day}</td>
-                    <td>{day.orders}</td>
-                    <td>{money(day.gross)}</td>
-                    <td>{money(day.commission)}</td>
-                    <td>{money(day.commissionGst)}</td>
-                    <td>{money(day.payable)}</td>
+                    <td className="text-nowrap">{dateLabel(day.day + 'T12:00:00+05:30')}</td>
+                    <td className="text-end">{day.orders}</td>
+                    <td className="bar-col">
+                      {money(day.gross)}
+                      <i style={{ width: (day.gross / maxGross) * 100 + '%' }} aria-hidden="true" />
+                    </td>
+                    <td className="text-end">{money(day.commission)}</td>
+                    <td className="text-end">{money(day.commissionGst)}</td>
+                    <td className="text-end">{money(day.payable)}</td>
                   </tr>
                 ))}
+                {!data.daily.length && <tr><td colSpan="6" className="table-empty">No sales in this period. Try a longer one.</td></tr>}
               </tbody>
             </table>
           </div>
@@ -156,10 +126,9 @@ export default function CommerceReports({ account }) {
       )}
       {account.role === 'superadmin' && (
         <form className="card p-4 mt-4" onSubmit={payout}>
-          <h2 className="h5">Record completed vendor payout</h2>
+          <h2>Record a vendor payout</h2>
           <p className="text-secondary">
-            Enter the bank transfer reference after making the transfer. Saving only records
-            accounting history.
+            Make the bank transfer first, then record it here. This does not send money.
           </p>
           <div className="row g-3">
             <label className="col-md-2">
