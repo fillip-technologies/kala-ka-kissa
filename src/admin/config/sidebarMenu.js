@@ -4,6 +4,7 @@
 // `count` names the field in the dashboard's `pending` totals that is waiting on the admin.
 export const sidebarMenu = [
   { label: 'Overview', pages: [{ label: 'Overview', url: '/' }] },
+  { label: 'Live Chat', pages: [{ label: 'Live Chat', url: '/chat', count: 'chatUnread' }] },
   {
     label: 'Orders',
     pages: [
@@ -85,6 +86,7 @@ export const sidebarMenu = [
     label: 'Settings',
     superadmin: true,
     pages: [
+      { label: 'AI Auto-Reply', url: '/ai-settings' },
       { label: 'Commerce settings', url: '/commerce/settings' },
       { label: 'Request types', url: '/request-types' },
     ],

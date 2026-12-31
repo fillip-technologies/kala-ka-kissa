@@ -23,6 +23,7 @@ export default defineConfig(({ mode }) => {
     strictPort: true,
     proxy: {
       '/api': proxy,
+      '/ws': { ...proxy, ws: true },
       '/uploads': proxy,
       '/admin-assets': proxy,
       '/vendor': proxy,

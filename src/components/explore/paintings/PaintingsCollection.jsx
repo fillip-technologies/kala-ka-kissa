@@ -1,23 +1,12 @@
-import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../animations'
-import { ORIGINAL_PAINTINGS, PAINTING_SORTS, PAINTING_STYLES } from '../../../data/paintings'
+import { ORIGINAL_PAINTINGS, PAINTING_ORIENTATIONS, PAINTING_SORTS, PAINTING_STYLES } from '../../../data/paintings'
 import PaintingCard from './PaintingCard'
 import { useSection } from '../../../context/useSiteContent'
 
 const ALL = 'All'
-
-// ---- Responsive column count (1 / 2 / 3) without a resize listener in state ----
-const MQ_SM = '(min-width: 640px)'
-const MQ_LG = '(min-width: 1024px)'
-const subscribeCols = (cb) => {
-  const mqs = [window.matchMedia(MQ_SM), window.matchMedia(MQ_LG)]
-  mqs.forEach((m) => m.addEventListener('change', cb))
-  return () => mqs.forEach((m) => m.removeEventListener('change', cb))
-}
-const getCols = () => (window.matchMedia(MQ_LG).matches ? 3 : window.matchMedia(MQ_SM).matches ? 2 : 1)
-const useColumnCount = () => useSyncExternalStore(subscribeCols, getCols, () => 3)
 
 const SearchIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -60,12 +49,14 @@ export default function PaintingsCollection({
   const t = (key, fallback) => cms(key, copy[key] ?? fallback)
   const PAINTINGS = items
   const sectionRef = useRef(null)
-  const cols = useColumnCount()
   const [searchParams] = useSearchParams()
 
   const rawStyle = searchParams.get('style')
   const paramStyle = PAINTING_STYLES.includes(rawStyle) ? rawStyle : ALL
+  const rawOrientation = String(searchParams.get('orientation') || '').toLowerCase()
+  const paramOrientation = rawOrientation === 'portrait' || rawOrientation === 'landscape' ? rawOrientation : ALL
   const [style, setStyle] = useState(paramStyle)
+  const [orientation, setOrientation] = useState(paramOrientation)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState('featured')
   const [availableOnly, setAvailableOnly] = useState(false)
@@ -84,23 +75,34 @@ export default function PaintingsCollection({
   }, [PAINTINGS])
   const styles = hideEmptyStyles ? PAINTING_STYLES.filter((s) => counts[s] > 0) : PAINTING_STYLES
 
+  const orientationCounts = useMemo(() => {
+    const c = { [ALL]: PAINTINGS.length, portrait: 0, landscape: 0 }
+    PAINTINGS.forEach((p) => {
+      if (p.orientation === 'landscape') c.landscape += 1
+      else c.portrait += 1
+    })
+    return c
+  }, [PAINTINGS])
+
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
     const list = PAINTINGS.filter((p) => {
       if (style !== ALL && p.category !== style) return false
+      if (orientation !== ALL && p.orientation !== orientation) return false
       if (availableOnly && p.stock <= 0) return false
       if (!q) return true
       return [p.title, p.artist.name, p.artist.location, p.category, p.medium].some((f) => f.toLowerCase().includes(q))
     })
     return sortPaintings(list, sort)
-  }, [PAINTINGS, style, query, sort, availableOnly])
+  }, [PAINTINGS, style, orientation, query, sort, availableOnly])
 
-  // Deal results round-robin into columns so reading order stays left → right
-  const columns = useMemo(() => Array.from({ length: cols }, (_, c) => results.filter((_, i) => i % cols === c)), [results, cols])
+  // Uniform frame size so every painting sits cleanly in the same frame size per row.
+  const frameRatio = orientation === 'landscape' ? '4 / 3' : '4 / 5'
 
-  const isFiltered = style !== ALL || query.trim() || availableOnly
+  const isFiltered = style !== ALL || orientation !== ALL || query.trim() || availableOnly
   const clearAll = () => {
     setStyle(ALL)
+    setOrientation(ALL)
     setQuery('')
     setAvailableOnly(false)
   }
@@ -116,7 +118,7 @@ export default function PaintingsCollection({
   )
 
   // Cards rise in whenever the result set changes
-  const resultKey = results.map((r) => r.id).join(',') + `|${cols}`
+  const resultKey = results.map((r) => r.id).join(',') + `|${orientation}`
   useGSAP(
     () => {
       gsap.fromTo(
@@ -211,6 +213,25 @@ export default function PaintingsCollection({
                 />
               </label>
 
+              {/* Orientation filter (Portrait / Landscape) */}
+              <label className="relative shrink-0">
+                <span className="sr-only">Filter by orientation</span>
+                <select
+                  value={orientation}
+                  onChange={(e) => setOrientation(e.target.value)}
+                  className="appearance-none h-10 pl-4 pr-9 rounded-full bg-[#F7F2EA] border border-transparent text-[13px] font-medium text-[#221C19] outline-none focus:border-[#904528]/40 focus:ring-4 focus:ring-[#904528]/10 cursor-pointer"
+                >
+                  {PAINTING_ORIENTATIONS.map((o) => (
+                    <option key={o.key} value={o.key}>
+                      {o.label} ({orientationCounts[o.key] ?? 0})
+                    </option>
+                  ))}
+                </select>
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8C7F76]">
+                  <ChevronIcon />
+                </span>
+              </label>
+
               {/* Sort */}
               <label className="relative shrink-0">
                 <span className="sr-only">{t('text08', "Sort paintings")}</span>
@@ -242,6 +263,11 @@ export default function PaintingsCollection({
                 {' '}{t('text12', "in ")}<span className="font-semibold text-[#904528]">{style}</span>
               </>
             )}
+            {orientation !== ALL && (
+              <>
+                {' '}· <span className="font-semibold text-[#904528] capitalize">{orientation}</span>
+              </>
+            )}
           </p>
           <div className="flex items-center gap-5">
             <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-[13px] text-[#4F4640]">
@@ -257,15 +283,11 @@ export default function PaintingsCollection({
           </div>
         </div>
 
-        {/* ============ Masonry wall ============ */}
+        {/* ============ Uniform frame grid ============ */}
         {results.length > 0 ? (
-          <div className="mt-10 flex gap-6 lg:gap-8 items-start">
-            {columns.map((col, c) => (
-              <div key={c} className={`flex-1 min-w-0 flex flex-col gap-12 ${cols === 3 && c === 1 ? 'lg:mt-20' : ''} ${cols === 2 && c === 1 ? 'sm:mt-14' : ''}`}>
-                {col.map((art) => (
-                  <PaintingCard key={art.id} art={art} />
-                ))}
-              </div>
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8 gap-y-12 items-start">
+            {results.map((art) => (
+              <PaintingCard key={art.id} art={art} frameRatio={frameRatio} />
             ))}
           </div>
         ) : (

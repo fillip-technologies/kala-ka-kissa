@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import { useCart } from '../../../../context/useCart'
+import { useChat } from '../../../../context/useChat'
 import { formatPrice } from '../../../../data/artworks'
 import { CONDITION_LABELS, PAINTING_CARE, PAINTING_SHIPPING, parseSize } from '../../../../data/paintings'
 import { useSection } from '../../../../context/useSiteContent'
@@ -134,6 +135,7 @@ export default function PaintingDetail({ art }) {
   const navigate = useNavigate()
   // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const { addItem, isInCart, buyNow } = useCart()
+  const chat = useChat()
   const [viewIdx, setViewIdx] = useState(0)
   const [wished, setWished] = useState(false)
   const [justAdded, setJustAdded] = useState(false)
@@ -306,9 +308,21 @@ export default function PaintingDetail({ art }) {
                 </svg>
                 {wished ? 'Saved' : 'Save'}
               </button>
-              <Link to="/enquire?topic=Buying%20artwork#enquiry-form" className="font-medium text-[#5C534D] underline underline-offset-4 hover:text-[#904528]">
-                {t('text07', "Ask a question")}
-              </Link>
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => chat?.openProductChat({ productType: 'painting', productId: art.slug || art.id })}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F2EA] border border-[#E8DDCF] text-[12.5px] font-semibold text-[#904528] hover:bg-[#904528] hover:text-white transition-colors cursor-pointer"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                  Chat with Seller
+                </button>
+                <Link to="/enquire?topic=Buying%20artwork#enquiry-form" className="font-medium text-[#5C534D] underline underline-offset-4 hover:text-[#904528]">
+                  {t('text07', "Ask a question")}
+                </Link>
+              </div>
             </div>
           </div>
 

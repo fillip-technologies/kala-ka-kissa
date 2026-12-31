@@ -4,6 +4,7 @@ import logoImg from '../../assets/logo.png'
 import { NAV_ITEMS, NAV_CTA } from './navConfig'
 import AccountMenu from './AccountMenu'
 import CartLink from './CartLink'
+import ChatBell from './ChatBell'
 import DesktopDrawer from './DesktopDrawer'
 import { useAuth } from '../../context/useAuth'
 
@@ -223,6 +224,7 @@ export default function Navbar() {
             {NAV_CTA.label}
           </Link>
 
+          <ChatBell />
           <CartLink />
           <AccountMenu />
         </div>
