@@ -22,7 +22,7 @@ const CheckIcon = () => (
  * Painting card (shop grid + suggestions) — the painting sits in a cream mat like a framed print,
  * with a museum-label caption underneath. Hover (or touch) reveals Add to cart / Buy now.
  */
-export default function PaintingCard({ art }) {
+export default function PaintingCard({ art, frameRatio }) {
   const t = useSection('page-paintings-painting-card')
   // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const { addItem, isInCart, buyNow } = useCart()
@@ -61,7 +61,7 @@ export default function PaintingCard({ art }) {
     <article className="gc-item group">
       {/* Mat + painting */}
       <div className="relative bg-[#FFFDF9] p-3 sm:p-4 border border-[#E8DDCF] shadow-[0_24px_50px_-30px_rgba(34,28,25,0.55)] transition-shadow duration-500 group-hover:shadow-[0_34px_60px_-30px_rgba(34,28,25,0.7)]">
-        <div className="relative overflow-hidden bg-[#EDE7DC] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]" style={{ aspectRatio: art.ratio }}>
+        <div className="relative overflow-hidden bg-[#EDE7DC] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]" style={{ aspectRatio: frameRatio || art.ratio }}>
           <Link to={detailUrl} aria-label={`View ${art.title} by ${art.artist.name}`} className="absolute inset-0">
             <img
               src={art.image}

@@ -22,6 +22,22 @@ export default function ArtProductForm() {
   const [preview, setPreview] = useState(null);
   const [enteredPrice, setEnteredPrice] = useState(null);
   const [selectedCondition, setSelectedCondition] = useState(null);
+  const [orientation, setOrientation] = useState(null);
+
+  function detectOrientationFromFile(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      if (img.naturalWidth && img.naturalHeight) {
+        setOrientation(img.naturalWidth > img.naturalHeight ? 'LANDSCAPE' : 'PORTRAIT');
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+  }
   async function previewPrice(event) {
     const form = event.currentTarget.form;
     const fd = new FormData(form);
@@ -271,6 +287,31 @@ export default function ArtProductForm() {
                 </select>
               </div>
 
+              {/* Orientation: saved inside additional_information.orientation so buyers can filter
+                  paintings by Portrait or Landscape angle on the public /paintings page. */}
+              <div className="col-md-6">
+                <label htmlFor="orientation" className="form-label">
+                  Orientation (Angle)
+                </label>
+                <select
+                  id="orientation"
+                  name="orientation"
+                  className="form-select"
+                  value={
+                    orientation !== null
+                      ? orientation
+                      : ['PORTRAIT', 'LANDSCAPE'].includes(String(row?.additional_information?.orientation || '').toUpperCase())
+                        ? String(row.additional_information.orientation).toUpperCase()
+                        : ''
+                  }
+                  onChange={(e) => setOrientation(e.target.value)}
+                >
+                  <option value="">Select Orientation</option>
+                  <option value="PORTRAIT">Portrait</option>
+                  <option value="LANDSCAPE">Landscape</option>
+                </select>
+              </div>
+
               {/* Description: name matches the backend/database field. */}
               <div className="col-12">
                 <label htmlFor="about" className="form-label">
@@ -382,6 +423,7 @@ export default function ArtProductForm() {
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   className="form-control"
+                  onChange={detectOrientationFromFile}
                   required={!row?.image_one}
                 />
                 <small className="text-secondary">JPG, PNG or WebP, up to 5 MB</small>

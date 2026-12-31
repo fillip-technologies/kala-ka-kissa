@@ -4,6 +4,7 @@ import { Preloader } from './components/common'
 import { Navbar } from './shared/navbar'
 import { Footer } from './shared/footer'
 import CartToast from './shared/CartToast'
+import ChatDrawer from './shared/ChatDrawer'
 import WhatsAppButton from './shared/WhatsAppButton'
 import FeedbackButton from './shared/FeedbackButton'
 import ComingSoonModal from './shared/ComingSoonModal'
@@ -129,6 +130,7 @@ export default function App() {
       <FeedbackButton />
       <ComingSoonModal />
       <CartToast />
+      <ChatDrawer />
       <PhonePromptModal />
     </div>
   )

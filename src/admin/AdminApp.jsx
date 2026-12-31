@@ -17,6 +17,8 @@ import OpportunityList from './pages/OpportunityList.jsx';
 import OpportunityInbox from './pages/OpportunityInbox.jsx';
 import FeedbackInbox from './pages/FeedbackInbox.jsx';
 import MediaLibrary from './pages/MediaLibrary.jsx';
+import ChatInbox from './pages/ChatInbox.jsx';
+import AiSettings from './pages/AiSettings.jsx';
 import RequestManagement from './pages/RequestManagement.jsx';
 import EventBookings from './pages/EventBookings.jsx';
 import ArtCategoryForm from './pages/ArtCategoryForm.jsx';
@@ -98,6 +100,7 @@ export default function AdminApp() {
             <Dashboard account={account} />
           }
         />
+        <Route path="chat" element={<ChatInbox />} />
         <Route path="commerce/orders" element={<CommerceOrders />} />
         <Route path="commerce/inventory" element={<CommerceInventory />} />
         <Route path="commerce/reports" element={<CommerceReports account={account} />} />
@@ -110,6 +113,9 @@ export default function AdminApp() {
           element={<CommerceHistory key="payments" payments account={account} />}
         />
         <Route path="commerce/preview" element={<CommercePricing account={account} />} />
+        {account.role === 'superadmin' && (
+          <Route path="ai-settings" element={<AiSettings />} />
+        )}
         {account.role === 'superadmin' && (
           <Route path="commerce/settings" element={<CommerceSettings />} />
         )}

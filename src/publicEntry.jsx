@@ -5,6 +5,7 @@ import './index.css'
 import App from './App.jsx'
 import CartProvider from './context/CartProvider.jsx'
 import AuthProvider from './context/AuthProvider.jsx'
+import { ChatProvider } from './context/ChatProvider.jsx'
 import SiteContentProvider from './context/SiteContentProvider.jsx'
 import PageErrorBoundary from './components/common/PageErrorBoundary.jsx'
 
@@ -15,7 +16,9 @@ createRoot(document.getElementById('root')).render(
       <SiteContentProvider>
         <AuthProvider>
           <CartProvider>
-            <App />
+            <ChatProvider>
+              <App />
+            </ChatProvider>
           </CartProvider>
         </AuthProvider>
       </SiteContentProvider>

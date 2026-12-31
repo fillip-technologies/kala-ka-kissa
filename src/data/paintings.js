@@ -65,9 +65,30 @@ export const CONDITION_LABELS = {
   RESTORED: 'Restored',
 }
 
+export function resolveOrientation(p) {
+  const explicit = String(p?.orientation || p?.additional_information?.orientation || '').trim().toLowerCase()
+  if (explicit === 'portrait' || explicit === 'landscape') return explicit
+  const rm = /(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/.exec(String(p?.ratio || ''))
+  if (rm) {
+    const rw = Number(rm[1])
+    const rh = Number(rm[2])
+    if (rw > rh) return 'landscape'
+    if (rh > rw) return 'portrait'
+  }
+  const sm = /(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)/i.exec(String(p?.size || ''))
+  if (sm) {
+    const sw = Number(sm[1])
+    const sh = Number(sm[2])
+    if (sw > sh) return 'landscape'
+    if (sh > sw) return 'portrait'
+  }
+  return 'portrait'
+}
+
 export const PAINTINGS = fromApi('paintings', DEMO_PAINTINGS, (p, i) => ({
   ...p,
   ratio: p.ratio || RATIOS[i % RATIOS.length],
+  orientation: resolveOrientation(p),
   secondHand: p.secondHand ?? PRE_OWNED.includes(p.condition),
 }))
 
@@ -81,6 +102,12 @@ export const PAINTINGS_HERO_FRAMES = buildHeroFrames()
 export const PAINTING_STYLES = [
   ...KNOWN_STYLES,
   ...[...new Set(PAINTINGS.map((p) => p.category).filter(Boolean))].filter((c) => !KNOWN_STYLES.includes(c)),
+]
+
+export const PAINTING_ORIENTATIONS = [
+  { key: 'All', label: 'All angles' },
+  { key: 'portrait', label: 'Portrait' },
+  { key: 'landscape', label: 'Landscape' },
 ]
 
 export const PAINTING_SORTS = [

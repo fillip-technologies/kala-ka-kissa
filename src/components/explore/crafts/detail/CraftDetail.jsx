@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../../../../animations'
 import { useCart } from '../../../../context/useCart'
+import { useChat } from '../../../../context/useChat'
 import { formatPrice } from '../../../../data/artworks'
 import { CRAFT_SHIPPING } from '../../../../data/crafts'
 import { useSection } from '../../../../context/useSiteContent'
@@ -58,6 +59,7 @@ export default function CraftDetail({ product }) {
   const navigate = useNavigate()
   // eslint-disable-next-line no-unused-vars -- kept for when Buy now goes live
   const { addItem, buyNow } = useCart()
+  const chat = useChat()
   const [viewIdx, setViewIdx] = useState(0)
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
@@ -244,17 +246,29 @@ export default function CraftDetail({ product }) {
                 </div>
               </>
             )}
-            <button
-              type="button"
-              onClick={() => setWished((w) => !w)}
-              aria-pressed={wished}
-              className={`mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium cursor-pointer ${wished ? 'text-[#904528]' : 'text-[#5C534D] hover:text-[#221C19]'}`}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill={wished ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
-              </svg>
-              {wished ? 'Saved' : 'Save'}
-            </button>
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setWished((w) => !w)}
+                aria-pressed={wished}
+                className={`inline-flex items-center gap-1.5 text-[13px] font-medium cursor-pointer ${wished ? 'text-[#904528]' : 'text-[#5C534D] hover:text-[#221C19]'}`}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill={wished ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+                </svg>
+                {wished ? 'Saved' : 'Save'}
+              </button>
+              <button
+                type="button"
+                onClick={() => chat?.openProductChat({ productType: 'craft', productId: product.slug || product.id })}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F2EA] border border-[#E8DDCF] text-[12.5px] font-semibold text-[#904528] hover:bg-[#904528] hover:text-white transition-colors cursor-pointer"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                Chat with Seller
+              </button>
+            </div>
           </div>
 
           {/* Made by */}
